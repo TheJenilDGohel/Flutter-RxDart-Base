@@ -17,6 +17,37 @@ Future<void> run(HookContext context) async {
 
   final progress = context.logger.progress('Resolving dependencies');
 
+  // If running in a workspace/monorepo where snap_logger or adaptive_units exists
+  // locally on disk, link them so local development, CI and tests resolve instantly.
+  final pubspecFile = File('pubspec.yaml');
+  if (pubspecFile.existsSync()) {
+    final localSnap = Directory('../packages/snap_logger').existsSync()
+        ? '../packages/snap_logger'
+        : (Directory('packages/snap_logger').existsSync()
+            ? 'packages/snap_logger'
+            : null);
+    final localUnits = Directory('../packages/adaptive_units').existsSync()
+        ? '../packages/adaptive_units'
+        : (Directory('packages/adaptive_units').existsSync()
+            ? 'packages/adaptive_units'
+            : null);
+    if (localSnap != null || localUnits != null) {
+      final content = pubspecFile.readAsStringSync();
+      final overrides = <String>[];
+      if (localSnap != null && !content.contains(localSnap)) {
+        overrides.add('  snap_logger:\n    path: $localSnap');
+      }
+      if (localUnits != null && !content.contains(localUnits)) {
+        overrides.add('  adaptive_units:\n    path: $localUnits');
+      }
+      if (overrides.isNotEmpty && !content.contains('dependency_overrides:')) {
+        pubspecFile.writeAsStringSync(
+          '$content\ndependency_overrides:\n${overrides.join('\n')}\n',
+        );
+      }
+    }
+  }
+
   Future<bool> step(String label, String exe, List<String> args) async {
     final result = await Process.run(exe, args, runInShell: true);
     if (result.exitCode != 0) {

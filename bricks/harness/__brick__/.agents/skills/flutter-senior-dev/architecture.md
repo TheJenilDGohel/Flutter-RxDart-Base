@@ -95,4 +95,4 @@ test/features/<name>/bloc/<name>_bloc_test.dart
 
 ## 9. Key dependencies
 
-dio, dio_smart_retry, go_router, redux, flutter_redux, shared_preferences, (flutter_secure_storage), rxdart, material_ui, adaptive_units (git), toastification, intl, url_launcher, snug_logger, flutter_dotenv; dev: flutter_lints (the `redux_rxdart_lints` plugin is configured in `analysis_options.yaml`, not `pubspec.yaml`).
+dio, dio_smart_retry, go_router, redux, flutter_redux, shared_preferences, (flutter_secure_storage), rxdart, material_ui, adaptive_units (git), toastification, intl, url_launcher, snap_logger, flutter_dotenv; dev: flutter_lints (the `redux_rxdart_lints` plugin is configured in `analysis_options.yaml`, not `pubspec.yaml`).

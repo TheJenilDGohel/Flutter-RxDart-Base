@@ -1,84 +1,240 @@
-# adaptive_units
+<p align="center">
+  <img src="assets/adaptive_units_logo.png" width="340" alt="adaptive_units" />
+</p>
 
-Write sizes against a phone design (`16.w`, `48.h`, `12.r`, `14.sp`). They scale on
-compact windows (phones, under 600dp) and stay 1:1 from 600dp up, so tablets, foldables
-and desktop windows get more room instead of a blown-up phone layout.
+<p align="center">
+  <strong>Responsive sizing, container-aware panes, and Material 3 breakpoints for any Flutter screen — with zero external dependencies.</strong>
+</p>
 
-A drop-in for [`flutter_screenutil`](https://pub.dev/packages/flutter_screenutil): the
-same `ScreenUtil`, `ScreenUtilInit` and `.w` / `.h` / `.r` / `.sp`, so an app moves by
-swapping one import.
+<p align="center">
+  <a href="https://pub.dev/packages/adaptive_units"><img src="https://img.shields.io/pub/v/adaptive_units.svg?color=2962FF" alt="pub package"></a>
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/dependencies-zero-brightgreen.svg" alt="Zero Dependencies">
+  <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
+  <img src="https://img.shields.io/badge/platform-android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue.svg" alt="Platforms">
+</p>
 
-## Why not flutter_screenutil
+---
 
-| | `flutter_screenutil` 5.9.3 | `adaptive_units` |
-|---|---|---|
-| Imports | `package:flutter/material.dart` (breaks once Material leaves the framework) | `package:flutter/widgets.dart` only |
-| Tablets and desktop | Scales every width unless you work around it | 1:1 from 600dp (Material 3 compact), configurable |
-| `minTextAdapt` | Ignored by the default font resolver | `.sp` uses the smaller factor, as documented |
-| Resize | Skips widgets named `_Private`, walks the tree on every size change | Rebuilds private widgets too, only when a factor changes |
-| Keyboard | Rebuilds on `MediaQuery` changes | Depends on size, pixel ratio, padding and text scaler only |
-| Logging | Prints to the console | Silent |
+**`adaptive_units`** unifies artboard pixel scaling (`.w`, `.h`, `.r`, `.sp`), screen percentages (`.sw`, `.sh`), container-aware panes (`AdaptivePane`), and Material 3 macro-layouts (`AdaptiveRowColumn`, `AdaptiveMaxWidth`, `context.responsive`) into a single `package:flutter/widgets.dart`-only package — engineered for **human developers and AI coding agents**.
 
-Flutter's own guidance is to lay out by available window size (`MediaQuery.sizeOf`,
-`LayoutBuilder`, Material breakpoints) and to cap content width on large screens. Use
-this package for the phone design's spacing and type, and branch layouts by window
-size as usual.
+---
 
-## Usage
+## 📱 Live Multi-Screen Preview
+
+Captured from the included [example app](example/lib/main.dart) running on a Resizable Android device and Web (`1280×800`) across **Phone Portrait (`COMPACT`)**, **Unfolded / Landscape (`EXPANDED`)**, and **Desktop Web (`LARGE`)**:
+
+| Phone Portrait (`411×914 dp` · `COMPACT`) | Unfolded / Landscape (`841×701 dp` · `EXPANDED`) |
+| :---: | :---: |
+| <img src="assets/preview_mobile.png" width="240" alt="adaptive_units mobile preview" /> | <img src="assets/preview_tablet.png" width="440" alt="adaptive_units unfolded tablet preview" /> |
+
+<p align="center">
+  <strong>Desktop Web (<code>1280×800 dp</code> · <code>LARGE</code>)</strong><br/><br/>
+  <img src="assets/preview_web.png" width="720" alt="adaptive_units desktop web preview" />
+</p>
+
+### What the Showcase Demonstrates
+- **Live Telemetry Bar**: Displays real-time `screenWidth × screenHeight`, `orientation`, active `AdaptiveBreakpoint`, and scale factors (`scaleWidth`, `scaleHeight`, `scaleText`), plus a live switch between `AdaptiveUnitsApp.anyScreen` and `AdaptiveUnitsApp` (compact-only `1:1`).
+- **Side-by-Side `AdaptivePane` Scopes**: On `MEDIUM`/`EXPANDED` screens, `AdaptiveRowColumn` flips from a `Column` to a `Row` of two `AdaptivePane` widgets — proving that a `397dp` pane scales independently (`×1.06`) from the `841dp` outer window (`×1.04`).
+- **Cascading `context.responsive<T>` Grid**: Adapts cleanly between `1` column (`COMPACT`), `2` columns (`MEDIUM`), and `3` columns (`EXPANDED`/`LARGE`) inside `AdaptiveMaxWidth(maxWidth: 1120)`.
+
+---
+
+## 🔬 R&D: How `adaptive_units` Compares
+
+Flutter developers traditionally had to combine 2–3 separate packages (`flutter_screenutil` + `responsive_framework` + `sizer`) and still hit edge cases on foldables, landscape phones, and keyboard animations. `adaptive_units` solves all of them in one zero-dependency package:
+
+| Capability | `flutter_screenutil` | `flutter_screenutil_plus` | `responsive_framework` | `sizer` | `adaptive_units` |
+|---|---|---|---|---|---|
+| **Dependencies / Coupling** | `material.dart` | `material.dart` | `material.dart` | `material.dart` | **`widgets.dart` only** |
+| **Artboard Scaling (`.w/.h/.r/.sp`)** | ✅ Yes | ✅ Yes | ❌ Macro only | ❌ `%` only | **✅ Yes (`num` & `context`)** |
+| **Screen Percentages (`.sw/.sh`)** | ✅ Yes | ✅ Yes | ❌ No | ✅ Yes | **✅ Yes (`num` & `context`)** |
+| **Landscape & Clamped Scaling** | ❌ Stretches/blows up | ⚠️ Manual | ⚠️ Breakpoints | ❌ Stretches | **✅ Built-in (`anyScreen`)** |
+| **Container / Split-Pane Scope** | ❌ Window only | ✅ `LayoutScope` | ❌ Window only | ❌ Window only | **✅ `AdaptivePane`** |
+| **Macro-Layout Widgets** | ❌ No | ⚠️ Basic | ✅ `ResponsiveRowColumn` | ❌ No | **✅ `AdaptiveRowColumn` + `AdaptiveMaxWidth`** |
+| **Keyboard Inset Isolation** | ❌ Rebuilds on keyboard | ✅ Scoped | ✅ Yes | ❌ Rebuilds | **✅ Ignores `viewInsets`** |
+| **Private `const` Widget Rebuilds** | ❌ Skips `_Private` | ⚠️ `context` only | N/A | ❌ Skips | **✅ Rebuilds both** |
+| **Native AI Agent Skill (`skills@`)** | ❌ No | ❌ No | ❌ No | ❌ No | **✅ Built-in** |
+
+---
+
+## 🧠 Architecture & How It Works
+
+`adaptive_units` is organized into four clean layers:
+
+1. **Root Scope (`AdaptiveUnitsApp` & `AdaptiveUnitsApp.anyScreen`)**
+   - Subscribes only to `MediaQuery.sizeOf`, `devicePixelRatioOf`, `paddingOf`, and `textScalerOf` — **never** `viewInsetsOf`, so opening the soft keyboard never triggers full-app rebuilds.
+   - Wraps the subtree in an `AdaptiveScope` (`InheritedWidget`) for targeted `context.*` rebuilds, and safely refreshes mounted `const` `ComponentElement`s when scale factors change.
+2. **Two Scaling Policies**
+   - **`AdaptiveUnitsApp.anyScreen(...)`** *(recommended)*: Sets `compactWidth: double.infinity`, `adaptOrientation: true` (automatically swaps `designSize` width/height in landscape), and clamps scale factors (`minScale: 0.85`, `maxScale: 1.25`) so UI stays crisp on small phones, large phones, foldables, tablets, and desktop.
+   - **`AdaptiveUnitsApp(...)`** *(compact-only)*: Scales below `compactWidth` (`600dp` by default) and locks all factors to `1.0` from `600dp` up when you prefer strict `1:1` tablet/desktop sizing.
+3. **Container-Aware Panes (`AdaptivePane`)**
+   - Uses `LayoutBuilder` to measure the local `BoxConstraints` of a sidebar, split-view column, or dual-screen half, and injects a nested `AdaptiveScope` so `context.w(...)` / `context.sp(...)` / `context.adaptive` scale to that pane instead of the full screen.
+4. **Material 3 Breakpoints (`AdaptiveBreakpoint`)**
+   - `compact` (`< 600dp`) · `medium` (`600–839dp`) · `expanded` (`840–1199dp`) · `large` (`1200–1599dp`) · `extraLarge` (`≥ 1600dp`).
+   - `context.responsive<T>(compact: ..., medium: ..., expanded: ...)` cascades down to the nearest defined smaller breakpoint automatically.
+
+---
+
+## 🚀 Installation
+
+```bash
+flutter pub add adaptive_units
+```
+
+Or in `pubspec.yaml`:
+
+```yaml
+dependencies:
+  adaptive_units: ^0.0.1-beta.1
+```
+
+---
+
+## 🛠️ Quick Start
+
+### 1. Wrap Your Root App
 
 ```dart
 import 'package:adaptive_units/adaptive_units.dart';
+import 'package:flutter/widgets.dart';
 
 void main() => runApp(
-  ScreenUtilInit(
-    designSize: const Size(375, 812), // the phone design
-    minTextAdapt: true,
-    builder: (context, child) => MaterialApp(home: child),
+  AdaptiveUnitsApp.anyScreen(
+    designSize: const Size(375, 812),
+    builder: (context, child) => WidgetsApp(
+      color: const Color(0xFF2962FF),
+      builder: (context, _) => child!,
+    ),
     child: const HomePage(),
   ),
 );
+```
 
+### 2. Choose `context.*` or `num.*` Ergonomics
+
+- **Prefer `context.w(16)` / `context.sp(14)`** inside `AdaptivePane` split-views or when you want targeted `InheritedWidget` rebuilds.
+- **Use `16.w` / `14.sp`** for ultra-concise window-level sizing in widgets or design tokens.
+
+```dart
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(16.w),
-    child: Text('Hello', style: TextStyle(fontSize: 18.sp)),
-  );
+  Widget build(BuildContext context) {
+    final cols = context.responsive(compact: 1, medium: 2, expanded: 3);
+
+    return AdaptiveMaxWidth(
+      maxWidth: 840,
+      child: Padding(
+        padding: EdgeInsets.all(context.w(16)), // or 16.w
+        child: Column(
+          children: [
+            Text(
+              'Columns: $cols',
+              style: TextStyle(fontSize: context.sp(18)), // or 18.sp
+            ),
+            12.verticalSpace,
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(context.r(12)), // or 12.r
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 ```
 
-| Getter | Scales by |
+### 3. Split-Screen, Foldables & Auto Row/Column
+
+```dart
+AdaptiveRowColumn(
+  spacing: context.w(16),
+  children: [
+    Expanded(
+      flex: context.adaptive.isCompact ? 0 : 1,
+      child: AdaptivePane(
+        builder: (paneContext, _) => MasterList(
+          padding: paneContext.w(16), // scales to pane width!
+        ),
+      ),
+    ),
+    Expanded(
+      flex: context.adaptive.isCompact ? 0 : 1,
+      child: AdaptivePane(
+        builder: (paneContext, _) => DetailView(
+          titleSize: paneContext.sp(20),
+        ),
+      ),
+    ),
+  ],
+)
+```
+
+---
+
+## 📖 Complete API Reference
+
+| API | Description |
 |---|---|
-| `.w` | window width / design width |
-| `.h` | window height / design height (`splitScreenMode`: heights under 700 count as 700) |
-| `.r` | the smaller factor (radii, square sizes, icons) |
-| `.sp` | width factor, or the smaller factor with `minTextAdapt`. `Text` still applies the OS text-size setting on top. |
-| `.dm`, `.dg` | the larger factor, both factors |
-| `.sw`, `.sh` | a fraction of the window (`0.5.sw`) |
-| `.spMin`, `.spMax` | `.sp`, never above / below the design size |
-| `.verticalSpace`, `.horizontalSpace` | a `SizedBox` of `.h` / `.w` |
+| `AdaptiveUnitsApp` / `.anyScreen` | Root scope widget configuring `designSize`, `compactWidth`, `adaptOrientation`, `minScale`, `maxScale`, `minTextAdapt`, and `splitScreenMode` |
+| `AdaptivePane` | Container-aware scope using `LayoutBuilder` + `AdaptiveScope` for split-panes and foldables |
+| `AdaptiveBuilder` | Convenience builder passing `(BuildContext, AdaptiveMetrics)` |
+| `AdaptiveRowColumn` | Switches `Column` ↔ `Row` automatically at `rowFrom` (default `AdaptiveBreakpoint.medium`, `600dp`) |
+| `AdaptiveMaxWidth` | Centers and caps content width on wide screens (default `840dp`) |
+| `.w` / `context.w(n)` | Scaled by active `scaleWidth` |
+| `.h` / `context.h(n)` | Scaled by active `scaleHeight` (`splitScreenMode` clamps heights `< 700` to `700`) |
+| `.r` / `context.r(n)` | Scaled by `min(scaleWidth, scaleHeight)` (radii, icons, square boxes) |
+| `.sp` / `context.sp(n)` | Scaled by `scaleText` (`Text` applies OS `TextScaler` on top) |
+| `.spMin` / `.spMax` | `.sp` clamped to never exceed / drop below design size |
+| `.dm` / `.dg` | Scaled by `max(scaleWidth, scaleHeight)` / `scaleWidth * scaleHeight` |
+| `.sw` / `.sh` | Fraction of active window or `AdaptivePane` width / height (`0.5.sw`) |
+| `.verticalSpace` / `.horizontalSpace` | `SizedBox` with `.h` / `.w` |
+| `context.adaptive` | Active `AdaptiveMetrics` (`screenWidth`, `screenHeight`, `orientation`, `isCompact`, `isMedium`, `isExpanded`, `breakpoint`, `scaleWidth`, `scaleHeight`, `scaleText`) |
+| `context.responsive<T>(...)` | Cascading value selector by `AdaptiveBreakpoint` (`compact`, `medium`, `expanded`, `large`, `extraLarge`) |
+| `AdaptiveUnits.configure(...)` / `reset()` | Headless/unit-test configuration without needing a widget tree |
 
-`ScreenUtilInit(compactWidth: ...)` moves the 600dp limit; `double.infinity` scales on
-every width, as `flutter_screenutil` does. `ScreenUtil()` exposes `scaleWidth`,
-`scaleHeight`, `scaleText`, `scales`, `screenWidth`, `screenHeight`, `statusBarHeight`,
-`bottomBarHeight`, `pixelRatio` and `textScaler`. `ScreenUtil.init(context)` sets it by
-hand; before any setup every factor is 1.
+---
 
-## Moving from flutter_screenutil
+## 🧪 Running the Example & Tests
+
+```bash
+cd example
+flutter pub get
+flutter test
+flutter run
+```
+
+---
+
+## 🤖 AI Agent Skill Support
+
+`adaptive_units` ships a native Dart/Flutter package skill (`skills/adaptive-units-responsive-layout/SKILL.md`). Install it directly into your AI coding agent (Antigravity, Claude Code, Cursor, Copilot, Cline, Codex):
+
+```bash
+dart run skills@ get --all
+```
+
+---
+
+## 🔄 Migrating from `flutter_screenutil`
 
 1. Replace `flutter_screenutil` with `adaptive_units` in `pubspec.yaml`.
-2. Replace `package:flutter_screenutil/flutter_screenutil.dart` with
-   `package:adaptive_units/adaptive_units.dart`.
-3. If you computed a design size per window to stop tablet scaling, pass the phone design
-   instead: the 600dp limit is built in.
-4. Not provided: `REdgeInsets`, `RPadding`, `RSizedBox` and the other `R` widgets,
-   `fontSizeResolver`, `rebuildFactor`, `ensureScreenSize`. Use `EdgeInsets.all(8.w)` and
-   plain widgets.
+2. Replace `package:flutter_screenutil/flutter_screenutil.dart` with `package:adaptive_units/adaptive_units.dart`.
+3. Swap `ScreenUtilInit` → `AdaptiveUnitsApp` (or `AdaptiveUnitsApp.anyScreen`) and `ScreenUtil()` → `AdaptiveUnits()`.
+4. `@Deprecated` aliases (`ScreenUtil`, `ScreenUtilInit`, `LayoutScope`) are included for zero-breakage gradual migration.
 
-## Status
+---
 
-Built for the [Flutter-RxDart-Base](https://github.com/jenilseawind-glitch/Flutter-RxDart-Base)
-project brick, which depends on it by git ref. Supports Flutter 3.16 and later; tested on
-3.38 and 3.47.
+## 📄 License
+
+<p align="center">
+  <img src="assets/au_logo.png" width="52" alt="adaptive_units icon" />
+</p>
+
+<p align="center">
+  Licensed under the <a href="LICENSE">MIT License</a> · Built for the <a href="https://github.com/TheJenilDGohel/Flutter-RxDart-Base">Flutter-RxDart-Base</a> ecosystem.
+</p>

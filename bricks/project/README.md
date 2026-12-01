@@ -2,7 +2,7 @@
 
 Scaffolds a complete, production-grade Flutter architecture onto an **already-created** Flutter project.
 
-**Supported toolchain:** Flutter ≥ 3.47.8 (Dart ≥ 3.13.7): older SDKs ship the `dart:io` eMudhra TLS issue ([GHSA-frr6-h895-5pxp](https://github.com/dart-lang/sdk/security/advisories/GHSA-frr6-h895-5pxp)) and skip the golden-rule lints. On a machine with another Flutter, pin it per project with FVM (`fvm use 3.47.9`). CI tests the minimum (3.47.8) and the latest stable.
+**Supported toolchain:** Flutter ≥ 3.47.8 (Dart ≥ 3.13.7): older SDKs ship the `dart:io` eMudhra TLS issue ([GHSA-frr6-h895-5pxp](https://github.com/dart-lang/sdk/security/advisories/GHSA-frr6-h895-5pxp)) and skip the golden-rule lints. On a machine with another Flutter, pin it per project with FVM (`fvm use 3.50.0`). CI tests the minimum (3.47.8) and the latest stable (3.50.0).
 
 ---
 

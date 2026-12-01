@@ -24,7 +24,7 @@ Future<void> main(List<String> args) async {
     print(
       'WARNING: golden-rule lints are NOT running: $lintGap.\n'
       'The 🔒 rules in AGENTS.md are unchecked until this is fixed: pin a '
-      'newer SDK for this project with FVM (`fvm use 3.47.9`) or upgrade '
+      'newer SDK for this project with FVM (`fvm use 3.50.0`) or upgrade '
       'Flutter.\n',
     );
   }
@@ -33,7 +33,7 @@ Future<void> main(List<String> args) async {
       'WARNING: Dart ${Platform.version.split(' ').first} (Flutter < 3.47.8) '
       'builds Android, Windows and Linux apps whose dart:io TLS trusts the '
       'compromised eMudhra intermediate CAs (GHSA-frr6-h895-5pxp). Ship '
-      'release builds from Flutter 3.47.8+: `fvm use 3.47.9`.\n',
+      'release builds from Flutter 3.47.8+: `fvm use 3.50.0`.\n',
     );
   }
 

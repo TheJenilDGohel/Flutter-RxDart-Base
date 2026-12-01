@@ -8,7 +8,7 @@ These are the places where the base, as shipped, does not cover what larger LMS/
 
 - **Token storage.** Projects generated with `include_secure_storage` keep the token and user data in `flutter_secure_storage`; others use SharedPreferences. For apps holding minors' or financial data, switch on secure storage (`AppStore._hydrate` and `persistenceMiddleware`).
 - **Refresh flow.** A 401 already dispatches `LogoutAction`, and the token only goes to the `BASE_URL` host. There is no refresh token: add `refreshToken` to state and actions, then on a 401 refresh once and replay the request before falling back to logout. Use a dedicated interceptor before the retry step with a single in-flight refresh, and never refresh on the refresh call itself.
-- **Other controls.** Certificate pinning, root/jailbreak detection and screenshot blocking for exam and finance screens are native concerns behind a service in `lib/services/`. Never log PII; `snug_logger` output and the Redux logging middleware are debug only.
+- **Other controls.** Certificate pinning, root/jailbreak detection and screenshot blocking for exam and finance screens are native concerns behind a service in `lib/services/`. Never log PII; `snap_logger` output and the Redux logging middleware are debug only.
 
 ## 2. API contract
 

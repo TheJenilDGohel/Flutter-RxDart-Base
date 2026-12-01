@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.1
+
+- **Dependency updates & Flutter 3.50 validation**:
+  - `shared_preferences: ^2.5.6`
+  - `go_router: ^18.1.4`
+  - `material_ui: ^1.11.1`
+  - `toastification: ^3.2.2`
+  - `url_launcher: ^6.3.3`
+  - `characters: ^1.4.1`
+  - `flutter_dotenv: ^6.0.2`
+- Validated scaffolding, analysis, and tests against Flutter 3.50.0 (Dart 3.14.0).
+
 ## 2.1.0
 
 - **Material as a package**: every template file imports `package:material_ui/material_ui.dart` (`material_ui: ^1.10.0`), the package Flutter is moving Material into; go_router 18 already depends on it.

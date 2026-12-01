@@ -1,0 +1,208 @@
+# snap_logger ⚡
+
+<p align="left">
+  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/pub/v/snap_logger.svg?color=blue" alt="pub package"></a>
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/platform-flutter%20%7C%20dart%20%7C%20android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue.svg" alt="Platforms">
+</p>
+
+A snappy, beautiful, and structured console logger and Dio network interceptor for Flutter and Dart. Designed with emoji-tagged log levels, boxed caller source links, instant copy-pasteable **cURL** command generation, and built-in **Android logcat truncation protection**.
+
+---
+
+## ✨ Why Snap Logger?
+
+- ⚡ **Snappy & Structured Console Logs**: Distinct color-coded log levels with timestamps, caller file paths, and line numbers (`debug`, `info`, `production`, `error`).
+- 🌐 **Dio Network Interceptor (`SnapDioLogger`)**: Clean, formatted HTTP requests, responses, headers, query parameters, and status badges.
+- 📋 **Copyable cURL Commands**: Automatically generates reproducible `curl` commands in your terminal for immediate debugging in Postman, Bruno, or shell.
+- 🛡️ **Android Logcat Truncation Protection**: Handing Android's logcat a giant payload silently truncates it at ~1000 characters. `snap_logger` uses paced line chunking via Flutter's `debugPrint` so JSON payloads and stack traces never get clipped.
+- 🔍 **Clean Stack Traces**: Box-drawn (`│`) error stack traces that are clean, readable, and easy on the eyes.
+- 🤖 **AI-Agent Ready**: Ships native [Package Skills](https://agentskills.io) (`skills@`) for Antigravity, Claude Code, Cursor, and GitHub Copilot.
+
+---
+
+## 📸 Console Output Previews
+
+### 1. Structured Debug Log
+```text
+🔎 Start of DEBUG 🔎
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│  [DEBUG] | 18:05:39 222ms | file:///lib/features/auth/bloc/auth_bloc.dart:42:15
+│  DEBUG Content: User profile loaded successfully
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+End of DEBUG Log 👋🏻
+```
+
+### 2. Formatted Error with Boxed Stack Trace
+```text
+🚨 Start of ERROR 🚨
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│  [ERROR] | 18:05:39 240ms | file:///lib/features/auth/repo/auth_repo.dart:28:9
+│  ERROR Content: DioException [bad response]: 401 Unauthorized
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│ │  Stack Trace: 🔍
+│ │  #00 package:snap_logger/src/base_logger/snap_logger_base.dart 10:44 snapLog
+│ │  #01 package:my_app/features/auth/repo/auth_repo.dart 28:9 AuthRepository.login
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+End of ERROR Log 👋🏻
+```
+
+### 3. Dio HTTP Request & Response with cURL
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│ [cURL] curl -i -X POST -H "Authorization: Bearer ***" -d "{\"email\":\"dev@example.com\"}" "https://api.example.com/v1/auth/login"
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│ [HTTP Response] [POST]  [Status: 200 OK]
+│ https://api.example.com/v1/auth/login
+│┌[Body]
+││ {
+││   "token": "eyJhbGciOi...",
+││   "user": {
+││     "id": 101,
+││     "name": "Alex"
+││   }
+││ }
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+```
+
+---
+
+## 🚀 Installation
+
+Add `snap_logger` to your `pubspec.yaml`:
+
+```bash
+flutter pub add snap_logger
+```
+
+Or manually:
+
+```yaml
+dependencies:
+  snap_logger: ^1.0.0
+```
+
+---
+
+## 🛠️ Usage
+
+### 1. Application Logging (`snapLog`)
+
+```dart
+import 'package:snap_logger/snap_logger.dart';
+
+// 🔎 Debug (ephemeral developer diagnostics)
+snapLog('Fetching product list with filter: featured', logType: LogType.debug);
+
+// 📝 Info (state transitions, lifecycle events, actions)
+snapLog('Navigation: pushed /checkout_page', logType: LogType.info);
+
+// 🔬 Production (visible even in release mode)
+snapLog('Analytics session started', logType: LogType.production);
+
+// 🚨 Error (clean box-drawn stack trace)
+try {
+  await repository.fetchOrderDetails(orderId);
+} catch (error, stackTrace) {
+  snapLog(
+    'Failed to load order: $error',
+    logType: LogType.error,
+    stackTrace: stackTrace,
+  );
+}
+```
+
+#### Log Types Reference
+
+| `LogType` | Icon / Color | Recommended Use | Shown in Release? |
+|---|---|---|---|
+| `LogType.debug` | 🔎 Cyan | Local developer diagnostics, method entries, raw payloads | ❌ No |
+| `LogType.info` | 📝 Blue | High-level state transitions, screen loads, app startup | ❌ No |
+| `LogType.production` | 🔬 Green | Critical operational milestones or audit telemetry | ✅ Yes |
+| `LogType.error` | 🚨 Red | Exceptions, API failures, caught errors with stack traces | ✅ Yes |
+
+---
+
+### 2. Dio Network Logging (`SnapDioLogger`)
+
+Add `SnapDioLogger` to your `Dio` client's interceptors list:
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:snap_logger/snap_logger.dart';
+
+Dio createDioClient(String baseUrl) {
+  final dio = Dio(BaseOptions(baseUrl: baseUrl));
+
+  // Only enable in debug mode to prevent leaking sensitive credentials in release builds
+  if (kDebugMode) {
+    dio.interceptors.add(
+      SnapDioLogger(
+        requestHeaders: true,
+        requestData: true,
+        responseHeaders: false,
+        responseData: true,
+        showCurl: true, // Prints copy-pasteable curl commands
+      ),
+    );
+  }
+
+  return dio;
+}
+```
+
+#### `SnapDioLogger` Configuration Options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `requestHeaders` | `bool` | `false` | Pretty-prints outgoing HTTP request headers. |
+| `requestData` | `bool` | `false` | Pretty-prints outgoing HTTP request payloads / body. |
+| `responseHeaders` | `bool` | `false` | Pretty-prints incoming HTTP response headers. |
+| `responseData` | `bool` | `false` | Pretty-prints formatted JSON HTTP response bodies. |
+| `showCurl` | `bool` | `false` | Generates a terminal-executable `curl` command. |
+| `logPrint` | `Function(Object)` | `debugPrint` | Custom printer function (defaults to safe chunked `debugPrint`). |
+
+---
+
+## 🔄 Migrating from `snug_logger`
+
+`snap_logger` is the official modern successor and evolution of `snug_logger`. All existing APIs are preserved with `@Deprecated` aliases for a seamless 1-minute drop-in migration:
+
+| Old (`snug_logger`) | New (`snap_logger`) | Status |
+|---|---|---|
+| `snugLog(...)` | `snapLog(...)` | Deprecated alias provided |
+| `SnugDioLogger(...)` | `SnapDioLogger(...)` | Deprecated typedef provided |
+| `SnugDioRequestHandler` | `SnapDioRequestHandler` | Deprecated typedef provided |
+| `SnugDioResponseHandler` | `SnapDioResponseHandler` | Deprecated typedef provided |
+| `SnugDioErrorHandler` | `SnapDioErrorHandler` | Deprecated typedef provided |
+| `formatForSnugLogger(...)` | `formatForSnapLogger(...)` | Deprecated alias provided |
+
+---
+
+## 💖 Tribute to `snug_logger`
+
+`snap_logger` stands on the shoulders of **[`snug_logger`](https://pub.dev/packages/snug_logger)** — originally conceived and built by **Jenil D Gohel** during his tenure at his former company, pioneering clean, emoji-tagged Flutter console logging and developer-friendly Dio HTTP inspection.
+
+`snap_logger` represents the next chapter and independent evolution of that work: brought home into this open-source architecture ecosystem with full Flutter 3.50+ compatibility, native Dart/Flutter AI agent skills (`skills@`), Android logcat buffer truncation protection, and modernized Dio interceptor architecture — while maintaining complete backwards compatibility with every line of code written for `snug_logger`.
+
+Heartfelt thanks to everyone who used, tested, and supported `snug_logger` along the journey! ☕
+
+---
+
+## 🤖 AI Agent Skill Support
+
+`snap_logger` ships with a built-in package skill conforming to the Dart/Flutter AI agent standard. If your team uses coding agents (Antigravity, Claude Code, Cursor, Copilot, Cline, Codex), run:
+
+```bash
+dart run skills@ get --all
+```
+
+This installs the `snap-logger-dio-logging` skill directly into your project's agent instructions folder.
+
+---
+
+## 📄 License
+
+This package is licensed under the [MIT License](LICENSE). Contributions, bug reports, and pull requests are welcome on [GitHub](https://github.com/TheJenilDGohel/Flutter-RxDart-Base).

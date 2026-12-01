@@ -1,9 +1,11 @@
-/// Phone-design sizes that scale on compact windows and stay 1:1 on tablets
-/// and desktop. Drop-in for `flutter_screenutil`: same `ScreenUtil`,
-/// `ScreenUtilInit` and `.w` / `.h` / `.r` / `.sp`, using only
-/// `package:flutter/widgets.dart`.
+/// Responsive and adaptive sizing for any Flutter screen (phones, landscape,
+/// foldables, dual-screen, tablets, and desktop) with zero external
+/// dependencies (`package:flutter/widgets.dart` only).
 library;
 
-export 'src/screen_util.dart';
-export 'src/screen_util_init.dart';
-export 'src/size_extension.dart';
+export 'src/adaptive_extensions.dart';
+export 'src/adaptive_metrics.dart';
+export 'src/adaptive_pane.dart';
+export 'src/adaptive_units_app.dart';
+export 'src/adaptive_units_core.dart';
+export 'src/legacy_aliases.dart';

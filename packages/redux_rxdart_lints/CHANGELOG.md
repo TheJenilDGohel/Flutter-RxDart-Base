@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Updated dependencies to `analyzer: ^14.7.0` and `analysis_server_plugin: ^0.3.26` for Flutter 3.50 / Dart 3.14 compatibility.
+
 ## 0.6.0
 
 - `no_fetch_without_token` follows calls from `fetch()` into the BLoC's own methods (up to four levels, cycles stop), so a delegating `fetch() => _load(tab)` that renews a token in the loader passes, including `KeyedCancelTokens.createNewToken(key)` for one token per tab. Fixture cases for delegation, keyed tokens, a dead end and a cycle.

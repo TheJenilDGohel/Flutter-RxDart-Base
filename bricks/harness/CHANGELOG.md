@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1
+
+- Updated `scripts/agent/verify.dart` FVM guidance to recommend `fvm use 3.50.0` for latest Flutter 3.50.0 / Dart 3.14.0 SDKs.
+
 ## 2.7.0
 
 - **Sizes come from `adaptive_units`** (project 2.1.0): `build-ui`, `flutter-senior-dev` (`architecture.md`, `base-gaps.md`, `ui-conventions.md`), `fix-bug` and `.claude/rules/ui.md` (+ Cursor) name it; `build-ui` names the `material_ui` import (older apps: `flutter/material.dart`).

@@ -20,7 +20,7 @@ void main() {
     expect(find.byType(MaterialApp), findsOneWidget);
   });
 
-  testWidgets('ScreenUtil scales on phones and runs 1:1 from 600dp',
+  testWidgets('AdaptiveUnits scales on phones and runs 1:1 from 600dp',
       (WidgetTester tester) async {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
@@ -28,13 +28,13 @@ void main() {
 
     await tester.pumpWidget(MyApp(store: _store()));
     await tester.pump();
-    expect(ScreenUtil().scaleWidth, closeTo(412 / 375, 0.001));
+    expect(AdaptiveUnits().scaleWidth, closeTo(412 / 375, 0.001));
 
     // Unfold / rotate / resize into a tablet-width window.
     tester.view.physicalSize = const Size(900, 1200);
     await tester.pump();
-    expect(ScreenUtil().scaleWidth, 1.0);
-    expect(ScreenUtil().scaleText, 1.0);
+    expect(AdaptiveUnits().scaleWidth, 1.0);
+    expect(AdaptiveUnits().scaleText, 1.0);
   });
 
   test('WindowSize follows the Material 3 window size classes', () {

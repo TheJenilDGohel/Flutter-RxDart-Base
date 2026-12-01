@@ -13,6 +13,15 @@ class _AdversarialFailure implements Exception {
   String toString() => message;
 }
 
+bool _useFvm() {
+  final check = Process.runSync(
+    Platform.isWindows ? 'where' : 'which',
+    ['fvm'],
+    runInShell: true,
+  );
+  return check.exitCode == 0;
+}
+
 Future<ProcessResult> _run(
   String description,
   String executable,
@@ -22,8 +31,24 @@ Future<ProcessResult> _run(
   Duration timeout = const Duration(minutes: 5),
 }) async {
   print('$description...');
-  final String exe = executable == 'dart' ? Platform.executable : executable;
-  final List<String> cmdArgs = args;
+  final useFvm = _useFvm();
+  final String exe;
+  final List<String> cmdArgs;
+  if (useFvm) {
+    if (executable == 'flutter' || executable == 'dart') {
+      exe = 'fvm';
+      cmdArgs = [executable, ...args];
+    } else if (executable == 'mason') {
+      exe = 'fvm';
+      cmdArgs = ['dart', 'pub', 'global', 'run', 'mason_cli:mason', ...args];
+    } else {
+      exe = executable;
+      cmdArgs = args;
+    }
+  } else {
+    exe = executable == 'dart' ? Platform.executable : executable;
+    cmdArgs = args;
+  }
   final result = await Process.run(
     exe,
     cmdArgs,
@@ -65,6 +90,12 @@ Future<void> main() async {
     await _run(
         'flutter create', 'flutter', ['create', 'temp_adversarial_test']);
 
+    if (_useFvm() && File(p.join(rootDir, '.fvmrc')).existsSync()) {
+      File(p.join(tempDir.path, '.fvmrc')).writeAsStringSync(
+        File(p.join(rootDir, '.fvmrc')).readAsStringSync(),
+      );
+    }
+
     print('[Step 2] Running mason make project with harness...');
     await _run('mason make project', 'mason', [
       'make',
@@ -96,6 +127,21 @@ Future<void> main() async {
     generatedOptions.writeAsStringSync(
       optionsContent.replaceFirst(_gitPluginPattern, localPluginYaml),
     );
+
+    // Link local workspace packages in pubspec.yaml
+    final generatedPubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
+    final pubspecText = generatedPubspec.readAsStringSync();
+    final unitsPath =
+        p.join(rootDir, 'packages', 'adaptive_units').replaceAll(r'\', '/');
+    final loggerPath =
+        p.join(rootDir, 'packages', 'snap_logger').replaceAll(r'\', '/');
+    generatedPubspec.writeAsStringSync(
+      '$pubspecText\ndependency_overrides:\n'
+      '  adaptive_units:\n    path: $unitsPath\n'
+      '  snap_logger:\n    path: $loggerPath\n',
+    );
+    await _run('Resolving local workspace packages', 'flutter', ['pub', 'get'],
+        workingDirectory: tempDir.path);
 
     await _run('flutter gen-l10n', 'flutter', ['gen-l10n'],
         workingDirectory: tempDir.path);

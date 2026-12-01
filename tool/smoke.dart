@@ -161,11 +161,14 @@ Future<void> main(List<String> args) async {
     }
     final unitsPath =
         p.join(rootDir, 'packages', 'adaptive_units').replaceAll(r'\', '/');
+    final loggerPath =
+        p.join(rootDir, 'packages', 'snap_logger').replaceAll(r'\', '/');
     generatedPubspec.writeAsStringSync(
       '$pubspecText\ndependency_overrides:\n'
-      '  adaptive_units:\n    path: $unitsPath\n',
+      '  adaptive_units:\n    path: $unitsPath\n'
+      '  snap_logger:\n    path: $loggerPath\n',
     );
-    await _run('Resolving the local adaptive_units', 'flutter', ['pub', 'get'],
+    await _run('Resolving local workspace packages', 'flutter', ['pub', 'get'],
         workingDirectory: tempDir.path);
 
     await _run(

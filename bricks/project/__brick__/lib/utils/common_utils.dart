@@ -93,7 +93,7 @@ class CommonUtils {
   //     final launched = await launchUrl(uri, mode: mode);
   //     if (launched) return true;
   //   } catch (e) {
-  //     snugLog('launchUrl failed for $uri: $e', logType: LogType.error);
+  //     snapLog('launchUrl failed for $uri: $e', logType: LogType.error);
   //   }
   //   if (fallbackMessage != null && fallbackMessage.isNotEmpty) {
   //     ShowMessage.error(fallbackMessage);

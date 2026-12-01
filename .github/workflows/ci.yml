@@ -16,7 +16,7 @@ jobs:
       matrix:
         # Latest stable we test on, and the minimum we claim to support.
         # The minimum leg catches SDK floors set higher than dependencies need.
-        flutter: ['3.47.9', '3.47.8']
+        flutter: ['3.50.0', '3.47.8']
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -61,7 +61,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.0'
 
       - name: Install tool dependencies
         working-directory: tool
@@ -132,7 +132,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.0'
 
       - name: Install dependencies
         working-directory: packages/redux_rxdart_lints
@@ -159,10 +159,46 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter: ['3.47.9', '3.38.10']
+        flutter: ['3.50.0', '3.38.10']
     defaults:
       run:
         working-directory: packages/adaptive_units
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ matrix.flutter }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Format
+        run: dart format --set-exit-if-changed lib test example
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      - name: Publish dry run
+        run: dart pub publish --dry-run
+
+  snap-logger:
+    name: Packages Test (snap_logger, Flutter ${{ matrix.flutter }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ['3.50.0', '3.47.8']
+    defaults:
+      run:
+        working-directory: packages/snap_logger
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -200,7 +236,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.0'
 
       - name: Resolve dependencies
         run: |

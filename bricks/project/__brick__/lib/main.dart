@@ -42,7 +42,7 @@ class MyApp extends StatelessWidget {
           // them below 600dp and runs 1:1 from 600dp up, where screens lay
           // out by WindowSize instead; resizes (rotation, fold, split screen)
           // rebuild the widgets whose scale changed.
-          return ScreenUtilInit(
+          return AdaptiveUnitsApp(
             designSize: AppBreakpoints.phoneDesign,
             minTextAdapt: true,
             builder: (_, _) => ToastificationWrapper(
