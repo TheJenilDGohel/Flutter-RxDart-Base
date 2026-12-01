@@ -66,28 +66,34 @@ class _ShowcaseHomePageState extends State<ShowcaseHomePage> {
       title: 'Any-Screen Scaling',
       badge: 'AdaptiveUnitsApp.anyScreen',
       icon: Icons.devices_rounded,
-      summary: 'Swaps designSize automatically in landscape and clamps scale factors (0.85–1.25) so UI stays crisp on every screen.',
+      summary:
+          'Swaps designSize automatically in landscape and clamps scale factors (0.85–1.25) so UI stays crisp on every screen.',
       code: 'AdaptiveUnitsApp.anyScreen(designSize: Size(375, 812))',
     ),
     (
       title: 'Container-Aware Panes',
       badge: 'AdaptivePane',
       icon: Icons.vertical_split_rounded,
-      summary: 'Each split-pane or foldable half measures its own BoxConstraints so context.w() and context.sp() scale to the pane, not the whole monitor.',
-      code: 'AdaptivePane(builder: (ctx, _) => Text(style: TextStyle(fontSize: ctx.sp(16))))',
+      summary:
+          'Each split-pane or foldable half measures its own BoxConstraints so context.w() and context.sp() scale to the pane, not the whole monitor.',
+      code:
+          'AdaptivePane(builder: (ctx, _) => Text(style: TextStyle(fontSize: ctx.sp(16))))',
     ),
     (
       title: 'Breakpoint Macro-Layout',
       badge: 'AdaptiveRowColumn',
       icon: Icons.view_quilt_rounded,
-      summary: 'Switches Column ↔ Row at 600dp, caps ultra-wide screens with AdaptiveMaxWidth, and selects values via context.responsive<T>().',
-      code: 'final cols = context.responsive(compact: 1, medium: 2, expanded: 3);',
+      summary:
+          'Switches Column ↔ Row at 600dp, caps ultra-wide screens with AdaptiveMaxWidth, and selects values via context.responsive<T>().',
+      code:
+          'final cols = context.responsive(compact: 1, medium: 2, expanded: 3);',
     ),
     (
       title: 'Keyboard-Safe Rebuilds',
       badge: 'AdaptiveScope',
       icon: Icons.bolt_rounded,
-      summary: 'Ignores MediaQuery.viewInsetsOf so soft keyboard animations never rebuild the app, while refreshing both context.* and const widgets on resize.',
+      summary:
+          'Ignores MediaQuery.viewInsetsOf so soft keyboard animations never rebuild the app, while refreshing both context.* and const widgets on resize.',
       code: 'EdgeInsets.all(context.w(16)) // zero Material coupling',
     ),
   ];
@@ -225,7 +231,7 @@ class _ShowcaseHomePageState extends State<ShowcaseHomePage> {
                   final spacing = ctx.w(12);
                   final itemWidth =
                       (constraints.maxWidth - spacing * (columns - 1)) /
-                      columns;
+                          columns;
                   return Wrap(
                     spacing: spacing,
                     runSpacing: ctx.h(12),
@@ -356,9 +362,13 @@ class _InteractiveScenarioList extends StatelessWidget {
   });
 
   final List<
-    ({String title, String badge, IconData icon, String summary, String code})
-  >
-  scenarios;
+      ({
+        String title,
+        String badge,
+        IconData icon,
+        String summary,
+        String code
+      })> scenarios;
   final int selectedIndex;
   final AdaptiveMetrics paneMetrics;
   final ValueChanged<int> onSelect;
@@ -462,8 +472,7 @@ class _ScenarioDetailPane extends StatelessWidget {
     IconData icon,
     String summary,
     String code,
-  })
-  scenario;
+  }) scenario;
   final AdaptiveMetrics windowMetrics;
   final AdaptiveMetrics paneMetrics;
 

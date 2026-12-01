@@ -222,7 +222,7 @@ void main() {
   });
 
   // ── write-tests skill snippets, as written ────────────────────────────
-  Widget harness(Widget child) => ScreenUtilInit(
+  Widget harness(Widget child) => AdaptiveUnitsApp(
         designSize: const Size(375, 812),
         builder: (_, _) => MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
