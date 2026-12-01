@@ -27,9 +27,9 @@ Generate a production Flutter app with one fixed, **Omakase** architecture — *
 ```bash
 # 1. Install the bricks (once per machine)
 #    fork-url: the fork until upstream (TheJenilDGohel) merges the 1.6+ work.
-mason add -g project --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/project
-mason add -g bloc    --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/bloc
-mason add -g harness --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/harness
+mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
+mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
+mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
 
 # 2. Create an app and apply the architecture
 flutter create my_app && cd my_app

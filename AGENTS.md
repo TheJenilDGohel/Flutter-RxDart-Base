@@ -68,7 +68,7 @@ Run these commands before committing any changes:
 1. **Brick Versioning & CHANGELOG**: Every template or hook change to a brick requires bumping `version` in its `brick.yaml` and documenting changes in that brick's `CHANGELOG.md`.
 2. **Documentation Currency**: Keep `README.md`, `docs/`, and brick documentation synchronized with template changes.
 3. **Golden Rules Consistency**: Enforceable Golden Rules in `bricks/harness/__brick__/AGENTS.md` must be mirrored in `packages/redux_rxdart_lints`, with an `expect_lint` case in its `example/` fixture.
-4. **Canonical Repo vs Fork URLs**: Upstream is `TheJenilDGohel/Flutter-RxDart-Base`. Some functional URLs deliberately point at the fork `jenilseawind-glitch` until upstream merges the 1.6 work — do not "fix" them early, and switch them right after the upstream merge. See [`docs/contributing.md` §6](docs/contributing.md#6-urls-point-at-one-canonical-org).
+4. **Canonical Repo URLs**: Upstream is `TheJenilDGohel/Flutter-RxDart-Base`. All URLs across bricks, packages, scripts, and docs must always point to `TheJenilDGohel/Flutter-RxDart-Base` (never fork URLs). See [`docs/contributing.md` §6](docs/contributing.md#6-urls-point-at-one-canonical-org).
 5. **Git Commit Policy**: Conventional Commits format (`feat(...)`, `fix(...)`, `docs(...)`). Never commit without explicit instruction.
 6. **Harness Skills**: the eight skills in `bricks/harness/__brick__/.agents/skills/` must describe only real generated code (`tool/harness_check.dart`), keep their `.claude/skills/` entry points identical in name and description, and be listed in `.harness/version.json` → `managed_skills`. Recipe code is compiled in a generated app before release.
 7. **Isolated Agent Branch & Worktree Workflow (Mandatory)**:

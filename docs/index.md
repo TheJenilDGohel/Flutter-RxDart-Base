@@ -13,9 +13,9 @@ Generate a Flutter app with one fixed architecture (Redux for the session, one R
 ```bash
 # 1. Install the bricks (once per machine)
 #    fork-url: the fork until upstream (TheJenilDGohel) merges the 1.6+ work.
-mason add -g project --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/project
-mason add -g bloc    --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/bloc
-mason add -g harness --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/harness
+mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
+mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
+mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
 
 # 2. Create an app and apply the architecture
 flutter create my_app && cd my_app
@@ -136,4 +136,4 @@ It renders the latest release, updates only harness files, and keeps your memory
 
 Every template change bumps its brick's version and CHANGELOG, and CI generates a real app to test it: see [Contributing](contributing.md). AI agents working on this repository should use the `base-maintainer` skill in `.agents/skills/base-maintainer/`.
 
-Released under the [MIT License](https://github.com/jenilseawind-glitch/Flutter-RxDart-Base/blob/main/LICENSE).
+Released under the [MIT License](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/LICENSE).

@@ -72,7 +72,7 @@ The core design is sound: sealed `ApiException` / `ApiResponse`, per-screen BLoC
 
 ## 4. Pending Horizons & Major Evolution Roadmap (v2.0)
 
-The following major milestones track architectural enhancements, enterprise capabilities, and ecosystem expansions identified from real-world usage and [base-gaps.md](https://github.com/jenilseawind-glitch/Flutter-RxDart-Base/blob/main/bricks/harness/__brick__/.agents/skills/flutter-senior-dev/base-gaps.md).
+The following major milestones track architectural enhancements, enterprise capabilities, and ecosystem expansions identified from real-world usage and [base-gaps.md](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/bricks/harness/__brick__/.agents/skills/flutter-senior-dev/base-gaps.md).
 
 ### ⏳ Phase 7: Core Scaffolding Hardening & Template Alignment
 *Objective: Eliminate template runtime bugs, decouple generated presentation layers, and resolve networking omissions.*

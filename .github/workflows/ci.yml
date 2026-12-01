@@ -5,10 +5,58 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 jobs:
+  changes:
+    name: Detect Changed Areas
+    runs-on: ubuntu-latest
+    outputs:
+      docs: ${{ steps.filter.outputs.docs }}
+      bricks: ${{ steps.filter.outputs.bricks }}
+      harness: ${{ steps.filter.outputs.harness }}
+      lints: ${{ steps.filter.outputs.lints }}
+      adaptive_units: ${{ steps.filter.outputs.adaptive_units }}
+      snap_logger: ${{ steps.filter.outputs.snap_logger }}
+      ci: ${{ steps.filter.outputs.ci }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Filter paths
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            docs:
+              - 'docs/**'
+              - '**/*.md'
+              - 'mkdocs.yml'
+            bricks:
+              - 'bricks/**'
+              - 'tool/**'
+            harness:
+              - 'bricks/harness/**'
+              - '.claude-plugin/**'
+            lints:
+              - 'packages/redux_rxdart_lints/**'
+            adaptive_units:
+              - 'packages/adaptive_units/**'
+            snap_logger:
+              - 'packages/snap_logger/**'
+            ci:
+              - '.github/workflows/ci.yml'
+
   smoke-test:
     name: Brick Generation Smoke Test (Flutter ${{ matrix.flutter }})
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.bricks == 'true' ||
+      needs.changes.outputs.lints == 'true' ||
+      needs.changes.outputs.adaptive_units == 'true' ||
+      needs.changes.outputs.snap_logger == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -36,6 +84,11 @@ jobs:
 
   platform-builds:
     name: Build the generated app (${{ matrix.target }})
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.bricks == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -74,6 +127,11 @@ jobs:
 
   claude-mods:
     name: Claude Code mods (tests + strict validation)
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.harness == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -104,6 +162,12 @@ jobs:
 
   docs-check:
     name: Docs Link Check
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.docs == 'true' ||
+      needs.changes.outputs.bricks == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -122,6 +186,11 @@ jobs:
 
   packages-lint-test:
     name: Packages Test (redux_rxdart_lints)
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.lints == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -154,6 +223,11 @@ jobs:
 
   adaptive-units:
     name: Packages Test (adaptive_units, Flutter ${{ matrix.flutter }})
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.adaptive_units == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -190,6 +264,11 @@ jobs:
 
   snap-logger:
     name: Packages Test (snap_logger, Flutter ${{ matrix.flutter }})
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.snap_logger == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -226,6 +305,12 @@ jobs:
 
   workspace-checks:
     name: Workspace format & analyze (tool, hooks)
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.bricks == 'true' ||
+      needs.changes.outputs.lints == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

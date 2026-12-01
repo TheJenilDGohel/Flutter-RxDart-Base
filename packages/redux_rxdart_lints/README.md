@@ -53,7 +53,7 @@ Nothing goes in `pubspec.yaml`. In the consuming project's
 plugins:
   redux_rxdart_lints:
     git:
-      url: https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git
+      url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git
       path: packages/redux_rxdart_lints
       ref: main
 ```
