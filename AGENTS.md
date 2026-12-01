@@ -71,6 +71,14 @@ Run these commands before committing any changes:
 4. **Canonical Repo vs Fork URLs**: Upstream is `TheJenilDGohel/Flutter-RxDart-Base`. Some functional URLs deliberately point at the fork `jenilseawind-glitch` until upstream merges the 1.6 work — do not "fix" them early, and switch them right after the upstream merge. See [`docs/contributing.md` §6](docs/contributing.md#6-urls-point-at-one-canonical-org).
 5. **Git Commit Policy**: Conventional Commits format (`feat(...)`, `fix(...)`, `docs(...)`). Never commit without explicit instruction.
 6. **Harness Skills**: the eight skills in `bricks/harness/__brick__/.agents/skills/` must describe only real generated code (`tool/harness_check.dart`), keep their `.claude/skills/` entry points identical in name and description, and be listed in `.harness/version.json` → `managed_skills`. Recipe code is compiled in a generated app before release.
+7. **Isolated Agent Branch & Worktree Workflow (Mandatory)**:
+   - **Never work directly on `main`.** Every maintainer agent must create its own isolated branch (`agent/<agent>/<task-slug>`, e.g. `agent/antigravity/fix-adaptive-pane`) or `git worktree` (`git worktree add ../wt-<slug> -b agent/<agent>/<task-slug>`) from `main` before editing any file.
+   - **OSS Agentic Loop**:
+     1. *Isolate*: Sync `main`, branch/worktree per task.
+     2. *Map*: Follow `base-maintainer` §1 to identify every coupled file (version, CHANGELOG, mirrored docs, lints, skills).
+     3. *Implement*: Keep changes atomic and scoped to one brick/package/feature.
+     4. *Verify*: Run all applicable gates (`docs_check`, `harness_check`, `eval`, `version_gate`, package tests/analyze, `smoke`).
+     5. *Review & Handoff*: Leave a clean diff on the agent branch; never merge to `main` or push without explicit user instruction.
 
 ## 🧰 Skill for Maintainers
 

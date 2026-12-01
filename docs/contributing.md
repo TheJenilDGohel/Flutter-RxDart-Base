@@ -143,3 +143,10 @@ every new project, so these **functional** URLs intentionally name the fork:
 
 Per `AGENTS.md` Golden Rule (section 6): never commit unprompted. Conventional Commits format
 (`feat(bricks): ...`, `fix(harness): ...`) with rationale, only when explicitly asked.
+
+## 8. Isolated Agent Branch & Worktree Workflow
+
+Every AI maintainer agent must work in its own isolated branch (`agent/<agent>/<task-slug>`)
+or dedicated `git worktree` (`git worktree add ../wt-<slug> -b agent/<agent>/<task-slug>`) — never
+directly on `main`. Each branch stays scoped to a single brick/package/feature, passes all gates
+in `AGENTS.md` §5 before handoff, and is merged into `main` only after review/approval.

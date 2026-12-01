@@ -7,8 +7,17 @@ description: Maintains the Flutter-RxDart-Base Mason workspace itself - changing
 
 This repository is the source every app on the architecture is generated from, and the harness skills teach agents in those apps. A wrong line here becomes confidently wrong code in every app. Changes are small and verified, and they ship with their version bump, docs and tests.
 
-## 0. Load the rules
+## 0. Load the rules & isolate your branch
 Root `AGENTS.md` (gates and maintainer rules) and `docs/contributing.md` (the details) are the contract. Also read `## Learned` at the bottom of this file.
+
+**Mandatory Branch / Worktree Isolation (`AGENTS.md` Rule 7):**
+- **Never edit directly on `main`.** Before touching any file, create an isolated branch (or `git worktree` for parallel agents):
+  ```bash
+  git switch -c agent/<agent-name>/<short-task-slug>
+  # or for parallel worktrees:
+  git worktree add ../wt-<slug> -b agent/<agent-name>/<short-task-slug>
+  ```
+- Keep one task per branch, run all gates on that branch, and never merge to `main` or push without explicit user approval.
 
 ## 1. Map the change to everything it touches
 | You change... | Also update |
@@ -44,6 +53,7 @@ Apps send output from `dart scripts/agent/learn.dart upstream`: one line per les
 ```bash
 dart run tool/docs_check.dart
 dart run tool/harness_check.dart
+dart run tool/eval.dart
 dart run tool/test_harness_learn.dart
 dart run tool/test_harness_upgrade.dart      # needs mason get
 dart run tool/version_gate.dart origin/main
@@ -51,6 +61,8 @@ dart format --set-exit-if-changed tool bricks/project/hooks bricks/bloc/hooks
 dart analyze --fatal-infos tool bricks/project/hooks bricks/bloc/hooks
 dart analyze --fatal-infos packages/redux_rxdart_lints
 (cd packages/redux_rxdart_lints && dart run tool/check_fixture.dart)
+(cd packages/adaptive_units && flutter analyze --fatal-infos && flutter test)
+(cd packages/snap_logger && flutter analyze --fatal-infos && flutter test)
 dart run tool/smoke.dart                     # full generation, ~5 min
 ```
 Harness scripts (`scripts/agent/*.dart`) are not in the workspace analysis. Check them inside a generated app, which `tool/smoke.dart` does.
