@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_logger_example/main.dart';
 
 void main() {
-  testWidgets('SnapLogger demo UI renders and buttons are interactive',
-      (WidgetTester tester) async {
+  testWidgets('SnapLogger demo UI renders and buttons are interactive', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
     // Verify AppBar title renders

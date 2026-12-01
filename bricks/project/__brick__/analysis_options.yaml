@@ -24,7 +24,7 @@ analyzer:
 plugins:
   redux_rxdart_lints:
     git:
-      url: https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git
+      url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git
       path: packages/redux_rxdart_lints
       ref: 89ab338ac3e71382e3eeaec828b47120c8a8a6ca
 {{/include_harness}}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- `tool/check_fixture.dart` resolves the active Dart/Flutter SDK binaries (`Platform.executable`) and avoids duplicate `plugins:` blocks.
+
 ## 0.6.1
 
 - Updated dependencies to `analyzer: ^14.7.0` and `analysis_server_plugin: ^0.3.26` for Flutter 3.50 / Dart 3.14 compatibility.

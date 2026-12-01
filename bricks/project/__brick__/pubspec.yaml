@@ -62,7 +62,7 @@ dependencies:
   # fork-url: the fork until upstream (TheJenilDGohel) merges adaptive_units.
   adaptive_units:
     git:
-      url: https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git
+      url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git
       path: packages/adaptive_units
       ref: adaptive_units-v0.1.0
   toastification: ^3.2.2

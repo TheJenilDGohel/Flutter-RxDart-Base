@@ -108,36 +108,7 @@ The canonical repository is **`https://github.com/TheJenilDGohel/Flutter-RxDart-
 should use it. If the working remote (`git remote -v`) differs, ask before writing new URLs;
 don't guess.
 
-### Temporary exception: fork URLs until upstream merges
-
-Development currently happens in the fork `jenilseawind-glitch/Flutter-RxDart-Base`, which is
-ahead of upstream (fork: project 2.1.1, bloc 1.3.0, harness 2.7.1, `redux_rxdart_lints` 0.6.1 as a native
-analyzer plugin; upstream: project 1.1.0, bloc 1.0.0, harness 1.4.1). Upstream `main` still ships `redux_rxdart_lints` 0.1.0 on analyzer 7 /
-`custom_lint_builder ^0.7`, which conflicts with the template and crashes
-on Flutter 3.47. Pointing generated apps at upstream today would break `flutter pub get` in
-every new project, so these **functional** URLs intentionally name the fork:
-
-| File | What depends on it |
-|---|---|
-| `README.md`, `docs/index.md` | Quick Start `mason add -g` commands (upstream's bricks are years behind) |
-| `bricks/project/__brick__/analysis_options.yaml` | `redux_rxdart_lints` git plugin of every generated app |
-| `bricks/harness/__brick__/.harness/version.json` | `upstream_repo` used by `upgrade.dart` |
-| `bricks/harness/__brick__/scripts/agent/upgrade.dart` | fallback `upstream` URL (`--check-only`, `mason add` hint) |
-| `packages/redux_rxdart_lints/README.md`, `docs/packages/redux_rxdart_lints.md` | install snippet |
-| `packages/adaptive_units/pubspec.yaml`, `packages/adaptive_units/README.md`, `docs/packages/adaptive_units.md` | `repository` / `issue_tracker` and the project link |
-| `bricks/project/__brick__/pubspec.yaml` | `adaptive_units` git dependency of every generated app |
-| `docs/bricks/project.md`, `docs/bricks/bloc.md`, `docs/bricks/harness.md` | CHANGELOG links |
-| `bricks/harness/README.md`, `docs/bricks/harness.md` | `curl` of the current `upgrade.dart` for projects on ≤ 1.7.0 |
-| `docs/index.md`, `docs/roadmap.md` | LICENSE and `base-gaps.md` links (pages outside `docs/`) |
-
-**After this work is merged into `TheJenilDGohel/Flutter-RxDart-Base` (maintainer or AI agent):**
-
-1. `grep -rn "jenilseawind-glitch" --exclude-dir=.git .` — every hit is in the table above.
-2. Replace each with `TheJenilDGohel`, delete this subsection, and remove the
-   `fork-url:` comments next to the URLs (`grep -rn "fork-url"`).
-3. Bump `project` and `harness` (patch) with a CHANGELOG line: "URLs point at the canonical
-   upstream repository."
-4. Run the gates in `AGENTS.md`. `tool/smoke.dart` accepts either org, so it stays green.
+All repository URLs across bricks, packages, scripts, and documentation must always point to the canonical upstream repository: `https://github.com/TheJenilDGohel/Flutter-RxDart-Base`. Never introduce fork URLs.
 
 ## 7. Commit policy
 

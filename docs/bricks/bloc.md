@@ -61,4 +61,4 @@ dart scripts/agent/wire_route.dart <feature_name> [route_path]
 
 ---
 
-See [`CHANGELOG.md`](https://github.com/jenilseawind-glitch/Flutter-RxDart-Base/blob/main/bricks/bloc/CHANGELOG.md) for version history.
+See [`CHANGELOG.md`](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/bricks/bloc/CHANGELOG.md) for version history.

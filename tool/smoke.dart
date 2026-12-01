@@ -163,13 +163,16 @@ Future<void> main(List<String> args) async {
         p.join(rootDir, 'packages', 'adaptive_units').replaceAll(r'\', '/');
     final loggerPath =
         p.join(rootDir, 'packages', 'snap_logger').replaceAll(r'\', '/');
-    generatedPubspec.writeAsStringSync(
-      '$pubspecText\ndependency_overrides:\n'
-      '  adaptive_units:\n    path: $unitsPath\n'
-      '  snap_logger:\n    path: $loggerPath\n',
-    );
-    await _run('Resolving local workspace packages', 'flutter', ['pub', 'get'],
-        workingDirectory: tempDir.path);
+    if (!pubspecText.contains('dependency_overrides:')) {
+      generatedPubspec.writeAsStringSync(
+        '$pubspecText\ndependency_overrides:\n'
+        '  adaptive_units:\n    path: $unitsPath\n'
+        '  snap_logger:\n    path: $loggerPath\n',
+      );
+      await _run(
+          'Resolving local workspace packages', 'flutter', ['pub', 'get'],
+          workingDirectory: tempDir.path);
+    }
 
     await _run(
       'Running mason make bloc',

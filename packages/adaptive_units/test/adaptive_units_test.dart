@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../lib/adaptive_units.dart';
+import 'package:adaptive_units/adaptive_units.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

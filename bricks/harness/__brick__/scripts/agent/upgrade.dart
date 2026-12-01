@@ -48,7 +48,7 @@ Future<void> main(List<String> args) async {
   // fork-url: the fork until upstream (TheJenilDGohel) merges harness 1.6.
   final upstream =
       manifest['upstream_repo']?.toString() ??
-      'https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git';
+      'https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git';
 
   if (options.checkOnly) {
     final latest = await _latestUpstreamVersion(upstream);
@@ -253,7 +253,6 @@ Future<String> _render(
 
 /// The repositories the harness template has ever named as `upstream_repo`.
 const _stockRepos = {
-  'https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git',
   'https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git',
 };
 

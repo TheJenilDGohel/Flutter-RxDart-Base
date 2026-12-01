@@ -57,4 +57,4 @@ no dependency injection happens at generation time.
   scaffold the AI Agent Harness. Non-fatal if it fails — prints a note that it can be installed
   anytime via `mason make harness`.
 
-See [`CHANGELOG.md`](https://github.com/jenilseawind-glitch/Flutter-RxDart-Base/blob/main/bricks/project/CHANGELOG.md) for version history.
+See [`CHANGELOG.md`](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/bricks/project/CHANGELOG.md) for version history.

@@ -13,9 +13,9 @@ Generate a Flutter app with one fixed architecture (Redux for the session, one R
 ```bash
 # 1. Install the bricks (once per machine)
 #    fork-url: the fork until upstream (TheJenilDGohel) merges the 1.6+ work.
-mason add -g project --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/project
-mason add -g bloc    --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/bloc
-mason add -g harness --git-url https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git --git-path bricks/harness
+mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
+mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
+mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
 
 # 2. Create an app and apply the architecture
 flutter create my_app && cd my_app
@@ -36,11 +36,11 @@ dart scripts/agent/verify.dart
 
 | | Version | How you use it | What it gives you |
 |---|---|---|---|
-| [`project`](bricks/project.md) | `2.1.1` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen |
+| [`project`](bricks/project.md) | `2.1.2` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen |
 | [`bloc`](bricks/bloc.md) | `1.3.0` | `mason make bloc`, once per screen | BLoC, repo, model, page, content widget and 7 passing BLoC tests |
-| [`harness`](bricks/harness.md) | `2.7.1` | installed by `project` | `AGENTS.md`, Token Shield, Cursor rules, Claude Code mods, contract ingestion, storage recipes, quality gates, lessons loop |
+| [`harness`](bricks/harness.md) | `2.7.2` | installed by `project` | `AGENTS.md`, Token Shield, Cursor rules, Claude Code mods, contract ingestion, storage recipes, quality gates, lessons loop |
 | [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) | `0.6.1` | wired in by `project` | Turns eight golden rules into analyzer diagnostics |
-| [`adaptive_units`](packages/adaptive_units.md) | `0.1.0` | dependency of `project` | Phone-design sizes (`.w`, `.h`, `.r`, `.sp`) that scale on phones and stay 1:1 on tablets; drop-in for `flutter_screenutil` |
+| [`adaptive_units`](packages/adaptive_units.md) | `0.0.1-beta.1` | dependency of `project` | Any-screen responsive sizing, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth` |
 | [`snap_logger`](packages/snap_logger.md) | `1.0.0` | dependency of `project` | Snappy console logs, Dio network interceptor with cURL, safe Android printing |
 
 ---
@@ -136,4 +136,4 @@ It renders the latest release, updates only harness files, and keeps your memory
 
 Every template change bumps its brick's version and CHANGELOG, and CI generates a real app to test it: see [Contributing](contributing.md). AI agents working on this repository should use the `base-maintainer` skill in `.agents/skills/base-maintainer/`.
 
-Released under the [MIT License](https://github.com/jenilseawind-glitch/Flutter-RxDart-Base/blob/main/LICENSE).
+Released under the [MIT License](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/LICENSE).

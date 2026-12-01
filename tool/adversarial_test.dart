@@ -128,20 +128,23 @@ Future<void> main() async {
       optionsContent.replaceFirst(_gitPluginPattern, localPluginYaml),
     );
 
-    // Link local workspace packages in pubspec.yaml
+    // Link local workspace packages in pubspec.yaml if not already overridden
     final generatedPubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
     final pubspecText = generatedPubspec.readAsStringSync();
     final unitsPath =
         p.join(rootDir, 'packages', 'adaptive_units').replaceAll(r'\', '/');
     final loggerPath =
         p.join(rootDir, 'packages', 'snap_logger').replaceAll(r'\', '/');
-    generatedPubspec.writeAsStringSync(
-      '$pubspecText\ndependency_overrides:\n'
-      '  adaptive_units:\n    path: $unitsPath\n'
-      '  snap_logger:\n    path: $loggerPath\n',
-    );
-    await _run('Resolving local workspace packages', 'flutter', ['pub', 'get'],
-        workingDirectory: tempDir.path);
+    if (!pubspecText.contains('dependency_overrides:')) {
+      generatedPubspec.writeAsStringSync(
+        '$pubspecText\ndependency_overrides:\n'
+        '  adaptive_units:\n    path: $unitsPath\n'
+        '  snap_logger:\n    path: $loggerPath\n',
+      );
+      await _run(
+          'Resolving local workspace packages', 'flutter', ['pub', 'get'],
+          workingDirectory: tempDir.path);
+    }
 
     await _run('flutter gen-l10n', 'flutter', ['gen-l10n'],
         workingDirectory: tempDir.path);
