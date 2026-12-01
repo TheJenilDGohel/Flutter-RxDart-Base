@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/packages/adaptive_units"><img src="https://img.shields.io/pub/v/adaptive_units.svg?color=2962FF" alt="pub package"></a>
+  <a href="https://pub.dev/packages/adaptive_units"><img src="https://img.shields.io/badge/version-0.0.1--beta.1-2962FF.svg" alt="adaptive_units 0.0.1-beta.1"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/dependencies-zero-brightgreen.svg" alt="Zero Dependencies">
   <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">

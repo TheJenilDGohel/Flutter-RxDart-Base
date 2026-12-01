@@ -1,5 +1,12 @@
 # redux_rxdart_lints
 
+<p align="left">
+  <img src="https://img.shields.io/badge/version-0.6.1-2962FF.svg" alt="redux_rxdart_lints 0.6.1">
+  <img src="https://img.shields.io/badge/analyzer-14.7%2B-0175C2.svg" alt="Analyzer 14.7+">
+  <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
+</p>
+
 Dart analyzer plugin (`analysis_server_plugin`) enforcing the Redux+RxDart+Dio
 architecture golden rules documented in the harness's `AGENTS.md`, at
 `dart analyze` / `flutter analyze` time instead of relying on an AI agent (or

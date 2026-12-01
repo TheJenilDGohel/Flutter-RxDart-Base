@@ -1,8 +1,9 @@
 # snap_logger ⚡
 
 <p align="left">
-  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/pub/v/snap_logger.svg?color=blue" alt="pub package"></a>
+  <img src="https://img.shields.io/badge/version-1.0.0-2962FF.svg" alt="snap_logger 1.0.0">
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
   <img src="https://img.shields.io/badge/platform-flutter%20%7C%20dart%20%7C%20android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue.svg" alt="Platforms">
 </p>
 
