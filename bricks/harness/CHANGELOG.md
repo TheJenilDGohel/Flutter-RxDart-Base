@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.2
+
+- `upgrade.dart` points at the canonical upstream repository (`TheJenilDGohel/Flutter-RxDart-Base`).
+
 ## 2.7.1
 
 - Updated `scripts/agent/verify.dart` FVM guidance to recommend `fvm use 3.50.0` for latest Flutter 3.50.0 / Dart 3.14.0 SDKs.

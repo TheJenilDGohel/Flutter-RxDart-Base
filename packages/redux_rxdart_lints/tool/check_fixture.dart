@@ -28,15 +28,25 @@ Future<void> main() async {
 
   final options = File('${example.path}/analysis_options.yaml');
   final original = options.readAsStringSync();
-  options.writeAsStringSync(
-    '$original\nplugins:\n  redux_rxdart_lints:\n    path: $package\n',
+  if (!original.contains('redux_rxdart_lints:')) {
+    options.writeAsStringSync(
+      '$original\nplugins:\n  redux_rxdart_lints:\n    path: $package\n',
+    );
+  }
+
+  final dartBin = Platform.executable;
+  final flutterCandidate = File(
+    '${File(dartBin).parent.parent.parent.parent.path}${Platform.pathSeparator}flutter${Platform.isWindows ? '.bat' : ''}',
   );
+  final flutterBin = flutterCandidate.existsSync()
+      ? flutterCandidate.path
+      : 'flutter';
 
   final ProcessResult result;
   try {
-    await _run('flutter', ['pub', 'get'], example.path);
+    await _run(flutterBin, ['pub', 'get'], example.path);
     result = await Process.run(
-      'dart',
+      dartBin,
       ['analyze', '--format=machine'],
       workingDirectory: example.path,
       runInShell: true,

@@ -254,7 +254,6 @@ Future<String> _render(
 /// The repositories the harness template has ever named as `upstream_repo`.
 const _stockRepos = {
   'https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git',
-  'https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git',
 };
 
 String? _renderedVersion(String dir) =>

@@ -51,9 +51,9 @@ dart scripts/agent/verify.dart
 ### Mason Bricks
 | Brick | Version | Usage | What It Gives You |
 |---|---|---|---|
-| [`project`](docs/bricks/project.md) | `2.1.1` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
+| [`project`](docs/bricks/project.md) | `2.1.2` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
 | [`bloc`](docs/bricks/bloc.md) | `1.3.0` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
-| [`harness`](docs/bricks/harness.md) | `2.7.1` | installed by `project` | `AGENTS.md`, Token Shield, path-scoped Cursor/Claude rules, Claude Code plugins, OpenAPI/Postman contract ingestion, lessons loop |
+| [`harness`](docs/bricks/harness.md) | `2.7.2` | installed by `project` | `AGENTS.md`, Token Shield, path-scoped Cursor/Claude rules, Claude Code plugins, OpenAPI/Postman contract ingestion, lessons loop |
 
 ### First-Party Packages (with Native `skills@` AI Skills)
 | Package | Version | Purpose | Highlights |
@@ -102,7 +102,7 @@ The architecture lints reject JSON parsing in repos, `setState` in feature widge
 
 ---
 
-## 🤖 The AI Agent Harness (v2.7.1)
+## 🤖 The AI Agent Harness (v2.7.2)
 
 Engineered for frontier coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) to turn LLM edits into a deterministic, token-efficient assembly line:
 

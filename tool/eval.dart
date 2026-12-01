@@ -39,7 +39,7 @@ Future<void> main() async {
         'Missing packages/redux_rxdart_lints');
   } else {
     final lintResult = await Process.run(
-      'dart',
+      Platform.executable,
       ['run', 'tool/check_fixture.dart'],
       workingDirectory: lintDir.path,
       runInShell: true,

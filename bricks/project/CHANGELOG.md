@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2
+
+- URLs point at the canonical upstream repository (`TheJenilDGohel/Flutter-RxDart-Base`).
+- `post_gen.dart` links local `snap_logger` / `adaptive_units` when running inside the monorepo.
+
 ## 2.1.1
 
 - **Dependency updates & Flutter 3.50 validation**:
