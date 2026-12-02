@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/packages/adaptive_units"><img src="https://img.shields.io/badge/version-0.0.1--beta.1-2962FF.svg" alt="adaptive_units 0.0.1-beta.1"></a>
+  <a href="https://pub.dev/packages/adaptive_units"><img src="https://img.shields.io/badge/version-0.0.1-2962FF.svg" alt="adaptive_units 0.0.1"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/dependencies-zero-brightgreen.svg" alt="Zero Dependencies">
   <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
@@ -22,21 +22,29 @@
 
 ## 📱 Live Multi-Screen Preview
 
-Captured from the included [example app](example/lib/main.dart) running on a Resizable Android device and Web (`1280×800`) across **Phone Portrait (`COMPACT`)**, **Unfolded / Landscape (`EXPANDED`)**, and **Desktop Web (`LARGE`)**:
+Captured from the included [example app](example/lib/main.dart) across **Phone Portrait (`375×812 dp` · `COMPACT`)**, **Tablet (`768×1024 dp` · `MEDIUM`)**, and **Desktop (`1280×800 dp` · `LARGE`)**:
 
-| Phone Portrait (`411×914 dp` · `COMPACT`) | Unfolded / Landscape (`841×701 dp` · `EXPANDED`) |
+| Phone Portrait (`375×812 dp` · `COMPACT`) | Tablet (`768×1024 dp` · `MEDIUM`) |
 | :---: | :---: |
-| <img src="assets/preview_mobile.png" width="240" alt="adaptive_units mobile preview" /> | <img src="assets/preview_tablet.png" width="440" alt="adaptive_units unfolded tablet preview" /> |
+| <img src="assets/preview_compact.png" width="240" alt="compact phone" /> | <img src="assets/preview_tablet.png" width="440" alt="tablet" /> |
 
 <p align="center">
   <strong>Desktop Web (<code>1280×800 dp</code> · <code>LARGE</code>)</strong><br/><br/>
-  <img src="assets/preview_web.png" width="720" alt="adaptive_units desktop web preview" />
+  <img src="assets/preview_desktop.png" width="720" alt="desktop web" />
+</p>
+
+## 🎬 Live Demo
+
+<p align="center">
+  <img src="assets/demo.gif" width="280" alt="adaptive_units live demo" />
 </p>
 
 ### What the Showcase Demonstrates
-- **Live Telemetry Bar**: Displays real-time `screenWidth × screenHeight`, `orientation`, active `AdaptiveBreakpoint`, and scale factors (`scaleWidth`, `scaleHeight`, `scaleText`), plus a live switch between `AdaptiveUnitsApp.anyScreen` and `AdaptiveUnitsApp` (compact-only `1:1`).
-- **Side-by-Side `AdaptivePane` Scopes**: On `MEDIUM`/`EXPANDED` screens, `AdaptiveRowColumn` flips from a `Column` to a `Row` of two `AdaptivePane` widgets — proving that a `397dp` pane scales independently (`×1.06`) from the `841dp` outer window (`×1.04`).
-- **Cascading `context.responsive<T>` Grid**: Adapts cleanly between `1` column (`COMPACT`), `2` columns (`MEDIUM`), and `3` columns (`EXPANDED`/`LARGE`) inside `AdaptiveMaxWidth(maxWidth: 1120)`.
+- **Artboard Scaling & Live Sliders**: Simulate any screen width/height (`240–600dp` × `400–900dp`) and watch `.w`, `.h`, `.r`, and `.sp` scale factors update in real time.
+- **Any-Screen vs Compact-Only**: Toggle between `AdaptiveUnitsApp.anyScreen` and `AdaptiveUnitsApp` at the root and inspect live scale pills.
+- **Independent `AdaptivePane` Scopes**: On `MEDIUM`+ screens, `AdaptiveRowColumn` places two `AdaptivePane` columns side-by-side (`5:7` flex) with independent local scale factors.
+- **Breakpoint Inspector & Responsive Grid**: Live Material 3 5-band ruler (`compact` → `extraLarge`) and a `context.responsive<T>` grid adapting across `1`, `2`, `3`, and `4` columns.
+- **Keyboard-Safe Rebuilds & Migration Guide**: Proves `viewInsets` changes trigger `0` rebuilds, alongside a 1:1 `flutter_screenutil` symbol mapping table.
 
 ---
 
@@ -50,8 +58,8 @@ Flutter developers traditionally had to combine 2–3 separate packages (`flutte
 | **Artboard Scaling (`.w/.h/.r/.sp`)** | ✅ Yes | ✅ Yes | ❌ Macro only | ❌ `%` only | **✅ Yes (`num` & `context`)** |
 | **Screen Percentages (`.sw/.sh`)** | ✅ Yes | ✅ Yes | ❌ No | ✅ Yes | **✅ Yes (`num` & `context`)** |
 | **Landscape & Clamped Scaling** | ❌ Stretches/blows up | ⚠️ Manual | ⚠️ Breakpoints | ❌ Stretches | **✅ Built-in (`anyScreen`)** |
-| **Container / Split-Pane Scope** | ❌ Window only | ✅ `LayoutScope` | ❌ Window only | ❌ Window only | **✅ `AdaptivePane`** |
-| **Macro-Layout Widgets** | ❌ No | ⚠️ Basic | ✅ `ResponsiveRowColumn` | ❌ No | **✅ `AdaptiveRowColumn` + `AdaptiveMaxWidth`** |
+| **`AdaptivePane` (Container-Aware Split-Pane Scope)** | ❌ Window only | ✅ `LayoutScope` | ❌ Window only | ❌ Window only | **✅ Built-in** |
+| **`AdaptiveRowColumn` (Adaptive Navigation Shell)** | ❌ No | ⚠️ Basic | ✅ `ResponsiveRowColumn` | ❌ No | **✅ Built-in (+ `AdaptiveMaxWidth`)** |
 | **Keyboard Inset Isolation** | ❌ Rebuilds on keyboard | ✅ Scoped | ✅ Yes | ❌ Rebuilds | **✅ Ignores `viewInsets`** |
 | **Private `const` Widget Rebuilds** | ❌ Skips `_Private` | ⚠️ `context` only | N/A | ❌ Skips | **✅ Rebuilds both** |
 | **Native AI Agent Skill (`skills@`)** | ❌ No | ❌ No | ❌ No | ❌ No | **✅ Built-in** |
