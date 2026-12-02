@@ -197,6 +197,8 @@ Future<void> main(List<String> args) async {
     // below cover it.
     print('Pasting the harness BLoC recipes into the app...');
     pasteRecipes(tempDir.path, 'temp_smoke_test');
+    await _run('Formatting pasted recipes', 'dart', ['format', '.'],
+        workingDirectory: tempDir.path);
     await _run(
         'Generating localizations for the recipes', 'flutter', ['gen-l10n'],
         workingDirectory: tempDir.path);

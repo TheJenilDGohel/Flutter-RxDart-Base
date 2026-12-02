@@ -306,4 +306,7 @@ jobs:
         run: dart run tool/eval.dart
 
       - name: Harness adversarial end-to-end
-        run: dart run tool/adversarial_test.dart
+        run: |
+          dart pub global activate mason_cli
+          mason get
+          dart run tool/adversarial_test.dart
