@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3
+
+- Remove `runInShell: true` from `tool/check_fixture.dart` so `dart analyze --format=machine` receives its arguments on POSIX runners, and remove the hardcoded `plugins:` path from `example/analysis_options.yaml`.
+
 ## 0.6.2
 
 - `tool/check_fixture.dart` resolves the active Dart/Flutter SDK binaries (`Platform.executable`) and avoids duplicate `plugins:` blocks.
