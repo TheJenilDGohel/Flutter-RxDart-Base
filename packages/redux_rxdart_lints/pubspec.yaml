@@ -2,7 +2,7 @@ name: redux_rxdart_lints
 description: >-
   Dart analyzer plugin enforcing the Redux+RxDart+Dio architecture golden
   rules from the Flutter-RxDart-Base harness (AGENTS.md) at analyze time.
-version: 0.6.2
+version: 0.6.3
 repository: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/tree/main/packages/redux_rxdart_lints
 issue_tracker: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues
 publish_to: 'none'
