@@ -2,27 +2,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_logger_example/main.dart';
 
 void main() {
-  testWidgets('SnapLogger demo UI renders and buttons are interactive', (
+  testWidgets('SnapLogger demo UI renders and logs interactively', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const SnapLoggerExampleApp());
 
-    // Verify AppBar title renders
-    expect(find.text('SnapLogger Package Demo'), findsOneWidget);
+    expect(find.text('snap_logger Demo'), findsOneWidget);
+    expect(find.text('Debug Log'), findsOneWidget);
+    expect(find.text('Info Log'), findsOneWidget);
+    expect(find.text('Production Log'), findsOneWidget);
+    expect(find.text('Error + Trace'), findsOneWidget);
+    expect(find.text('GET /posts/1'), findsOneWidget);
+    expect(find.text('POST /posts'), findsOneWidget);
 
-    // Verify buttons render
-    expect(find.text('Demo Data Print'), findsOneWidget);
-    expect(find.text('Info message'), findsOneWidget);
-    expect(find.text('Debug message'), findsOneWidget);
-    expect(find.text('Production message'), findsOneWidget);
-    expect(find.text('Throw Custom Error'), findsOneWidget);
-
-    // Tap demo log button
-    await tester.tap(find.text('Demo Data Print'));
+    await tester.tap(find.text('Debug Log'));
     await tester.pump();
+    expect(find.textContaining('Logged [DEBUG]'), findsOneWidget);
 
-    // Tap info log button
-    await tester.tap(find.text('Info message'));
+    await tester.tap(find.text('Error + Trace'));
     await tester.pump();
+    expect(find.textContaining('Logged [ERROR]'), findsOneWidget);
   });
 }
