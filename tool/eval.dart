@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -52,88 +51,17 @@ Future<void> main() async {
     );
   }
 
-  // ── 2. Circuit Breaker Loop Guard ────────────────────────────
-  print('\n[2/7] Evaluating Anti-Loop Circuit Breaker in on_edit.dart...');
-  final tempDir = Directory('temp_eval_circuit_breaker');
-  if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
-  tempDir.createSync(recursive: true);
-
-  try {
-    // Copy on_edit script to tempDir
-    final scriptContent =
-        File('bricks/harness/__brick__/scripts/agent/on_edit.dart')
-            .readAsStringSync();
-    final scriptFile = File(p.join(tempDir.path, 'scripts/agent/on_edit.dart'))
-      ..createSync(recursive: true);
-    scriptFile.writeAsStringSync(scriptContent);
-
-    // Create an unformatted / malformed dart file
-    final badDart = File(p.join(tempDir.path, 'lib/test_bad.dart'))
-      ..createSync(recursive: true);
-    badDart.writeAsStringSync('void main() { print("unformatted") ; } \n');
-
-    // Run 1: Should fail format with exitCode != 0, write count=1
-    final r1 = await Process.run(
-      'dart',
-      ['scripts/agent/on_edit.dart', 'lib/test_bad.dart'],
-      workingDirectory: tempDir.path,
-      runInShell: true,
-    );
-    final guardFile = File(p.join(tempDir.path, '.harness/.loop_guard.json'));
-    final guardExists = guardFile.existsSync();
-    var count1 = 0;
-    if (guardExists) {
-      final data =
-          jsonDecode(guardFile.readAsStringSync()) as Map<String, dynamic>;
-      count1 = data['count'] as int? ?? 0;
-    }
-    check('Circuit breaker turn 1 records failure signature (count=1)',
-        r1.exitCode != 0 && count1 == 1);
-
-    // Run 2: Should fail format, count=2
-    await Process.run(
-      'dart',
-      ['scripts/agent/on_edit.dart', 'lib/test_bad.dart'],
-      workingDirectory: tempDir.path,
-      runInShell: true,
-    );
-    var count2 = 0;
-    if (guardFile.existsSync()) {
-      final data =
-          jsonDecode(guardFile.readAsStringSync()) as Map<String, dynamic>;
-      count2 = data['count'] as int? ?? 0;
-    }
-    check('Circuit breaker turn 2 records repeated failure (count=2)',
-        count2 == 2);
-
-    // Run 3: Identical failure 3rd time -> trips circuit breaker (exit code 2)
-    final r3 = await Process.run(
-      'dart',
-      ['scripts/agent/on_edit.dart', 'lib/test_bad.dart'],
-      workingDirectory: tempDir.path,
-      runInShell: true,
-    );
-    final out3 = '${r3.stdout}\n${r3.stderr}';
-    final tripped = r3.exitCode == 2 && out3.contains('CIRCUIT BREAKER');
-    check('Circuit breaker trips on 3rd identical failure (exit code 2)',
-        tripped, out3.trim());
-
-    // Reset guard
-    final rReset = await Process.run(
-      'dart',
-      ['scripts/agent/on_edit.dart', '--reset-guard'],
-      workingDirectory: tempDir.path,
-      runInShell: true,
-    );
-    check('Circuit breaker reset cleans .harness/.loop_guard.json',
-        rReset.exitCode == 0 && !guardFile.existsSync());
-  } finally {
-    if (tempDir.existsSync()) {
-      try {
-        tempDir.deleteSync(recursive: true);
-      } catch (_) {}
-    }
-  }
+  // ── 2. (Retired on_edit.dart circuit-breaker check) ───────────
+  print('\n[2/7] Evaluating AGENTS.md & CLAUDE.md size...');
+  final agentsSize =
+      File('bricks/harness/__brick__/AGENTS.md').readAsStringSync().length;
+  final claudeSize =
+      File('bricks/harness/__brick__/CLAUDE.md').readAsStringSync().length;
+  check(
+    'AGENTS.md + CLAUDE.md stay lean (< 8000 chars total)',
+    agentsSize + claudeSize < 8000,
+    'total: ${agentsSize + claudeSize}',
+  );
 
   // ── 3. Token Compaction & Error Stripping ────────────────────
   print('\n[3/7] Evaluating Token Compression & Stack Trace Pruning...');
@@ -234,10 +162,8 @@ Analyzing /project...
       agentsMd.contains('## 4. Tooling for Agents'));
   check('AGENTS.md includes contrastive "// ❌ BAD" vs "// ✅ GOOD" snippets',
       agentsMd.contains('// ❌ BAD') && agentsMd.contains('// ✅ GOOD'));
-  check('Section 6 includes "No close-out tax on small edits"',
-      agentsMd.contains('No close-out tax on small edits'));
   check(
-      'Section 6 grounds RAG in LSP without mandatory KG ceremony',
+      'AGENTS.md grounds RAG in LSP without mandatory KG ceremony',
       !agentsMd.contains(
               'Before touching any file, you must search the knowledge graph') &&
           agentsMd.contains('LSP'));
@@ -247,13 +173,15 @@ Analyzing /project...
           agentsMd.contains('no_unclosed_subject'));
   check('AGENTS.md §3 grounds network contracts in ingest_contract.dart',
       agentsMd.contains('ingest_contract.dart'));
+  check('AGENTS.md §5 grounds pending tasks in specs/',
+      agentsMd.contains('specs/'));
 
   // ── 6. Contract Ingestion Tool ────────────────────────────────
   print(
-      '\n[6/7] Evaluating Contract Ingestion CLI (scripts/agent/ingest_contract.dart)...');
-  final ingestScript =
-      File('bricks/harness/__brick__/scripts/agent/ingest_contract.dart');
-  check('ingest_contract.dart script exists in harness brick',
+      '\n[6/7] Evaluating Contract Ingestion CLI (.agents/skills/add-endpoint/scripts/ingest_contract.dart)...');
+  final ingestScript = File(
+      'bricks/harness/__brick__/.agents/skills/add-endpoint/scripts/ingest_contract.dart');
+  check('ingest_contract.dart script exists in add-endpoint skill',
       ingestScript.existsSync());
 
   final ingestRun = await Process.run(
@@ -270,18 +198,16 @@ Analyzing /project...
     ingestOutput.trim(),
   );
 
-  // ── 7. Token Budget ───────────────────────────────────────────
-  print('\n[7/7] Evaluating token budget...');
+  // ── 7. Verify Script ──────────────────────────────────────────
+  print('\n[7/7] Evaluating verify.dart...');
   const brick = 'bricks/harness/__brick__';
-  final budgetRun = await Process.run(
-    'dart',
-    ['$brick/scripts/agent/budget.dart', brick],
-    runInShell: true,
+  check(
+    'verify.dart exists in harness brick',
+    File('$brick/scripts/agent/verify.dart').existsSync(),
   );
   check(
-    'Brick always-loaded files and rules are within budget.dart limits',
-    budgetRun.exitCode == 0,
-    '${budgetRun.stdout}${budgetRun.stderr}'.trim(),
+    'specs/README.md exists in harness brick',
+    File('$brick/specs/README.md').existsSync(),
   );
 
   // ── Summary ──────────────────────────────────────────────────

@@ -37,8 +37,8 @@ mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-
 flutter create my_app && cd my_app
 mason make project      # asks for project name, app ids, harness (Y), and secure storage (N)
 
-# 3. Add a screen: scaffolds the feature and wires its route
-dart scripts/agent/wire_route.dart profile
+# 3. Add a screen: scaffolds the feature (then add its GoRoute in app_router.dart)
+mason make bloc --feature_name profile
 
 # 4. Check everything: format, analyze, architecture lints, tests
 dart scripts/agent/verify.dart
@@ -53,9 +53,9 @@ dart scripts/agent/verify.dart
 ### Mason Bricks
 | Brick | Version | Usage | What It Gives You |
 |---|---|---|---|
-| [`project`](docs/bricks/project.md) | `2.1.3` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
-| [`bloc`](docs/bricks/bloc.md) | `1.3.0` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
-| [`harness`](docs/bricks/harness.md) | `3.0.0` | installed by `project` | `AGENTS.md`, progressive-disclosure skills (`.agents/skills/`), path-scoped Cursor/Claude rules, OpenAPI/Postman contract ingestion, pure-Dart quality gates, lessons loop |
+| [`project`](docs/bricks/project.md) | `2.1.4` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
+| [`bloc`](docs/bricks/bloc.md) | `1.3.1` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
+| [`harness`](docs/bricks/harness.md) | `3.1.0` | installed by `project` | `AGENTS.md`, progressive-disclosure skills (`.agents/skills/`), `specs/` task contracts, path-scoped Cursor/Claude rules, OpenAPI/Postman contract ingestion, `verify.dart` |
 
 ### First-Party Packages (with Native `skills@` AI Skills)
 | Package | Version | Purpose | Highlights |
@@ -104,15 +104,15 @@ The architecture lints reject JSON parsing in repos, `setState` in feature widge
 
 ---
 
-## 🤖 The AI Agent Harness (v3.0.0)
+## 🤖 The AI Agent Harness (v3.1.0)
 
-Engineered for coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) using **one generalist agent + progressive-disclosure skills** instead of token-heavy subagents or external test binaries:
+Engineered for coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) using **one generalist agent + progressive-disclosure skills** with zero harness bookkeeping:
 
 1. **🎯 Progressive-Disclosure Skills (`.agents/skills/`)**: Portable `agentskills.io` skills load only when a task matches — zero re-teaching tax and zero subagent spawning overhead.
-2. **🛡️ Path-Scoped Rules**: `.claude/rules/` & `.cursor/rules/` cost **0 baseline tokens** and load only when matching layers are edited.
-3. **🧪 Flutter-Native Testing (`test/` + `integration_test/`)**: Unit/BLoC/widget tests plus Flutter `integration_test/` journeys — no Maestro or JVM binaries required.
-4. **📚 Production Repo & BLoC Recipes**: Verified, CI-compiled snippets for CRUD, multipart uploads, caching, and pagination.
-5. **⚡ Pure-Dart Tooling (`scripts/agent/`)**: `verify.dart`, `on_edit.dart`, `affected_tests.dart`, `wire_route.dart`, `ingest_contract.dart`, and `learn.dart` work identically for humans and AI across Windows, macOS, and Linux.
+2. **📋 Git-Tracked Task Specs (`specs/`)**: Lightweight feature contracts replace stale memory files so engineers and AI always know what is pending.
+3. **🛡️ Path-Scoped Rules**: `.claude/rules/` & `.cursor/rules/` cost **0 baseline tokens** and load only when matching layers are edited.
+4. **🧪 Flutter-Native Testing (`test/` + `integration_test/`)**: Unit/BLoC/widget tests plus Flutter `integration_test/` journeys — no external binaries required.
+5. **⚡ Lean Quality Gate (`scripts/agent/verify.dart`)**: One cross-platform Dart script for `format` → `flutter analyze --fatal-infos` → `flutter test`.
 
 Try: *"Add a profile screen for `GET /me`; the Postman collection is in `docs/`."* More in [the harness docs](docs/bricks/harness.md).
 

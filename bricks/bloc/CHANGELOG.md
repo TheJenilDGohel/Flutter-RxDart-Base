@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Update `post_gen.dart` next-steps instructions to point directly to `lib/utils/router/routes.dart` and `app_router.dart` (removing `wire_route.dart`).
+
 ## 1.3.0
 
 - The page and content widget import Material the way the app does: the pre-gen hook writes `package:material_ui/material_ui.dart` when `pubspec.yaml` depends on `material_ui` (project 2.1.0+, or an app that migrated) and `package:flutter/material.dart` otherwise, so one brick serves old and new apps.

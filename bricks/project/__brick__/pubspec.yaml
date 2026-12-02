@@ -63,7 +63,7 @@ dependencies:
     git:
       url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git
       path: packages/adaptive_units
-      ref: adaptive_units-v0.1.0
+      ref: main
   toastification: ^3.2.2
 
   # Localization
@@ -71,7 +71,11 @@ dependencies:
 
   # Misc
   url_launcher: ^6.3.3
-  snap_logger: ^1.0.0
+  snap_logger:
+    git:
+      url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git
+      path: packages/snap_logger
+      ref: main
   characters: ^1.4.1
   flutter_dotenv: ^6.0.2
 

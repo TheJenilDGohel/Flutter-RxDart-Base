@@ -7,8 +7,8 @@ description: Builds or changes Flutter UI in this Redux + RxDart app the house w
 
 Widgets render state, they don't own it (rules 3, 4, 13 in `AGENTS.md` §2 are linted). Everything visual comes from tokens, so a design change touches one file. Work from the BLoC's public stream contract and model fields only, never raw JSON or test logs.
 
-## 0. Load what this project learned
-Read `.harness/skills/build-ui.md` if it exists (it wins over this file), run `dart scripts/agent/learn.dart list build-ui`, and check `lib/utils/widgets/ui/` first: the widget may exist.
+## 0. Check shared widgets
+Check `lib/utils/widgets/ui/` first: the widget may already exist.
 
 ## 1. Structure
 - **Page** (`<name>_page.dart`, `StatefulWidget`): creates and disposes the BLoC and controllers, subscribes to one-off events, binds streams (rules 6, 7, 9).
@@ -41,4 +41,4 @@ Second use → move to `lib/utils/widgets/ui/`, parameterize, export from `lib/u
 Icon-only buttons get a `tooltip` or `Semantics(label: ...)`; tap targets ≥ 48×48. Survive 1.3× text scale, ~30% longer Hindi and a resize to tablet width (Android 16 ignores orientation and resize locks there): `Flexible`/`Expanded`, `maxLines` + ellipsis, no fixed-height text boxes. `ListView.builder` for lists; pull to refresh needs a scrollable child even when empty.
 
 ## 8. Verify
-With a running debug app and the `dart` MCP: `hot_reload`, `get_runtime_errors` (overflows), `widget_inspector`; otherwise say it was verified by analyzer and tests only. Widget test for conditional content (`.agents/skills/write-tests/SKILL.md`), then `verify.dart`. Design decisions the next change must follow go in `.claude/rules/ui.md` or `.harness/skills/build-ui.md`.
+With a running debug app and the `dart` MCP: `hot_reload`, `get_runtime_errors` (overflows), `widget_inspector`; otherwise say it was verified by analyzer and tests only. Widget test for conditional content (`.agents/skills/write-tests/SKILL.md`), then `dart scripts/agent/verify.dart`. Design decisions the next change must follow go in `.claude/rules/ui.md`.

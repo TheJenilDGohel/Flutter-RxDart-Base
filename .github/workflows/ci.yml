@@ -302,22 +302,8 @@ jobs:
       - name: Harness docs reference only real code
         run: dart run tool/harness_check.dart
 
-      - name: Harness learning loop end-to-end
-        run: dart run tool/test_harness_learn.dart
-      - name: Harness size budget
-        run: dart run tool/test_harness_budget.dart
-
-      - name: Harness upgrade end-to-end
-        run: |
-          dart pub global activate mason_cli
-          mason get
-          dart run tool/test_harness_upgrade.dart
-
-      # Compliance gate: brick budget, mods wired and enabled, root
-      # marketplace serves the brick copies, on_edit/loop guard behaviour.
       - name: Harness evaluation gates
         run: dart run tool/eval.dart
 
-      # Generated app: hostile edits caught, wire_route, full verify.dart.
       - name: Harness adversarial end-to-end
         run: dart run tool/adversarial_test.dart

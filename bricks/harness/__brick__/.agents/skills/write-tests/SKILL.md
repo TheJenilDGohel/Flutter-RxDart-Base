@@ -7,9 +7,6 @@ description: Writes and fixes tests for this Flutter Redux + RxDart + Dio app - 
 
 A test proves a contract the architecture promises: states arrive in order, errors are typed and retryable, nothing emits after dispose, wire data can't crash a screen. Test through public streams and widgets, never private fields.
 
-## 0. Load what this project learned
-Read `.harness/skills/write-tests.md` if it exists (it wins over this file) and run `dart scripts/agent/learn.dart list write-tests`.
-
 ## 1. What to test
 | Layer | Test | When |
 |---|---|---|
@@ -61,7 +58,7 @@ Pages create real BLoCs, so test them through the content widget plus BLoC tests
 Reducer: `appReducer(const AppState(), const SetLocaleAction('hi'))`, assert the field and the untouched ones. Persistence: `SharedPreferences.setMockInitialValues({})`, a `Store` with `persistenceMiddleware`, dispatch, `await persistenceIdle`, read the prefs. Keep `test/widget_test.dart` (builds `MyApp` with an in-memory store) green.
 
 ## 6. Integration tests (`integration_test/`) & criteria
-- **Acceptance criteria & bugs**: Each acceptance criterion in `.harness/specs/<feature>.md` gets a test named after it (`'AC2: empty list shows the empty state'`); each bug fix starts with a failing test (`.agents/skills/fix-bug/SKILL.md`).
+- **Acceptance criteria & bugs**: Each acceptance criterion in `specs/<feature>.md` gets a test named after it (`'AC2: empty list shows the empty state'`); each bug fix starts with a failing test (`.agents/skills/fix-bug/SKILL.md`).
 - **End-to-end journeys**: Use Flutter's built-in `integration_test` SDK package (no external test runners):
   1. Ensure `integration_test: sdk: flutter` is in `dev_dependencies` in `pubspec.yaml`.
   2. Put flows in `integration_test/<journey>_test.dart` with `IntegrationTestWidgetsFlutterBinding.ensureInitialized();` at the top of `main()`.
@@ -70,4 +67,4 @@ Reducer: `appReducer(const AppState(), const SetLocaleAction('hi'))`, assert the
   5. Run on a connected device/emulator with `flutter test integration_test/` (or `flutter test integration_test/<journey>_test.dart`). Keep unit/widget tests in `test/` for fast CI (`verify.dart`), and reserve `integration_test/` for critical user journeys (login, checkout, deep links).
 
 ## 7. Run
-`affected_tests.dart` per change, `flutter test test/features/<name>/` while iterating, `verify.dart` before done. A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `.claude/rules/testing.md` or `learn.dart add write-tests ...`.
+Run `flutter test test/features/<name>/` while iterating, and `dart scripts/agent/verify.dart` before done. A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `.claude/rules/testing.md`.

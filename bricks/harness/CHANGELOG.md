@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0
+
+- **Zero-Bloat Omakase**: Removed `.harness/` (`active-context.md`, `progress.md`, `lessons.md`, `guard-rules.json`, `version.json`), `evolve-harness` skill, and 10 meta-scripts (`upgrade.dart`, `learn.dart`, `budget.dart`, `snapshot.dart`, `watch.dart`, `on_edit.dart`, `affected_tests.dart`, `wire_route.dart`, `verify.sh`, `verify.ps1`).
+- **Git Specs (`specs/`)**: Added `specs/README.md` for lightweight, Git-tracked task contracts instead of markdown memory files.
+- **Skill-scoped `ingest_contract.dart`**: Moved `ingest_contract.dart` into `.agents/skills/add-endpoint/scripts/ingest_contract.dart`.
+- **Lean `verify.dart`**: Simplified `scripts/agent/verify.dart` to `format` → `flutter analyze --fatal-infos` → `flutter test`.
+
 ## 3.0.0
 
 - **Skills-first unbloat**: Removed `.claude/agents/` (6 subagents), `.claude/plugins/` (5 TypeScript hook mods), `.claude/settings.json`, and `.worktreeinclude` to eliminate subagent re-teaching tax and token bloat.

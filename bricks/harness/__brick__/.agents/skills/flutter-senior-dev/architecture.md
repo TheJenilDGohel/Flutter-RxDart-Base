@@ -9,13 +9,12 @@ A summary of what the bricks generate. The working copy wins: re-read the real f
 
 ```
 AGENTS.md                      # agent contract (all tools); CLAUDE.md imports it
-.claude/                       # settings.json (edit hook, permissions), skills/ (entry points), agents/flutter-qa.md
+.claude/                       # rules/ (path-scoped) and skills/ (entry points)
 .agents/skills/                # this skill + task skills (add-feature, add-endpoint, manage-state,
-                               #   build-ui, write-tests, fix-bug, evolve-harness); project skills too
+                               #   build-ui, write-tests, fix-bug)
 .mcp.json, .cursor/mcp.json    # Dart & Flutter MCP server (dart mcp-server)
-.harness/                      # active-context.md, progress.md, lessons.md, system-snapshot.md, version.json;
-                               #   skills/<skill>.md overlays and specs/<feature>.md (created by agents)
-scripts/agent/                 # verify.dart (+ .sh/.ps1), on_edit.dart, snapshot.dart, wire_route.dart, learn.dart, upgrade.dart
+specs/                         # Git-tracked task specs (specs/README.md)
+scripts/agent/                 # verify.dart (format + analyze + test)
 lib/
 ├── features/<name>/           # one folder per screen/flow; showcase/ is the demo
 ├── l10n/                      # app_en.arb, app_hi.arb → generated AppLocalizations
@@ -34,7 +33,7 @@ lib/
 └── main.dart
 ```
 
-Feature folder (`mason make bloc` / `wire_route.dart`):
+Feature folder (`mason make bloc`):
 
 ```
 lib/features/<name>/
@@ -80,7 +79,7 @@ test/features/<name>/bloc/<name>_bloc_test.dart
 
 ## 6. Routing
 
-`go_router`: `AppRouter.router` (`utils/router/app_router.dart`, used by `MaterialApp.router`) with one `GoRoute` per path, an `errorBuilder` that opens the start screen, and `AppRouter.navigatorKey` for navigation from outside the tree; constants in `utils/router/routes.dart` (`abstract final class Routes`). `wire_route.dart` adds the constant and a `GoRoute` above the `// wire_route:routes` marker (a `case` in apps generated before project 2.0.0, still on `onGenerateRoute`), supports delegated sub-routers, and refuses `auto_route`.
+`go_router`: `AppRouter.router` (`utils/router/app_router.dart`, used by `MaterialApp.router`) with one `GoRoute` per path, an `errorBuilder` that opens the start screen, and `AppRouter.navigatorKey` for navigation from outside the tree; constants in `utils/router/routes.dart` (`abstract final class Routes`). Add new routes in `Routes` and `AppRouter` (supports delegated sub-routers).
 
 ## 7. Localization and sizing
 
@@ -90,7 +89,7 @@ test/features/<name>/bloc/<name>_bloc_test.dart
 
 - `project`: run once inside a fresh `flutter create` app. `pre_gen` validates names and ids before writing; `post_gen` runs `pub get`, `gen-l10n`, applies the Android package and iOS bundle id, formats, merges `.gitignore`, and installs the harness (`--on-conflict skip`).
 - `bloc`: per feature, from the project root; reads `project_name` from `pubspec.yaml`.
-- `harness`: pure template (no hooks) — `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/skills/` (8 skills), MCP config, `.harness/` (memory + lessons), `scripts/agent/`. `learn.dart` runs the learning loop; `upgrade.dart` replaces only the skills it ships and never `.harness/`.
+- `harness`: pure template (no hooks) — `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/skills/` (7 skills), MCP config, `specs/`, `scripts/agent/verify.dart`.
 - `redux_rxdart_lints` (analyzer plugin, top-level `plugins:` in `analysis_options.yaml`): `repo_transport_only` (rule 1), `no_exception_tostring` (2), `no_setstate_in_widget` (3), `no_rxdart_in_ui` (4), `no_screenutil_in_private_widget` (13). Reported by `flutter analyze`, the IDE and `verify.dart`.
 
 ## 9. Key dependencies

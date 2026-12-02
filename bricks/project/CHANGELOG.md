@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.4
+
+- Point `snap_logger` and `adaptive_units` in `pubspec.yaml` to `TheJenilDGohel/Flutter-RxDart-Base.git` (`ref: main`) so `flutter pub get` resolves cleanly outside the monorepo.
+
 ## 2.1.3
 
 - Allow web/desktop-only Flutter projects in `pre_gen.dart` and `post_gen.dart` (mobile `android/` and `ios/` steps run only when those platform directories exist).

@@ -215,8 +215,8 @@ Future<void> main(List<String> args) async {
     final testLines = (testRes.stdout as String).trim().split('\n');
     print('  ${testLines.last.trim()}');
 
-    await _run('Checking the harness lessons store', 'dart',
-        ['scripts/agent/learn.dart', 'check'],
+    await _run(
+        'Running harness verify.dart', 'dart', ['scripts/agent/verify.dart'],
         workingDirectory: tempDir.path);
 
     if (build == 'apk') {

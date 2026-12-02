@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -244,18 +243,6 @@ List<String> _skillProblems() {
   for (final orphan in claude.difference(agents)) {
     problems.add('$brick/.claude/skills/$orphan: no .agents/skills/$orphan');
   }
-
-  final manifest = jsonDecode(
-    File('$brick/.harness/version.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
-  final managed = (manifest['managed_skills'] as List? ?? [])
-      .map((e) => e.toString())
-      .toList();
-  final expected = agents.toList()..sort();
-  if (managed.join(',') != expected.join(',')) {
-    problems.add('$brick/.harness/version.json: managed_skills must list '
-        'exactly the shipped skills, sorted: ${expected.join(', ')}');
-  }
   return problems;
 }
 
@@ -267,7 +254,6 @@ List<String> _mustacheProblems() {
   const templated = {
     'AGENTS.md',
     'CLAUDE.md',
-    '.harness/version.json',
   };
   final tag = RegExp(r'\{\{[^{}]*\}\}');
   final problems = <String>[];

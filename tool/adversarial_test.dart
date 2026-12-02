@@ -184,9 +184,9 @@ Future<void> main() async {
           f.existsSync() && f.readAsStringSync().contains('globs:'));
     }
 
-    // ── ADVERSARIAL CHECK 2: Circuit Breaker on Real Lint Error ─
+    // ── ADVERSARIAL CHECK 2: Verify --fast Catches Compile Error ────
     print(
-        '\n[Adversarial 2] Testing Anti-Loop Circuit Breaker on real compile violation...');
+        '\n[Adversarial 2] Testing verify.dart --fast catches compile error...');
     final pageFile = File(p.join(tempDir.path,
         'lib/features/adversarial_feature/adversarial_feature_page.dart'));
     final originalPage = pageFile.readAsStringSync();
@@ -201,60 +201,11 @@ Future<void> main() async {
     }
     pageFile.writeAsStringSync(violatedPage);
 
-    // Turn 1
-    final onEdit1 = await _run(
-        'on_edit turn 1',
-        'dart',
-        [
-          'scripts/agent/on_edit.dart',
-          'lib/features/adversarial_feature/adversarial_feature_page.dart',
-        ],
-        workingDirectory: tempDir.path,
-        failOnError: false);
-
-    final guardFile = File(p.join(tempDir.path, '.harness/.loop_guard.json'));
-    check('on_edit catches code violation (exitCode != 0)',
-        onEdit1.exitCode != 0);
-    check('on_edit writes .harness/.loop_guard.json', guardFile.existsSync());
-
-    // Turn 2
-    await _run(
-        'on_edit turn 2',
-        'dart',
-        [
-          'scripts/agent/on_edit.dart',
-          'lib/features/adversarial_feature/adversarial_feature_page.dart',
-        ],
-        workingDirectory: tempDir.path,
-        failOnError: false);
-
-    // Turn 3: Trips circuit breaker!
-    final onEdit3 = await _run(
-        'on_edit turn 3',
-        'dart',
-        [
-          'scripts/agent/on_edit.dart',
-          'lib/features/adversarial_feature/adversarial_feature_page.dart',
-        ],
-        workingDirectory: tempDir.path,
-        failOnError: false);
-
-    final out3 = '${onEdit3.stdout}\n${onEdit3.stderr}';
-    check(
-      'Circuit breaker trips with exit code 2 and halts retry loop',
-      onEdit3.exitCode == 2 && out3.contains('CIRCUIT BREAKER'),
-      out3.trim(),
-    );
-
-    // Reset guard and revert page
-    await _run(
-        'reset guard',
-        'dart',
-        [
-          'scripts/agent/on_edit.dart',
-          '--reset-guard',
-        ],
-        workingDirectory: tempDir.path);
+    final fastFail = await _run('verify --fast on compile error', 'dart',
+        ['scripts/agent/verify.dart', '--fast'],
+        workingDirectory: tempDir.path, failOnError: false);
+    check('verify --fast catches compile error (exitCode != 0)',
+        fastFail.exitCode != 0);
     pageFile.writeAsStringSync(originalPage);
 
     // ── ADVERSARIAL CHECK 3: Compact Error & Framework Stack Trace Pruning
@@ -309,33 +260,9 @@ Future<void> main() async {
     // Revert test
     testFile.writeAsStringSync(originalTest);
 
-    // ── ADVERSARIAL CHECK 4: Route Wiring ───────────────────────
-    print('\n[Adversarial 4] Testing scripts/agent/wire_route.dart...');
-    final wireResult = await _run(
-        'wire_route profile',
-        'dart',
-        [
-          'scripts/agent/wire_route.dart',
-          'profile',
-          '/profile',
-        ],
-        workingDirectory: tempDir.path);
-
-    final routesContent =
-        File(p.join(tempDir.path, 'lib/utils/router/routes.dart'))
-            .readAsStringSync();
-    final routerContent =
-        File(p.join(tempDir.path, 'lib/utils/router/app_router.dart'))
-            .readAsStringSync();
-    check('wire_route runs successfully', wireResult.exitCode == 0);
-    check('Routes.profile constant declared',
-        routesContent.contains('profile = \'/profile\''));
-    check('AppRouter handles Routes.profile',
-        routerContent.contains('Routes.profile'));
-
-    // ── ADVERSARIAL CHECK 6: Full Pre-Commit Quality Gate ───────
+    // ── ADVERSARIAL CHECK 4: Full Pre-Commit Quality Gate ───────
     print(
-        '\n[Adversarial 6] Running full scripts/agent/verify.dart quality gate...');
+        '\n[Adversarial 4] Running full scripts/agent/verify.dart quality gate...');
     final fullVerify = await _run(
         'full verify.dart',
         'dart',
