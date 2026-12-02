@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/adaptive_units_logo.png" width="340" alt="adaptive_units" />
+  <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/adaptive_units/assets/adaptive_units_logo.png" width="340" alt="adaptive_units" />
 </p>
 
 <p align="center">
@@ -26,17 +26,17 @@ Captured from the included [example app](example/lib/main.dart) across **Phone P
 
 | Phone Portrait (`375×812 dp` · `COMPACT`) | Tablet (`768×1024 dp` · `MEDIUM`) |
 | :---: | :---: |
-| <img src="assets/preview_compact.png" width="240" alt="compact phone" /> | <img src="assets/preview_tablet.png" width="440" alt="tablet" /> |
+| <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/adaptive_units/assets/preview_compact.png" width="240" alt="compact phone" /> | <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/adaptive_units/assets/preview_tablet.png" width="440" alt="tablet" /> |
 
 <p align="center">
   <strong>Desktop Web (<code>1280×800 dp</code> · <code>LARGE</code>)</strong><br/><br/>
-  <img src="assets/preview_desktop.png" width="720" alt="desktop web" />
+  <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/adaptive_units/assets/preview_desktop.png" width="720" alt="desktop web" />
 </p>
 
 ## 🎬 Live Demo
 
 <p align="center">
-  <img src="assets/demo.gif" width="280" alt="adaptive_units live demo" />
+  <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/adaptive_units/assets/demo.gif" width="280" alt="adaptive_units live demo" />
 </p>
 
 ### What the Showcase Demonstrates
@@ -240,7 +240,7 @@ dart run skills@ get --all
 ## 📄 License
 
 <p align="center">
-  <img src="assets/au_logo.png" width="52" alt="adaptive_units icon" />
+  <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/adaptive_units/assets/au_logo.png" width="52" alt="adaptive_units icon" />
 </p>
 
 <p align="center">

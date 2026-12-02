@@ -2,7 +2,7 @@ name: snap_logger
 description: >-
   Snappy, crisp, powerful console logging and Dio network interceptor with
   cURL generation, response formatting, and Android log truncation protection.
-version: 0.0.1
+version: 0.0.2
 repository: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/tree/main/packages/snap_logger
 issue_tracker: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues
 topics:

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2 — Pub.dev Polish & Assets
+
+- Use absolute `raw.githubusercontent.com` image URLs in `README.md` so logo and wordmark render on pub.dev.
+- Add `.pubignore` to exclude local build artifacts and lock files from published archives.
+- Add Dartdoc comments to `SnapDioLogger` and `SnugDioLogger`.
+
 ## 0.0.1 — Hello, Snappy Logs!
 
 - **First stable release** of `snap_logger` (formerly `snug_logger`).

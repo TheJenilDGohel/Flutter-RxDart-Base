@@ -1,0 +1,89 @@
+name: Publish Packages to pub.dev
+
+on:
+  push:
+    tags:
+      - 'snap_logger-v*'
+      - 'adaptive_units-v*'
+      - 'redux_rxdart_lints-v*'
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Package to publish'
+        required: true
+        type: choice
+        options:
+          - snap_logger
+          - adaptive_units
+          - redux_rxdart_lints
+      dry_run:
+        description: 'Dry run only (skip actual publish)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish ${{ github.event.inputs.package || github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Resolve package
+        id: pkg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PKG="${{ github.event.inputs.package }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            case "$TAG" in
+              snap_logger-v*) PKG="snap_logger" ;;
+              adaptive_units-v*) PKG="adaptive_units" ;;
+              redux_rxdart_lints-v*) PKG="redux_rxdart_lints" ;;
+              *) echo "Unknown tag format: $TAG" && exit 1 ;;
+            esac
+          fi
+          echo "name=$PKG" >> "$GITHUB_OUTPUT"
+          echo "dir=packages/$PKG" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.0'
+
+      - name: Verify package
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        run: |
+          if [ "${{ steps.pkg.outputs.name }}" = "redux_rxdart_lints" ]; then
+            dart pub get
+            dart format --set-exit-if-changed lib
+            dart analyze --fatal-infos
+            dart run tool/check_fixture.dart
+          else
+            flutter pub get
+            dart format --set-exit-if-changed lib test example
+            dart analyze --fatal-infos
+            flutter test
+          fi
+
+      - name: Pub points (pana)
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        run: |
+          dart pub global activate pana
+          dart pub global run pana --no-warning --exit-code-threshold 0 .
+
+      - name: Publish dry run
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        run: dart pub publish --dry-run
+
+      - name: Publish to pub.dev (OIDC)
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        run: dart pub publish --force

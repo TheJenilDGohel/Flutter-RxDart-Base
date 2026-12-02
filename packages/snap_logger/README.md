@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="assets/snap_logger_logo.png" width="140" alt="snap_logger mascot" /><br/>
-  <img src="assets/snap_logger_wordmark.png" width="320" alt="snap_logger" />
+  <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/snap_logger/assets/snap_logger_logo.png" width="140" alt="snap_logger mascot" /><br/>
+  <img src="https://raw.githubusercontent.com/TheJenilDGohel/Flutter-RxDart-Base/main/packages/snap_logger/assets/snap_logger_wordmark.png" width="320" alt="snap_logger" />
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/badge/version-0.0.1-2962FF.svg" alt="snap_logger 0.0.1"></a>
+  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/badge/version-0.0.2-2962FF.svg" alt="snap_logger 0.0.2"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
   <img src="https://img.shields.io/badge/platform-flutter%20%7C%20dart%20%7C%20android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue.svg" alt="Platforms">

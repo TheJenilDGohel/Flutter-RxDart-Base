@@ -1,0 +1,9 @@
+build/
+example/build/
+.dart_tool/
+example/.dart_tool/
+*.iml
+.idea/
+.vscode/
+pubspec.lock
+example/pubspec.lock

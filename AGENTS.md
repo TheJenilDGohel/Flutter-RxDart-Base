@@ -85,3 +85,14 @@ Run these commands before committing any changes:
 For any change to this workspace, use the `base-maintainer` skill (`.agents/skills/base-maintainer/SKILL.md`; Claude Code: `.claude/skills/base-maintainer/`). It maps each kind of change to the files and gates it touches, and covers taking in lessons that apps propose upstream (`learn.dart upstream`).
 
 See [`docs/contributing.md`](docs/contributing.md) for complete maintainer details.
+
+## 📌 Pending Package Launch Handoff
+
+Branch `agent/antigravity/fix-readme-images-and-cd` has the following ready to merge to `main` and publish:
+
+1. **`snap_logger` (`0.0.2`)**: `README.md` images updated to `raw.githubusercontent.com` URLs so they render on `pub.dev` (0.0.1 is already live on `pub.dev` under `dev.jenildgohel@gmail.com`). Merge to `main` and publish `0.0.2` (or tag `snap_logger-v0.0.2`).
+2. **`adaptive_units` (`0.0.1-beta.1`)**: `README.md` images updated to `raw.githubusercontent.com` URLs and `.pubignore` added; ready for final review and launch next.
+3. **`redux_rxdart_lints` (`0.6.3`)**: Before publishing to `pub.dev`, remove `publish_to: 'none'`, update `environment.sdk` from `^3.11.0` to `>=3.13.0 <4.0.0` (required by `analyzer: ^14.7.0`), and align `README.md` / `SKILL.md` notes.
+4. **CD Workflow**: [`.github/workflows/publish-packages.yml`](.github/workflows/publish-packages.yml) is configured for pub.dev OIDC publishing on `<pkg>-v*` tags or `workflow_dispatch` — enable GitHub Actions publishing in each package's `pub.dev` Admin settings before tagging.
+
+*(Remove this section once all three packages are launched.)*
