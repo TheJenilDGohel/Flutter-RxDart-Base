@@ -45,12 +45,10 @@ Future<void> main() async {
   final ProcessResult result;
   try {
     await _run(flutterBin, ['pub', 'get'], example.path);
-    result = await Process.run(
-      dartBin,
-      ['analyze', '--format=machine'],
-      workingDirectory: example.path,
-      runInShell: true,
-    );
+    result = await Process.run(dartBin, [
+      'analyze',
+      '--format=machine',
+    ], workingDirectory: example.path);
   } finally {
     options.writeAsStringSync(original);
   }
