@@ -1,71 +1,142 @@
-﻿<div align="center">
-  <img src="https://storage.googleapis.com/cms-storage-bucket/0dbfcc7a59cd1cf16282.png" alt="Flutter" width="100"/>
-  <h1>Flutter RxDart Base Architecture</h1>
-  <p><strong>A production-grade Mason Workspace for high-performance Hybrid State Management.</strong></p>
-  
-  [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
-  [![Mason](https://img.shields.io/badge/Mason-CLI-blue)](https://pub.dev/packages/mason_cli)
-  [![Redux](https://img.shields.io/badge/Redux-Session_Persistence-764ABC?logo=redux)](https://pub.dev/packages/redux)
-  [![RxDart](https://img.shields.io/badge/RxDart-Ephemeral_BLoC-D60000)](https://pub.dev/packages/rxdart)
-  [![Docs](https://img.shields.io/badge/docs-GitHub_Pages-brightgreen)](https://TheJenilDGohel.github.io/Flutter-RxDart-Base/)
-</div>
+<p align="center">
+  <img src="docs/assets/base_logo.png" width="84" alt="Flutter RxDart Base" />
+</p>
 
-## ðŸ“– The "Hybrid" Philosophy
+<h1 align="center">Flutter RxDart Base</h1>
 
-Most Flutter apps struggle because they force one state management tool to do everything. This architecture splits responsibilities exactly where they belong:
+<p align="center">
+  <strong>Opinionated Omakase Flutter Architecture — Mason Bricks, Analyzer-Enforced Golden Rules, Zero-Dep Packages, and an AI Agent Harness.</strong>
+</p>
 
-- ðŸŒ  **Redux (Global)**: Persisted session state that survives navigation (Auth Tokens, User Profiles, Locale).
-- âš¡ **RxDart (Local)**: Fast, ephemeral state per screen (API fetches, Form validations, UI toggles). Disposed instantly when you leave the screen.
-
-No more polluted global stores. No more prop-drilling. Just clean, predictable state.
+<p align="center">
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.50.0%2B-02569B?logo=flutter" alt="Flutter 3.50.0+"></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.14%2B-0175C2?logo=dart" alt="Dart 3.14+"></a>
+  <a href="https://pub.dev/packages/mason_cli"><img src="https://img.shields.io/badge/Mason-bricks-blue" alt="Mason Bricks"></a>
+  <a href="docs/packages/redux_rxdart_lints.md"><img src="https://img.shields.io/badge/architecture-analyzer_enforced-green" alt="Analyzer Enforced"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-purple" alt="License: MIT"></a>
+</p>
 
 ---
 
-## âœ¨ Features That Set This Apart
-
-- ðŸ › **Mason Bricks**: Scaffold entire projects or feature modules instantly using `mason make project` or `mason make bloc`.
-- ðŸ¤– **AI Agent Harness**: Comes with a built-in `harness` brick that injects AI rules (`CLAUDE.md`, `.agents/`) so tools like Cursor, Copilot, or Claude Code write code perfectly matching this architecture.
-- ðŸ‘® **Custom Lints (`redux_rxdart_lints`)**: The architectural rules aren't just proseâ€”they are strictly enforced `flutter analyze` errors. Try to use `setState` or bleed RxDart into the UI, and the linter will stop you.
-- ðŸ”Œ **Declarative UI**: Forget manual `StreamBuilder` logic. Use the provided `AppResponseBuilder` to automatically handle loading spinners, error states, and retry callbacks declaratively.
-- ðŸŒ  **Dio HTTP/2**: Built-in `CancelTokenOwner` automatically aborts pending network requests if the user navigates away, preventing memory leaks.
+Generate a production Flutter app with one fixed, **Omakase** architecture — **Redux** for session persistence, one **RxDart BLoC** per screen, **Domain Services** for cross-screen reactive state, **Dio** for networking, **custom analyzer lints** that enforce the rules at compile time, and an **AI Agent Harness** that teaches coding agents to follow them.
 
 ---
 
-## ðŸš€ Quick Start
+## ⚡ Quick Start
 
-### 1. Install Bricks Globally via Mason CLI
 ```bash
+# 1. Install the bricks (once per machine)
+#    fork-url: the fork until upstream (TheJenilDGohel) merges the 1.6+ work.
 mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
-mason add -g bloc --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
+mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
 mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
+
+# 2. Create an app and apply the architecture
+flutter create my_app && cd my_app
+mason make project      # asks for project name, app ids, harness (Y), and secure storage (N)
+
+# 3. Add a screen: scaffolds the feature and wires its route
+dart scripts/agent/wire_route.dart profile
+
+# 4. Check everything: format, analyze, architecture lints, tests
+dart scripts/agent/verify.dart
 ```
 
-### 2. Scaffold Your App
-```bash
-flutter create my_app
-cd my_app
-mason make project
-```
+`flutter run` works straight away and opens a showcase screen. Without the harness, use `mason make bloc` and add the route by hand.
 
-### 3. Add Feature Modules
-```bash
-# If using the AI Harness, wire the route automatically:
-dart run scripts/agent/wire_route.dart auth /auth
+---
 
-# Otherwise, just scaffold the BLoC manually:
-mason make bloc
+## 📦 What's in the Box
+
+### Mason Bricks
+| Brick | Version | Usage | What It Gives You |
+|---|---|---|---|
+| [`project`](docs/bricks/project.md) | `2.1.2` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
+| [`bloc`](docs/bricks/bloc.md) | `1.3.0` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
+| [`harness`](docs/bricks/harness.md) | `2.7.2` | installed by `project` | `AGENTS.md`, Token Shield, path-scoped Cursor/Claude rules, Claude Code plugins, OpenAPI/Postman contract ingestion, lessons loop |
+
+### First-Party Packages (with Native `skills@` AI Skills)
+| Package | Version | Purpose | Highlights |
+|---|---|---|---|
+| [`adaptive_units`](packages/adaptive_units/README.md) | `0.0.1-beta.1` | Any-screen responsive sizing & layout | Zero external deps (`widgets.dart` only), `AdaptiveUnitsApp.anyScreen`, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth`, `.w`/`.h`/`.r`/`.sp` + `context.*` |
+| [`snap_logger`](packages/snap_logger/README.md) | `1.0.0` | Console logging & Dio HTTP inspector | Colorized emoji logs, boxed stack traces, instant `curl` generation, Android logcat truncation protection |
+| [`redux_rxdart_lints`](packages/redux_rxdart_lints/README.md) | `0.6.1` | Custom Dart Analyzer plugin | Enforces 8 architectural Golden Rules at `dart analyze` / IDE time |
+
+Install agent skills for all packages in one command (Dart 3.14+ / Flutter 3.50+):
+
+```bash
+dart run skills@ get --all
 ```
 
 ---
 
-## ðŸ“š Extensive Documentation
+## 🏗️ The Architecture in One Minute (The Omakase Menu)
 
-We've moved the deep architectural documentation, component guides, and roadmap to a beautiful, searchable GitHub Pages site.
+Instead of debating state libraries per feature, this repository serves one cohesive architecture:
 
-ðŸ‘‰ **[Explore the Full Documentation Here](https://TheJenilDGohel.github.io/Flutter-RxDart-Base/)**
+- **Redux holds only the session**: auth token, user data, locale, theme mode — persisted to disk across cold restarts.
+- **Domain Services hold cross-screen reactive state**: live badge counts, multi-step wizard state, and real-time feeds live in `lib/services/` exposing `StreamController.broadcast()`.
+- **Each screen owns one RxDart BLoC**: fetching, forms, search, pagination — created and disposed by the page.
+- **Dio does the networking**: behind `ApiBaseHelper` through a fixed 4-interceptor chain (`Auth → Platform → Retry → ErrorMapping`). Every failure is a sealed `ApiException` (13 subtypes), bound via `AppResponseBuilder<T>`.
+- **Declarative navigation**: `go_router` centralized in `lib/utils/router/app_router.dart` (`AppRouter.navigatorKey` for out-of-tree navigation).
+
+```text
+Page ──stream──▶ BLoC ──await──▶ Repo ──▶ ApiBaseHelper ──▶ Dio + 4 interceptors
+                 parses JSON     returns the raw Map
+Page ──stream──▶ Domain Services (broadcast streams for cross-screen counters & live feeds)
+Page dispatches to Redux only when the session changes (sign-in, profile, logout)
+```
+
+A feature is one self-contained folder:
+
+```text
+lib/features/profile/
+├── bloc/profile_bloc.dart              # state and logic; public streams end in $
+├── repo/profile_repo.dart              # HTTP only, returns the raw Map
+├── model/profile_model.dart            # defensive fromJson
+├── widgets/profile_content_widget.dart # draws the parsed model
+└── profile_page.dart                   # owns the BLoC, renders with AppResponseBuilder
+```
+
+The architecture lints reject JSON parsing in repos, `setState` in feature widgets, RxDart in UI widgets, and unclosed subjects. All 15 golden rules live in the generated `AGENTS.md` and are explained in [Architecture](docs/architecture.md).
 
 ---
 
-### Contributing & License
-Found an issue or want to contribute? Check out the [Contributing Guidelines](https://TheJenilDGohel.github.io/Flutter-RxDart-Base/contributing/).
-Released under the MIT License.
+## 🤖 The AI Agent Harness (v2.7.2)
+
+Engineered for frontier coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) to turn LLM edits into a deterministic, token-efficient assembly line:
+
+1. **🛡️ Token Shield & Path-Scoped Rules**: `.claude/rules/` & `.cursor/rules/` cost **0 baseline tokens** and load only when matching layers are edited; output compaction and read guards protect context windows.
+2. **🐝 Specialist Subagents**: Role-scoped agents (`.claude/agents/`) for BLoCs, UI, Maestro QA, architectural audits, and skeptical plan review.
+3. **📱 Declarative Device Testing (Maestro)**: Deterministic `.maestro/flows/` YAML tests replace fragile screenshot loops.
+4. **📚 Production Repo & BLoC Recipes**: Verified, CI-compiled snippets for CRUD, multipart uploads, caching, and pagination.
+5. **🧠 5-Tier Memory & Lessons Loop**: `scripts/agent/learn.dart` promotes repeated lessons into permanent rules or lints.
+6. **🔌 Bundled Claude Code Plugins**: `golden-guard`, `session-flow`, `output-compactor`, `read-guard`, and `shot-shrink` in `.claude/plugins/`.
+
+Try: *"Add a profile screen for `GET /me`; the Postman collection is in `docs/`."* More in [the harness docs](docs/bricks/harness.md).
+
+### Upgrading the Harness in an App
+
+```bash
+dart scripts/agent/upgrade.dart
+```
+
+Renders the latest release, updates only harness-owned files, and preserves your memory, lessons, scripts, and project rules.
+
+---
+
+## 📚 Documentation
+
+- [Architecture](docs/architecture.md) — layers, state rules, networking, trade-offs
+- Bricks: [`project`](docs/bricks/project.md) · [`bloc`](docs/bricks/bloc.md) · [`harness`](docs/bricks/harness.md)
+- Packages: [`adaptive_units`](docs/packages/adaptive_units.md) · [`snap_logger`](docs/packages/snap_logger.md) · [`redux_rxdart_lints`](docs/packages/redux_rxdart_lints.md)
+- [AI Harness Research](docs/ai-harness-rnd.md) · [Roadmap](docs/roadmap.md) · [Contributing](docs/contributing.md)
+
+---
+
+## 🤝 Contributing & Agent Workflow
+
+- Every template change bumps its brick's version and `CHANGELOG.md`, and CI generates and tests a real app.
+- **Maintainer AI Agents**: Must work in an isolated branch (`agent/<agent>/<task-slug>`) or `git worktree` (never directly on `main`) and follow `.agents/skills/base-maintainer/SKILL.md`. See [Contributing](docs/contributing.md).
+
+Released under the [MIT License](LICENSE).
