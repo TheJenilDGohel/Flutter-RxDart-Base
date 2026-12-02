@@ -61,8 +61,8 @@ dart scripts/agent/verify.dart
 | Package | Version | Purpose | Highlights |
 |---|---|---|---|
 | [`adaptive_units`](packages/adaptive_units/README.md) | `0.0.1-beta.1` | Any-screen responsive sizing & layout | Zero external deps (`widgets.dart` only), `AdaptiveUnitsApp.anyScreen`, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth`, `.w`/`.h`/`.r`/`.sp` + `context.*` |
-| [`snap_logger`](packages/snap_logger/README.md) | `1.0.0` | Console logging & Dio HTTP inspector | Colorized emoji logs, boxed stack traces, instant `curl` generation, Android logcat truncation protection |
-| [`redux_rxdart_lints`](packages/redux_rxdart_lints/README.md) | `0.6.1` | Custom Dart Analyzer plugin | Enforces 8 architectural Golden Rules at `dart analyze` / IDE time |
+| [`snap_logger`](packages/snap_logger/README.md) | `0.0.2` ([pub.dev](https://pub.dev/packages/snap_logger)) | Console logging & Dio HTTP inspector | Colorized emoji logs, boxed stack traces, instant `curl` generation, Android logcat truncation protection |
+| [`redux_rxdart_lints`](packages/redux_rxdart_lints/README.md) | `0.6.3` | Custom Dart Analyzer plugin | Enforces 8 architectural Golden Rules at `dart analyze` / IDE time |
 
 Install agent skills for all packages in one command (Dart 3.14+ / Flutter 3.50+):
 
