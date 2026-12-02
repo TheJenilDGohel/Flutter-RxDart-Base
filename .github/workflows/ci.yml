@@ -226,6 +226,12 @@ jobs:
       - name: Publish dry run
         run: dart pub publish --dry-run
 
+      - name: Pub points (pana)
+        if: matrix.flutter == '3.50.0'
+        run: |
+          dart pub global activate pana
+          dart pub global run pana --no-warning --exit-code-threshold 0 .
+
   snap-logger:
     name: Packages Test (snap_logger, Flutter ${{ matrix.flutter }})
     needs: changes
@@ -266,6 +272,12 @@ jobs:
 
       - name: Publish dry run
         run: dart pub publish --dry-run
+
+      - name: Pub points (pana)
+        if: matrix.flutter == '3.50.0'
+        run: |
+          dart pub global activate pana
+          dart pub global run pana --no-warning --exit-code-threshold 0 .
 
   workspace-checks:
     name: Workspace format & analyze (tool, hooks)

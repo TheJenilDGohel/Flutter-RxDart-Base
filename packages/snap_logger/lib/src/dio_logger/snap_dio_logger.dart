@@ -14,14 +14,28 @@ import 'dio_handlers/snap_dio_response_handler.dart';
 /// stay under what the platform log buffer can hold.
 void _safeLogPrint(Object object) => debugPrint(object.toString());
 
+/// A Dio [Interceptor] that logs formatted HTTP requests, responses, errors,
+/// and optional cURL commands using [debugPrint] to avoid Android logcat truncation.
 class SnapDioLogger extends Interceptor {
+  /// Whether to log HTTP request headers.
   final bool requestHeaders;
+
+  /// Whether to log HTTP request body data.
   final bool requestData;
+
+  /// Whether to log HTTP response headers.
   final bool responseHeaders;
+
+  /// Whether to log HTTP response body data.
   final bool responseData;
+
+  /// Whether to print an equivalent `curl` command for each request/response.
   final bool showCurl;
+
+  /// Callback used to output formatted log lines (defaults to [debugPrint]).
   void Function(Object object) logPrint;
 
+  /// Creates a [SnapDioLogger] interceptor.
   SnapDioLogger(
       {this.requestHeaders = false,
       this.requestData = false,
@@ -71,5 +85,6 @@ class SnapDioLogger extends Interceptor {
   }
 }
 
+/// Backward compatibility alias for [SnapDioLogger].
 @Deprecated('Use SnapDioLogger instead')
 typedef SnugDioLogger = SnapDioLogger;
