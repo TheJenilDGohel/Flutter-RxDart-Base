@@ -231,12 +231,13 @@ vars:
             !exists('.cursor/skills/flutter-senior-dev/SKILL.md') &&
             !exists(
                 '.agents/skills/flutter-senior-dev/references/architecture.md') &&
-            exists('.claude/agents/flutter-qa.md'));
+            !exists('.claude/agents/flutter-qa.md'));
     check(
-        'Claude skill + settings + MCP config added',
+        'Claude skill + MCP config added (no Maestro)',
         exists('.claude/skills/flutter-senior-dev/SKILL.md') &&
-            exists('.claude/settings.json') &&
-            exists('.mcp.json'));
+            exists('.mcp.json') &&
+            exists('.cursor/mcp.json') &&
+            !exists('.maestro/flows/smoke_launch.yaml'));
 
     final shipped = Directory(p.join(brickDir, '__brick__/.agents/skills'))
         .listSync()
@@ -360,10 +361,8 @@ vars:
             exists('.agents/skills/team-payments/SKILL.md'));
     check('a hook running a missing script is reported',
         out(r).contains('runs scripts/agent/stop-gate-old.ps1'), out(r));
-    check(
-        'missing template hooks and permissions are listed, settings kept',
-        out(r).contains('learn.dart') &&
-            read('.claude/settings.json').contains('flutter test'));
+    check('user .claude/settings.json is kept untouched',
+        read('.claude/settings.json').contains('flutter test'));
     check('team scripts survive a forced re-apply too',
         exists('scripts/agent/check_ids.dart'));
 

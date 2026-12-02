@@ -48,11 +48,10 @@ dev-deps like `change_app_package_name`, etc.) ship pre-declared in `__brick__/p
 no dependency injection happens at generation time.
 
 ### `post_gen.dart`
-- Verifies `android/` and `ios/` directories exist (confirms `flutter create` was run first).
 - Runs `flutter pub get`.
 - Runs `flutter gen-l10n` to generate localization classes from the scaffolded ARB files.
-- Runs package rename via `change_app_package_name` using `android_package_name`.
-- Warns if `ios_bundle_id` differs from `android_package_name` (manual `project.pbxproj` follow-up).
+- When `android/` exists, runs package rename via `change_app_package_name` using `android_package_name`.
+- When `ios/` exists, updates `PRODUCT_BUNDLE_IDENTIFIER` in `ios/Runner.xcodeproj/project.pbxproj` (or warns if missing). Web/desktop-only projects skip mobile-only steps cleanly.
 - If `include_harness` is true (default), runs `mason make harness --project_name <name>` to
   scaffold the AI Agent Harness. Non-fatal if it fails — prints a note that it can be installed
   anytime via `mason make harness`.

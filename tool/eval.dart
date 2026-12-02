@@ -270,8 +270,8 @@ Analyzing /project...
     ingestOutput.trim(),
   );
 
-  // ── 7. Token Budget & Bundled Mods ───────────────────────────
-  print('\n[7/7] Evaluating token budget and bundled mods...');
+  // ── 7. Token Budget ───────────────────────────────────────────
+  print('\n[7/7] Evaluating token budget...');
   const brick = 'bricks/harness/__brick__';
   final budgetRun = await Process.run(
     'dart',
@@ -283,57 +283,6 @@ Analyzing /project...
     budgetRun.exitCode == 0,
     '${budgetRun.stdout}${budgetRun.stderr}'.trim(),
   );
-
-  final market = jsonDecode(
-    File('$brick/.claude/plugins/.claude-plugin/marketplace.json')
-        .readAsStringSync(),
-  ) as Map<String, dynamic>;
-  final settings =
-      jsonDecode(File('$brick/.claude/settings.json').readAsStringSync())
-          as Map<String, dynamic>;
-  final enabled =
-      (settings['enabledPlugins'] as Map<String, dynamic>? ?? {}).keys.toSet();
-  for (final plugin in market['plugins'] as List) {
-    final name = plugin['name'] as String;
-    // Sources resolve against the marketplace root (.claude/plugins).
-    final dir = p.join('$brick/.claude/plugins', plugin['source'] as String);
-    check(
-      'Mod $name: source resolves to a plugin with hooks',
-      File(p.join(dir, '.claude-plugin', 'plugin.json')).existsSync() &&
-          File(p.join(dir, 'hooks', 'hooks.json')).existsSync(),
-      'missing plugin.json or hooks/hooks.json under $dir',
-    );
-    check(
-      'Mod $name: enabled in .claude/settings.json',
-      enabled.contains('$name@${market['name']}'),
-    );
-  }
-
-  // The repository's own marketplace serves the brick's copies, so it can
-  // never drift from what `mason make harness` installs.
-  final rootMarket = jsonDecode(
-    File('.claude-plugin/marketplace.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
-  final brickMods = {
-    for (final m in market['plugins'] as List) m['name'] as String,
-  };
-  final rootMods = {
-    for (final m in rootMarket['plugins'] as List)
-      m['name'] as String: m['source'] as String,
-  };
-  check(
-    'Root marketplace lists exactly the brick mods',
-    rootMods.keys.toSet().containsAll(brickMods) &&
-        brickMods.containsAll(rootMods.keys),
-    'root: ${rootMods.keys.toList()}, brick: ${brickMods.toList()}',
-  );
-  rootMods.forEach((name, source) {
-    check(
-      'Root marketplace mod $name is served from the harness brick',
-      source == './$brick/.claude/plugins/$name',
-      'source is $source',
-    );
-  });
 
   // ── Summary ──────────────────────────────────────────────────
   print('\n===========================================================');

@@ -284,6 +284,15 @@ const _retiredFiles = [
   'scripts/team/worktree.dart',
   // 2.6.0: folded into evolve-harness/SKILL.md.
   '.agents/skills/evolve-harness/authoring-skills.md',
+  // 3.0.0: unbloated harness — retired subagents, Maestro, and TS plugins.
+  '.maestro/flows/smoke_launch.yaml',
+  '.worktreeinclude',
+  '.claude/agents/bloc-specialist.md',
+  '.claude/agents/device-qa.md',
+  '.claude/agents/docs-scout.md',
+  '.claude/agents/flutter-qa.md',
+  '.claude/agents/skeptic.md',
+  '.claude/agents/ui-artisan.md',
 ];
 
 void _apply(
@@ -328,11 +337,8 @@ void _apply(
   final kept = [
     for (final dir in [
       'scripts/agent',
-      '.claude/agents',
-      '.claude/plugins',
       '.claude/rules',
       '.cursor/rules',
-      '.maestro/flows',
       for (final skill in shipped) ...[
         '.agents/skills/$skill',
         '.claude/skills/$skill',
@@ -340,10 +346,6 @@ void _apply(
     ])
       ..._syncDir(staged, dir),
   ];
-  if (!File('.worktreeinclude').existsSync() &&
-      File('$staged/.worktreeinclude').existsSync()) {
-    _copyFile('$staged/.worktreeinclude', '.worktreeinclude');
-  }
   if (kept.isNotEmpty) {
     print(
       'Kept files the harness does not ship (yours):\n'
@@ -363,8 +365,9 @@ void _apply(
   }
   _appendMissingLines('$staged/.harness/.gitignore', '.harness/.gitignore');
 
-  // Config you may have customised: add only when missing.
-  for (final f in ['.claude/settings.json', '.mcp.json', '.cursor/mcp.json']) {
+  // Config you may have customised: add only when missing (and shipped).
+  for (final f in ['.mcp.json', '.cursor/mcp.json']) {
+    if (!File('$staged/$f').existsSync()) continue;
     if (File(f).existsSync()) {
       print('Kept your $f.');
     } else {
@@ -459,7 +462,6 @@ void _reportSettings(String templatePath) {
   final file = File('.claude/settings.json');
   if (!file.existsSync()) return;
   final mine = _readJson(file);
-  final template = _readJson(File(templatePath));
   final commands = _hookCommands(mine);
 
   for (final command in commands) {
@@ -472,6 +474,8 @@ void _reportSettings(String templatePath) {
       }
     }
   }
+  if (!File(templatePath).existsSync()) return;
+  final template = _readJson(File(templatePath));
   final missingHooks = _hookCommands(template)
       .where((c) => !commands.contains(c))
       .toList();

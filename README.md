@@ -25,8 +25,10 @@ Generate a production Flutter app with one fixed, **Omakase** architecture — *
 ## ⚡ Quick Start
 
 ```bash
+# 0. Prerequisites: Flutter >= 3.47.8 (Dart >= 3.13.7) and Mason CLI
+dart pub global activate mason_cli
+
 # 1. Install the bricks (once per machine)
-#    fork-url: the fork until upstream (TheJenilDGohel) merges the 1.6+ work.
 mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
 mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
 mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
@@ -51,9 +53,9 @@ dart scripts/agent/verify.dart
 ### Mason Bricks
 | Brick | Version | Usage | What It Gives You |
 |---|---|---|---|
-| [`project`](docs/bricks/project.md) | `2.1.2` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
+| [`project`](docs/bricks/project.md) | `2.1.3` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen |
 | [`bloc`](docs/bricks/bloc.md) | `1.3.0` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
-| [`harness`](docs/bricks/harness.md) | `2.7.2` | installed by `project` | `AGENTS.md`, Token Shield, path-scoped Cursor/Claude rules, Claude Code plugins, OpenAPI/Postman contract ingestion, lessons loop |
+| [`harness`](docs/bricks/harness.md) | `3.0.0` | installed by `project` | `AGENTS.md`, progressive-disclosure skills (`.agents/skills/`), path-scoped Cursor/Claude rules, OpenAPI/Postman contract ingestion, pure-Dart quality gates, lessons loop |
 
 ### First-Party Packages (with Native `skills@` AI Skills)
 | Package | Version | Purpose | Highlights |
@@ -102,16 +104,15 @@ The architecture lints reject JSON parsing in repos, `setState` in feature widge
 
 ---
 
-## 🤖 The AI Agent Harness (v2.7.2)
+## 🤖 The AI Agent Harness (v3.0.0)
 
-Engineered for frontier coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) to turn LLM edits into a deterministic, token-efficient assembly line:
+Engineered for coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) using **one generalist agent + progressive-disclosure skills** instead of token-heavy subagents or external test binaries:
 
-1. **🛡️ Token Shield & Path-Scoped Rules**: `.claude/rules/` & `.cursor/rules/` cost **0 baseline tokens** and load only when matching layers are edited; output compaction and read guards protect context windows.
-2. **🐝 Specialist Subagents**: Role-scoped agents (`.claude/agents/`) for BLoCs, UI, Maestro QA, architectural audits, and skeptical plan review.
-3. **📱 Declarative Device Testing (Maestro)**: Deterministic `.maestro/flows/` YAML tests replace fragile screenshot loops.
+1. **🎯 Progressive-Disclosure Skills (`.agents/skills/`)**: Portable `agentskills.io` skills load only when a task matches — zero re-teaching tax and zero subagent spawning overhead.
+2. **🛡️ Path-Scoped Rules**: `.claude/rules/` & `.cursor/rules/` cost **0 baseline tokens** and load only when matching layers are edited.
+3. **🧪 Flutter-Native Testing (`test/` + `integration_test/`)**: Unit/BLoC/widget tests plus Flutter `integration_test/` journeys — no Maestro or JVM binaries required.
 4. **📚 Production Repo & BLoC Recipes**: Verified, CI-compiled snippets for CRUD, multipart uploads, caching, and pagination.
-5. **🧠 5-Tier Memory & Lessons Loop**: `scripts/agent/learn.dart` promotes repeated lessons into permanent rules or lints.
-6. **🔌 Bundled Claude Code Plugins**: `golden-guard`, `session-flow`, `output-compactor`, `read-guard`, and `shot-shrink` in `.claude/plugins/`.
+5. **⚡ Pure-Dart Tooling (`scripts/agent/`)**: `verify.dart`, `on_edit.dart`, `affected_tests.dart`, `wire_route.dart`, `ingest_contract.dart`, and `learn.dart` work identically for humans and AI across Windows, macOS, and Linux.
 
 Try: *"Add a profile screen for `GET /me`; the Postman collection is in `docs/`."* More in [the harness docs](docs/bricks/harness.md).
 

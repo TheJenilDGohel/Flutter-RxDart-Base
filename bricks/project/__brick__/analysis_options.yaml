@@ -20,7 +20,6 @@ analyzer:
 # server after editing.
 # `ref` pins redux_rxdart_lints 0.6.0 so a new rule upstream cannot turn this
 # app's gate red overnight; bump it deliberately to take newer rules.
-# fork-url: the fork until upstream (TheJenilDGohel) merges lints 0.6.0.
 plugins:
   redux_rxdart_lints:
     git:

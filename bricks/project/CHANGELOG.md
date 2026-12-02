@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.3
+
+- Allow web/desktop-only Flutter projects in `pre_gen.dart` and `post_gen.dart` (mobile `android/` and `ios/` steps run only when those platform directories exist).
+- Remove stale `# fork-url:` comments from `pubspec.yaml` and `analysis_options.yaml`, and align iOS bundle ID docs with `post_gen.dart`.
+
 ## 2.1.2
 
 - URLs point at the canonical upstream repository (`TheJenilDGohel/Flutter-RxDart-Base`).

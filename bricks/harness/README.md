@@ -20,19 +20,15 @@ The brick has no hooks and does not edit `pubspec.yaml`. `project` adds the `red
 | `.agents/skills/` | Eight skills, one per kind of work (table below). Claude Code reads the entry points in `.claude/skills/`. |
 | `.claude/rules/` | Path-scoped rules loaded on-demand: `bloc.md`, `ui.md`, `endpoints.md`, `testing.md`. |
 | `.cursor/rules/` | Cursor path-scoped rules with glob frontmatter: `bloc.mdc`, `ui.mdc`, `endpoints.mdc`, `testing.mdc`. |
-| `.claude/plugins/` | Pre-bundled Claude Code mods: `golden-guard` (stop-time golden rules gate + `/audit`), `session-flow` (git status line), `output-compactor` (failure trace compactor), `read-guard` (refuses generated/build/oversized Reads without a range) and `shot-shrink` (big screenshots read as an 800px copy). |
-| `.claude/agents/` | Specialist subagents (used sparingly, cheapest model that works): `@bloc-specialist`, `@ui-artisan`, `@device-qa`, `@flutter-qa`, `@skeptic`, `@docs-scout`. |
 | `scripts/agent/on_edit.dart` | Format/analyze check of changed files, golden-rule lints included (~20 s cold; the warm `mcp__dart` analyze tool takes milliseconds but skips analyzer-plugin lints) with compact error stripping and anti-loop circuit breaker. |
 | `scripts/agent/affected_tests.dart` | Runs only the tests that mirror the changed `lib/` files and prints failures only; the per-change test step (full `verify.dart` stays for shared-code commits and milestones). |
 | `scripts/agent/watch.dart` | Background incremental diagnostics watcher updating `.harness/diagnostics.json` with zero token overhead. |
 | `scripts/agent/ingest_contract.dart` | Ingests OpenAPI/Postman JSON contracts to generate models with defensive parsing (Rule 12), mock fixtures, and endpoint constants. |
-| `.maestro/` | Declarative E2E mobile testing flows (`flows/smoke_launch.yaml`). |
 | `scripts/agent/verify.dart` | The quality gate: format → analyze (including architecture lints) → tests → lessons → snapshot with framework stack trace pruning. |
 | `scripts/agent/wire_route.dart` | Scaffolds a feature with `mason make bloc` if missing, then adds its route. |
 | `scripts/agent/learn.dart` | The lessons loop (below). |
 | `scripts/agent/upgrade.dart` | Upgrades the harness without touching your work (below). |
-| `.claude/` | Settings (Token Shield, 1h cache TTL, multiplexing), skill entry points, specialist subagents. |
-| `.mcp.json`, `.cursor/mcp.json` | Dart MCP server and Maestro device automation. |
+| `.mcp.json`, `.cursor/mcp.json` | Dart MCP server. |
 | `.harness/` | Memory: `active-context.md`, `progress.md`, `lessons.md`, generated `system-snapshot.md`, `version.json`. Agents add skill overlays (`skills/<skill>.md`) and specs (`specs/<feature>.md`). |
 
 ### Skills & Production Recipes
@@ -43,33 +39,12 @@ The brick has no hooks and does not edit `pubspec.yaml`. `project` adds the `red
 | `add-endpoint` | Any API work: transport-only repo, defensive model, BLoC call, tests with real JSON (backed by `repo-recipes.md`) |
 | `manage-state` | Where state lives; BLoC recipes (submit, search, pagination, events, several loads, timers); storage & offline cache recipes; Redux changes |
 | `build-ui` | Page/content split, tokens, ScreenUtil, l10n, shared widgets, dialogs, accessibility |
-| `write-tests` | BLoC, model, widget, reducer, regression tests, and Maestro device journeys |
+| `write-tests` | BLoC, model, widget, reducer, regression tests, and Flutter `integration_test/` journeys |
 | `fix-bug` | Symptom → layer table, every gate step and lint rule |
 | `evolve-harness` | One learning loop: lesson, seen twice, rule or lint, delete |
 | `flutter-senior-dev` | Planning, architecture decisions, review |
 
 Codex, Gemini CLI and OpenCode read `.agents/skills/`. Claude Code reads `.claude/skills/`. Cursor reads both. Production repository recipes (CRUD filters, capability mixins, multipart upload, unpaginated fetch, binary streaming, cache-aside) are detailed in `.agents/skills/add-endpoint/repo-recipes.md`.
-
-### Specialist Agent Swarm & Team Coordination
-
-Tasks multiplex across lean, role-bounded subagents in `.claude/agents/` configured with `omitClaudeMd: true` to prevent cache invalidation:
-- `@bloc-specialist`: RxDart stream lifecycles, composite subscriptions, emit guards.
-- `@ui-artisan`: ScreenUtil public widgets, ResColors tokens, `AppResponseBuilder`, zero `setState`.
-- `@device-qa`: Declarative end-to-end device testing via Maestro CLI and MCP.
-- `@flutter-qa`: Conformance audits, boundary checks, and custom lints.
-- `@skeptic`: Adversarial plan reviewer attacking reactive designs before coding begins.
-- `@docs-scout`: Token-efficient package and documentation researcher (<200 words).
-
-One session is the default; the harness ships no multi-session tooling. For owner-approved parallel work, use one session per `git worktree` (`.worktreeinclude`) on disjoint files.
-
-### Pre-Bundled Claude Code Plugins & Interactive Commands
-
-The harness bundles five native Anthropic Claude Code plugins located in `.claude/plugins/`:
-- **`golden-guard`**: A stop-time verification hook (`classic.Stop`) enforcing Golden Rules (R1, R2, R3, R4, R13, R14, plus golden-rule lints from the analyzer, warnings included) and colour tokens before finishing any turn, plus the on-demand `/audit` command. Project conventions go in `.harness/guard-rules.json` (regex rules reported as `P <message>`, plus extra `/audit` checks); `upgrade.dart` never overwrites that file.
-- **`session-flow`**: Real-time terminal status line (`$.ui.status`) showing current branch, dirty files, unpushed commits, and worktree count. (`/pickup` and `/handoff` were removed in 2.6.0: `active-context.md` already loads every session, and their prompts cost more than they saved.)
-- **`output-compactor`**: Intercepts `Bash` command failures (`maestro test`, `flutter test`, `dart analyze`), stripping verbose framework stack traces while preserving root-cause error banners and line numbers.
-- **`read-guard`**: Refuses `Read` of `*.g.dart`, `*.freezed.dart`, `build/`, `.dart_tool/` and files over 30k chars without `offset`/`limit` (AGENTS.md §4).
-- **`shot-shrink`**: A `Read` of a screenshot over 1000px reads an 800px copy in a `.small` folder (git-ignored), so the image costs fewer tokens on every later turn. Windows (System.Drawing), macOS (`sips`) and Linux (ImageMagick, when installed).
 
 ### Universal Foundation vs IDE Enhancements
 
@@ -77,7 +52,7 @@ The harness bundles five native Anthropic Claude Code plugins located in `.claud
 |---|---|---|
 | **Universal Foundation** | Cursor, Codex, Gemini CLI, Claude Code | `AGENTS.md` locked Golden Rules, `redux_rxdart_lints`, `.agents/skills/`, and pre-commit verification (`scripts/agent/verify.dart`, `wire_route.dart`). |
 | **Cursor Path Rules** | Cursor IDE | `.cursor/rules/*.mdc` glob-frontmatter rules (`bloc.mdc`, `ui.mdc`, `endpoints.mdc`, `testing.mdc`) and `.cursor/mcp.json`. |
-| **Claude Code Enhancements** | Claude Code CLI | Pre-bundled plugins (`.claude/plugins/`), 1h prompt caching (`promptCacheTtl: "1h"`), specialist subagents used sparingly (`.claude/agents/`). |
+| **Claude Code Rules** | Claude Code CLI | `.claude/rules/*.md` path-scoped rules and `.claude/skills/` entry points. |
 
 
 ### Token Conservation & High-Efficiency Operations
@@ -87,16 +62,13 @@ Token waste is eliminated systematically across all agent interactions:
 - **Framework Stack Trace Pruning**: `scripts/agent/verify.dart` prunes internal Flutter framework traces (`package:flutter/src/`, `test_api/`, `dart:async/`), delivering ~80% token savings on test/build failures.
 - **Layer-Boundary Compaction Protocol**: Skills (`add-feature`, `build-ui`) enforce explicit checkpoints between BLoC tests and UI creation, dropping raw network schemas and test output.
 - **Background Watcher**: `dart scripts/agent/watch.dart` provides live status in `.harness/diagnostics.json` without spawning extra processes.
-- **Token Shield**: `.claude/settings.json` enforces `bashOutputMaxChars: 3000`, 1h prompt cache TTL, and denies reads to generated serialization files (`*.g.dart`, `*.freezed.dart`, `build/`, `.dart_tool/`).
-- **Research Offload**: `@docs-scout` uses Haiku and enforces <200 word digests for library/API documentation.
 - **System Snapshot**: `.harness/system-snapshot.md` eliminates expensive directory sweeps and repetitive tool calls.
 
-### Declarative Device Automation (Maestro)
+### Flutter-Native Integration Testing (`integration_test/`)
 
-Mobile QA runs deterministically without token-draining screenshot OCR or raw accessibility trees:
-- Flows live in `.maestro/flows/` (e.g. `smoke_launch.yaml`).
-- Pre-approved in `.mcp.json` (`maestro mcp`) and CLI (`maestro test .maestro/flows/smoke_launch.yaml`).
-- Subagent `@device-qa` drives full user journeys across real emulators and devices.
+End-to-end user journeys use Flutter's built-in `integration_test` package instead of external device-test binaries:
+- Flows live in `integration_test/` and run with `flutter test integration_test/`.
+- Guided by `.agents/skills/write-tests/SKILL.md`.
 
 ### Grounded RAG & Tiered Memory Architecture
 

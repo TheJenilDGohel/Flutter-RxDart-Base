@@ -44,12 +44,10 @@ void run(HookContext context) {
   }
 
   final pubspec = File('pubspec.yaml');
-  if (!Directory('android').existsSync() ||
-      !Directory('ios').existsSync() ||
-      !pubspec.existsSync()) {
+  if (!pubspec.existsSync()) {
     errors.add(
       'No Flutter project detected in the current directory '
-      '(missing pubspec.yaml, android/ or ios/). Run `flutter create <app_name>`, '
+      '(missing pubspec.yaml). Run `flutter create <app_name>`, '
       '`cd` into it and re-run `mason make project`.',
     );
   } else {

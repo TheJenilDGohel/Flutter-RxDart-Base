@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- **Skills-first unbloat**: Removed `.claude/agents/` (6 subagents), `.claude/plugins/` (5 TypeScript hook mods), `.claude/settings.json`, and `.worktreeinclude` to eliminate subagent re-teaching tax and token bloat.
+- **Removed Maestro**: Removed `.maestro/`, `maestro` MCP server from `.mcp.json` and `.cursor/mcp.json`, and `device-qa`.
+- **Flutter `integration_test` skill**: Updated `write-tests` to guide Flutter's native `integration_test/` flows instead of Maestro.
+- **Upgrade safety**: Added retired subagent/Maestro/`.worktreeinclude` paths to `_retiredFiles` in `scripts/agent/upgrade.dart` and fixed `upstream_repo` in `.harness/version.json` to `TheJenilDGohel/Flutter-RxDart-Base.git`.
+
 ## 2.7.2
 
 - `upgrade.dart` points at the canonical upstream repository (`TheJenilDGohel/Flutter-RxDart-Base`).

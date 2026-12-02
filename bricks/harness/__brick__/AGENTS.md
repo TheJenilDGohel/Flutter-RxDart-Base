@@ -32,14 +32,13 @@ Rules marked 🔒 are enforced by `redux_rxdart_lints` (lint name in backticks) 
 Look for `*.postman_collection.json`, then OpenAPI/Swagger, then docs. Ingest contracts with `dart scripts/agent/ingest_contract.dart <contract.json> --scaffold <endpoint>` to generate models with defensive parsing, mock fixtures, and endpoint constants. Add endpoints to `lib/networking/api_constants.dart`. Never guess a response shape — ask if no contract exists.
 
 ## 4. Tooling for Agents
-- **Find, don't sweep**: symbols and types via `mcp__dart` (LSP); routes, features and endpoints by grepping `.harness/system-snapshot.md` (generated, never edit, never read whole). Never read `*.g.dart`, `*.freezed.dart`, `build/`, `.dart_tool/`; the read-guard plugin blocks them. Read files over 30k chars by range. Recipe files (`*-recipes.md`) are long: grep `^## ` for the section and read only that range.
+- **Find, don't sweep**: symbols and types via `mcp__dart` (LSP); routes, features and endpoints by grepping `.harness/system-snapshot.md` (generated, never edit, never read whole). Never read `*.g.dart`, `*.freezed.dart`, `build/`, `.dart_tool/`. Read files over 30k chars by range. Recipe files (`*-recipes.md`) are long: grep `^## ` for the section and read only that range.
 - **Layer rules**: `.claude/rules/*.md` (Cursor: `.cursor/rules/*.mdc`) load only when matching files are touched.
-- **Skills** (`.claude/skills/`, mirrored in `.agents/skills/`): `add-feature`, `add-endpoint`, `manage-state`, `build-ui`, `write-tests`, `fix-bug`, `evolve-harness`, `flutter-senior-dev` (planning, review). Load the one that fits.
+- **Skills** (`.claude/skills/`, mirrored in `.agents/skills/`): `add-feature`, `add-endpoint`, `manage-state`, `build-ui`, `write-tests`, `fix-bug`, `evolve-harness`, `flutter-senior-dev` (planning, review). Load the one that fits instead of spawning subagents.
 - **Checks, cheapest first**: `mcp__dart` analyze while editing (milliseconds once warm; compile errors and SDK lints, not the 🔒 lints) → `dart scripts/agent/on_edit.dart` on touched files (format + analyze with the 🔒 lints, ~20 s) → `dart scripts/agent/affected_tests.dart` after each change → `dart scripts/agent/verify.dart` (size budget, format, analyze, lints, full suite, snapshot) before commits that touch shared code and at milestones (`--fast` = budget + format + analyze).
 - **Scaffold + route**: `dart scripts/agent/wire_route.dart <feature_name> [route_path]`.
-- **Device testing**: Maestro flows in `.maestro/flows/` run as a command (`maestro test <flow or folder>`), pass/fail only, at milestones. Never drive the device by screenshots; capture one only for a failing step (the shot-shrink plugin downsizes it).
-- **One session**: every extra session reloads the startup context. Subagents (`.claude/agents/`) only when their output would flood the main context, on the cheapest model that works; parallel sessions only on the owner's request, one `git worktree` each.
-- **MCP** (`.mcp.json`): `dart`, `maestro`. **FVM**: with `.fvm/` or `.fvmrc`, prefix commands with `fvm` (agent scripts detect it).
+- **Integration tests**: end-to-end journeys live in `integration_test/` using Flutter's `integration_test` package (`flutter test integration_test/`).
+- **MCP** (`.mcp.json`): `dart`. **FVM**: with `.fvm/` or `.fvmrc`, prefix commands with `fvm` (agent scripts detect it).
 - **Harness upgrade**: `dart scripts/agent/upgrade.dart` keeps `.harness/`, your skills and everything below the project-rules marker.
 
 ## 5. Git

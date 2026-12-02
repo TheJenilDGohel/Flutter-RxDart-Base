@@ -268,7 +268,6 @@ List<String> _mustacheProblems() {
     'AGENTS.md',
     'CLAUDE.md',
     '.harness/version.json',
-    '.maestro/flows/smoke_launch.yaml',
   };
   final tag = RegExp(r'\{\{[^{}]*\}\}');
   final problems = <String>[];

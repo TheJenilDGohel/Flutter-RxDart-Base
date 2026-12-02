@@ -1,7 +1,7 @@
 {
   "brick": "harness",
-  "version": "2.7.2",
-  "upstream_repo": "https://github.com/jenilseawind-glitch/Flutter-RxDart-Base.git",
+  "version": "3.0.0",
+  "upstream_repo": "https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git",
   "vars": {
     "project_name": "{{project_name}}",
     "android_package_name": "{{android_package_name}}",

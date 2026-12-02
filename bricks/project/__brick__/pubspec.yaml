@@ -59,7 +59,6 @@ dependencies:
   material_ui: ^1.11.1
   # Phone-design sizes (.w/.h/.r/.sp): scale below 600dp, 1:1 above.
   # flutter_screenutil-compatible; this repo's packages/adaptive_units.
-  # fork-url: the fork until upstream (TheJenilDGohel) merges adaptive_units.
   adaptive_units:
     git:
       url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git
