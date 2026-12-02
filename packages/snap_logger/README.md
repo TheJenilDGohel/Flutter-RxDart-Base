@@ -1,13 +1,22 @@
-# snap_logger ⚡
+<p align="center">
+  <img src="assets/snap_logger_logo.png" width="140" alt="snap_logger mascot" /><br/>
+  <img src="assets/snap_logger_wordmark.png" width="320" alt="snap_logger" />
+</p>
 
-<p align="left">
-  <img src="https://img.shields.io/badge/version-1.0.0-2962FF.svg" alt="snap_logger 1.0.0">
+<p align="center">
+  <strong>Snappy, structured console logging and Dio network inspection for Flutter &amp; Dart — with cURL generation and Android logcat truncation protection.</strong>
+</p>
+
+<p align="center">
+  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/badge/version-0.0.1-2962FF.svg" alt="snap_logger 0.0.1"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
   <img src="https://img.shields.io/badge/platform-flutter%20%7C%20dart%20%7C%20android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue.svg" alt="Platforms">
 </p>
 
-A snappy, beautiful, and structured console logger and Dio network interceptor for Flutter and Dart. Designed with emoji-tagged log levels, boxed caller source links, instant copy-pasteable **cURL** command generation, and built-in **Android logcat truncation protection**.
+---
+
+**`snap_logger`** is a snappy, beautiful, and structured console logger and Dio network interceptor for Flutter and Dart. Designed with emoji-tagged log levels, boxed caller source links, instant copy-pasteable **cURL** command generation, and built-in **Android logcat truncation protection**.
 
 ---
 
@@ -81,7 +90,7 @@ Or manually:
 
 ```yaml
 dependencies:
-  snap_logger: ^1.0.0
+  snap_logger: ^0.0.1
 ```
 
 ---
@@ -182,13 +191,9 @@ Dio createDioClient(String baseUrl) {
 
 ---
 
-## 💖 Tribute to `snug_logger`
+## 📜 Origin & Evolution
 
-`snap_logger` stands on the shoulders of **[`snug_logger`](https://pub.dev/packages/snug_logger)** — originally conceived and built by **Jenil D Gohel** during his tenure at his former company, pioneering clean, emoji-tagged Flutter console logging and developer-friendly Dio HTTP inspection.
-
-`snap_logger` represents the next chapter and independent evolution of that work: brought home into this open-source architecture ecosystem with full Flutter 3.50+ compatibility, native Dart/Flutter AI agent skills (`skills@`), Android logcat buffer truncation protection, and modernized Dio interceptor architecture — while maintaining complete backwards compatibility with every line of code written for `snug_logger`.
-
-Heartfelt thanks to everyone who used, tested, and supported `snug_logger` along the journey! ☕
+`snap_logger` is the next-generation evolution of **[`snug_logger`](https://pub.dev/packages/snug_logger)**, redesigned for the [Flutter-RxDart-Base](https://github.com/TheJenilDGohel/Flutter-RxDart-Base) ecosystem with Flutter 3.50+ compatibility, native Dart/Flutter AI agent skills (`skills@`), Android logcat truncation protection, and a modernized Dio interceptor — while keeping full backwards compatibility with existing `snug_logger` APIs.
 
 ---
 
