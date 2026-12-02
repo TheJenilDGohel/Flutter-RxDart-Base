@@ -5,7 +5,3 @@ analyzer:
 # `dart run tool/check_fixture.dart` (from the package root) adds the plugin
 # under test here with an absolute path while it runs, then restores this
 # file: the analysis server ignores a relative plugin path.
-
-plugins:
-  redux_rxdart_lints:
-    path: G:/Base Project/Flutter-RxDart-Base/packages/redux_rxdart_lints
