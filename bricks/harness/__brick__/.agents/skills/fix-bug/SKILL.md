@@ -5,10 +5,7 @@ description: Diagnoses and fixes bugs and red quality gates in this Flutter Redu
 
 # Fix a bug
 
-Find the wrong layer, fix it there, prove it with a test, leave a lesson. Patching a symptom in a widget usually breaks a rule and hides the cause.
-
-## 0. Load what this project learned
-Read `.harness/skills/fix-bug.md` if it exists (it wins over this file) and run `dart scripts/agent/learn.dart list fix-bug`: a matching lesson is the fastest fix.
+Find the wrong layer, fix it there, prove it with a test. Patching a symptom in a widget usually breaks a rule and hides the cause.
 
 ## 1. Get the exact failure
 - **Red gate**: the first failing step of `verify.dart`; each step and lint is covered in `.agents/skills/fix-bug/gate-failures.md`.
@@ -39,7 +36,4 @@ None fit → bisect by layer: raw map (repo), emitted states (BLoC test), render
 - Smallest change that removes the cause; never `setState`, `e.toString()` or a widget `try/catch` to hide a BLoC or model bug.
 - Shared code (`lib/networking/`, `lib/redux/`, `lib/utils/widgets/ui/`) affects every feature: say so, run the full gate.
 - Never weaken a lint, skip a test or add `// ignore:`; if a rule seems wrong, ask.
-- The new test fails before and passes after; `verify.dart` passes; runtime bugs confirmed in the app or a Maestro flow.
-
-## 4. Learn from it
-Record the cause, not the symptom. Same cause as a lesson → `learn.dart hit L<id> --proof commit:<hash>`. New cause → `learn.dart add <skill-that-should-have-prevented-it> "<trigger>: <what to do instead>" --proof <ref>` (often `add-endpoint` or `manage-state`, not `fix-bug`). A harness file that misled you → `.agents/skills/evolve-harness/SKILL.md`.
+- The new test fails before and passes after; `dart scripts/agent/verify.dart` passes; runtime bugs confirmed in the app or an `integration_test/` flow.

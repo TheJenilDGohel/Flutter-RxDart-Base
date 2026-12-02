@@ -7,9 +7,6 @@ description: Decides where state lives and implements it in this Flutter Redux +
 
 `AGENTS.md` §1: session data that must survive a restart goes in Redux, everything else in the screen's BLoC. Most bugs here are state in the wrong home or a BLoC breaking its lifecycle contract.
 
-## 0. Load what this project learned
-Read `.harness/skills/manage-state.md` if it exists (it wins over this file) and run `dart scripts/agent/learn.dart list manage-state`.
-
 ## 1. Decide the home
 | The state is... | Home |
 |---|---|
@@ -36,4 +33,4 @@ Copy the shape `mason make bloc` generates; never invent one.
 `redux-changes.md`: action → reducer → `AppState` field → persistence → UI read → tests. The UI dispatches after the BLoC reports success (rule 10); BLoCs and repos only read session data through `AppStore`.
 
 ## 5. Verify
-Test the recipe's edge cases (double submit, late stale search result, load-more failure, nothing emitted after `dispose()`), then `verify.dart`. What tripped you up goes in `.claude/rules/bloc.md` or `learn.dart add manage-state ...`.
+Test the recipe's edge cases (double submit, late stale search result, load-more failure, nothing emitted after `dispose()`), then `dart scripts/agent/verify.dart`. What tripped you up goes in `.claude/rules/bloc.md`.

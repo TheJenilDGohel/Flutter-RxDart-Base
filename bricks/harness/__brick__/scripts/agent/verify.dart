@@ -2,21 +2,18 @@
 
 import 'dart:io';
 
-/// The project's quality gate. Cross-platform; `verify.sh` / `verify.ps1`
-/// are thin wrappers around it.
+/// The project's quality gate.
 ///
-///   dart scripts/agent/verify.dart            # full gate
-///   dart scripts/agent/verify.dart --fast     # budget + format + analyze only
-///   dart scripts/agent/verify.dart --no-snapshot
+///   dart scripts/agent/verify.dart            # full gate (format + analyze + test)
+///   dart scripts/agent/verify.dart --fast     # format + analyze only
 ///
 /// Steps stop at the first failure and print compact, actionable failure output,
-/// stripping internal framework stack traces and boilerplate to protect agent token context.
+/// stripping internal framework stack traces and boilerplate.
 ///
 /// FVM: when `.fvm/` or `.fvmrc` exists, all subprocess calls use
 /// `fvm dart` / `fvm flutter` instead of bare `dart` / `flutter`.
 Future<void> main(List<String> args) async {
   final fast = args.contains('--fast');
-  final snapshot = !args.contains('--no-snapshot') && !fast;
   final fvm = _useFvm();
   if (fvm) print('FVM detected — using `fvm dart` / `fvm flutter`.\n');
   final lintGap = _lintPluginGap();
@@ -39,8 +36,6 @@ Future<void> main(List<String> args) async {
 
   final sources = ['lib', 'test'].where((d) => Directory(d).existsSync());
   final steps = <_Step>[
-    if (File('scripts/agent/budget.dart').existsSync())
-      const _Step('Budget', 'dart', ['scripts/agent/budget.dart']),
     _Step('Formatting', 'dart', [
       'format',
       '--set-exit-if-changed',
@@ -55,13 +50,6 @@ Future<void> main(List<String> args) async {
         '--reporter',
         'failures-only',
       ]),
-    if (!fast && File('scripts/agent/learn.dart').existsSync())
-      const _Step('Lessons', 'dart', [
-        'scripts/agent/learn.dart',
-        'check',
-      ], echo: true),
-    if (snapshot)
-      const _Step('Snapshot', 'dart', ['scripts/agent/snapshot.dart']),
   ];
 
   for (var i = 0; i < steps.length; i++) {
@@ -82,7 +70,6 @@ Future<void> main(List<String> args) async {
       return;
     }
     print('ok (${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s)');
-    if (step.echo) print('      ${(result.stdout as String).trim()}');
   }
   print(
     lintGap == null
@@ -218,13 +205,19 @@ void _printCompactFailure(String label, String stdoutText, String stderrText) {
   print('');
 }
 
-/// Returns true when FVM manages this project's SDK.
+/// Returns true when FVM manages this project's SDK and `fvm` is installed.
 bool _useFvm() {
   if (Platform.environment['CI'] == 'true' ||
       Platform.environment['GITHUB_ACTIONS'] == 'true') {
     return false;
   }
-  return Directory('.fvm').existsSync() || File('.fvmrc').existsSync();
+  if (!Directory('.fvm').existsSync() && !File('.fvmrc').existsSync()) {
+    return false;
+  }
+  final check = Process.runSync(Platform.isWindows ? 'where' : 'which', [
+    'fvm',
+  ], runInShell: true);
+  return check.exitCode == 0;
 }
 
 /// Runs a `dart` or `flutter` command through FVM when applicable.
@@ -239,11 +232,8 @@ Future<ProcessResult> _run(bool fvm, String exe, List<String> args) {
 }
 
 class _Step {
-  const _Step(this.label, this.exe, this.args, {this.echo = false});
+  const _Step(this.label, this.exe, this.args);
   final String label;
   final String exe;
   final List<String> args;
-
-  /// Print the tool's output on success too.
-  final bool echo;
 }

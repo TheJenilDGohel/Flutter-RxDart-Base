@@ -37,7 +37,6 @@ jobs:
               - 'tool/**'
             harness:
               - 'bricks/harness/**'
-              - '.claude-plugin/**'
             lints:
               - 'packages/redux_rxdart_lints/**'
             adaptive_units:
@@ -124,41 +123,6 @@ jobs:
       # proves the Gradle / Xcode projects and plugins the template brings.
       - name: Generate, check and build
         run: dart run tool/smoke.dart --build ${{ matrix.target }}
-
-  claude-mods:
-    name: Claude Code mods (tests + strict validation)
-    needs: changes
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      needs.changes.outputs.harness == 'true' ||
-      needs.changes.outputs.ci == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code@2.1.319
-
-      - name: Test and validate each mod
-        run: |
-          for mod in bricks/harness/__brick__/.claude/plugins/*/; do
-            [ -f "$mod/.claude-plugin/plugin.json" ] || continue
-            echo "::group::$mod"
-            (cd "$mod" && claude plugin test && claude plugin validate --strict .)
-            echo "::endgroup::"
-          done
-
-      - name: Validate both marketplaces
-        run: |
-          claude plugin validate --strict .
-          claude plugin validate --strict bricks/harness/__brick__/.claude/plugins
 
   docs-check:
     name: Docs Link Check
@@ -338,22 +302,11 @@ jobs:
       - name: Harness docs reference only real code
         run: dart run tool/harness_check.dart
 
-      - name: Harness learning loop end-to-end
-        run: dart run tool/test_harness_learn.dart
-      - name: Harness size budget
-        run: dart run tool/test_harness_budget.dart
-
-      - name: Harness upgrade end-to-end
-        run: |
-          dart pub global activate mason_cli
-          mason get
-          dart run tool/test_harness_upgrade.dart
-
-      # Compliance gate: brick budget, mods wired and enabled, root
-      # marketplace serves the brick copies, on_edit/loop guard behaviour.
       - name: Harness evaluation gates
         run: dart run tool/eval.dart
 
-      # Generated app: hostile edits caught, wire_route, full verify.dart.
       - name: Harness adversarial end-to-end
-        run: dart run tool/adversarial_test.dart
+        run: |
+          dart pub global activate mason_cli
+          mason get
+          dart run tool/adversarial_test.dart

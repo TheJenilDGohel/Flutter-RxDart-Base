@@ -63,7 +63,10 @@ Future<void> run(HookContext context) async {
   }
 
   if (!await step('flutter pub get', 'flutter', ['pub', 'get']) ||
-      !await step('flutter gen-l10n', 'flutter', ['gen-l10n']) ||
+      !await step('flutter gen-l10n', 'flutter', ['gen-l10n'])) {
+    exit(1);
+  }
+  if (Directory('android').existsSync() &&
       !await step('Android package rename', 'dart', [
         'run',
         'change_app_package_name:main',
@@ -88,7 +91,7 @@ Future<void> run(HookContext context) async {
     );
   }
 
-  if (!_applyIosBundleId(iosBundleId)) {
+  if (Directory('ios').existsSync() && !_applyIosBundleId(iosBundleId)) {
     context.logger.warn(
       'ios/Runner.xcodeproj/project.pbxproj not found; set the iOS bundle id '
       '($iosBundleId) in Xcode.',

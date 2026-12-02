@@ -11,8 +11,10 @@ Generate a Flutter app with one fixed architecture (Redux for the session, one R
 ## Quick start
 
 ```bash
+# 0. Prerequisites: Flutter >= 3.47.8 (Dart >= 3.13.7) and Mason CLI
+dart pub global activate mason_cli
+
 # 1. Install the bricks (once per machine)
-#    fork-url: the fork until upstream (TheJenilDGohel) merges the 1.6+ work.
 mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
 mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
 mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
@@ -21,8 +23,8 @@ mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-
 flutter create my_app && cd my_app
 mason make project      # asks for the project name, app ids, harness (Y) and secure storage (N)
 
-# 3. Add a screen: scaffolds the feature and wires its route
-dart scripts/agent/wire_route.dart profile
+# 3. Add a screen: scaffolds the feature (then add its GoRoute in app_router.dart)
+mason make bloc --feature_name profile
 
 # 4. Check everything: format, analyze, architecture lints, tests
 dart scripts/agent/verify.dart
@@ -36,9 +38,9 @@ dart scripts/agent/verify.dart
 
 | | Version | How you use it | What it gives you |
 |---|---|---|---|
-| [`project`](bricks/project.md) | `2.1.2` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen |
-| [`bloc`](bricks/bloc.md) | `1.3.0` | `mason make bloc`, once per screen | BLoC, repo, model, page, content widget and 7 passing BLoC tests |
-| [`harness`](bricks/harness.md) | `2.7.2` | installed by `project` | `AGENTS.md`, Token Shield, Cursor rules, Claude Code mods, contract ingestion, storage recipes, quality gates, lessons loop |
+| [`project`](bricks/project.md) | `2.1.4` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen |
+| [`bloc`](bricks/bloc.md) | `1.3.1` | `mason make bloc`, once per screen | BLoC, repo, model, page, content widget and 7 passing BLoC tests |
+| [`harness`](bricks/harness.md) | `3.1.0` | installed by `project` | `AGENTS.md`, progressive-disclosure skills, `specs/` task contracts, Cursor/Claude path rules, contract ingestion, `verify.dart` |
 | [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) | `0.6.1` | wired in by `project` | Turns eight golden rules into analyzer diagnostics |
 | [`adaptive_units`](packages/adaptive_units.md) | `0.0.1-beta.1` | dependency of `project` | Any-screen responsive sizing, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth` |
 | [`snap_logger`](packages/snap_logger.md) | `1.0.0` | dependency of `project` | Snappy console logs, Dio network interceptor with cURL, safe Android printing |
@@ -72,29 +74,18 @@ The architecture lints (in the IDE and in `verify.dart`) reject parsing in repos
 
 ---
 
-## The Opinionated AI Agent Setup (Harness v2.1.1)
+## The Opinionated AI Agent Setup (Harness v3.1.0)
 
-This repository couples architecture with a battle-tested **AI Agent Harness** engineered specifically for frontier coding agents (Claude Code, Cursor, Codex, Gemini CLI). It transforms chaotic LLM edits into a deterministic, token-efficient assembly line:
+This repository couples architecture with a lean **AI Agent Harness** built around **one generalist agent + progressive-disclosure skills** (no subagent spawning tax, no TypeScript hook plugins, no external test binaries):
 
-### 1. 🛡️ Token Shield & Context Slicing
-- **1-Hour Prompt Caching**: Configured `promptCacheTtl: "1h"` and `subagentPromptCacheTtl: "1h"` in `.claude/settings.json` to leverage Anthropic prompt caching across deep conversations.
-- **Context-Slicing Path Rules (`.claude/rules/`)**: Architecture standards (`bloc.md`, `ui.md`, `endpoints.md`, `testing.md`) cost **0 baseline tokens**. They are injected dynamically by Claude Code and Cursor only when matching paths are edited.
-- **Output Clamping & Deny Boundaries**: Terminal outputs clamped to 4,000 chars (`bashOutputMaxChars: 4000`) preventing token-draining build logs. Deny rules strictly guard keystores, provisioning profiles, `.dart_tool/`, and generated files (`*.g.dart`, `*.freezed.dart`).
+### 1. 🎯 Progressive-Disclosure Skills & Path-Scoped Rules
+- **Skills (`.agents/skills/`)**: Portable `agentskills.io` skills (`add-feature`, `add-endpoint`, `manage-state`, `build-ui`, `write-tests`, `fix-bug`, `evolve-harness`, `flutter-senior-dev`) load only when matching tasks run.
+- **Path-Scoped Rules (`.claude/rules/`, `.cursor/rules/`)**: Layer standards (`bloc`, `ui`, `endpoints`, `testing`) cost **0 baseline tokens** and load only when matching paths are edited.
 
-### 2. 🐝 Specialist Agent Swarm & Coordination
-Instead of one generalist agent running out of context, tasks multiplex across lean specialist agents (`.claude/agents/`) configured with `omitClaudeMd: true`:
-- `@bloc-specialist`: RxDart stream lifecycles, composite subscriptions, emit guards, and concurrency recipes.
-- `@ui-artisan`: ScreenUtil public widgets, ResColors tokens, `AppResponseBuilder`, l10n, and zero `setState`.
-- `@device-qa`: Declarative end-to-end device testing via Maestro CLI and MCP.
-- `@flutter-qa`: One-shot architectural conformance, layer boundary enforcement, and lint audits.
-- `@skeptic`: Adversarial plan reviewer attacking reactive state and stream edge cases before coding begins.
-- `@docs-scout`: Token-efficient library and documentation researcher (<200 words) shielding the main context.
-- **One session by default**: parallel sessions multiply token use, so the harness ships no multi-session tooling. When the owner explicitly wants parallel work, run one session per `git worktree` (`.worktreeinclude` lists the untracked files to copy) on disjoint files, with no messages between sessions.
+### 2. 🧪 Flutter-Native Testing (`test/` + `integration_test/`)
+Replaces external device-test binaries with standard `flutter test` for unit/BLoC/widget tests and Flutter's `integration_test/` package for end-to-end user journeys.
 
-### 3. 📱 Declarative Device Automation (Maestro)
-Replaces brittle accessibility tree parsing and screenshot OCR with deterministic **Maestro YAML flows** (`.maestro/flows/smoke_launch.yaml`). The agent tests real mobile apps on emulators and devices via `maestro test` with zero prompt token bloat.
-
-### 4. 📚 Production Repository Recipes
+### 3. 📚 Production Repository Recipes
 Codifies production-grade patterns in `.agents/skills/add-endpoint/repo-recipes.md`:
 - Standard CRUD with defensive query filtering (`_sanitizeFilters`).
 - Capability mixins (`SoftDeletableRepoMixin`, `ActiveToggleRepoMixin`).
@@ -103,13 +94,8 @@ Codifies production-grade patterns in `.agents/skills/add-endpoint/repo-recipes.
 - Binary streaming and PDF document downloads.
 - Cache-aside repositories with in-memory TTL.
 
-### 5. 🧠 5-Tier Memory & Learning Model
-Eliminates ceremonial task close-out blockers in favor of a layered memory architecture:
-1. **Tier 1 (Ambient)**: Claude Code Auto-Memory (`MEMORY.md` + Auto-Dream) for ambient personal learning across sessions.
-2. **Tier 2 (Path-Scoped Rules)**: Layer and API facts in `.claude/rules/*.md`, loaded only when matching files are touched.
-3. **Tier 3 (Lint or Test)**: Anything checkable becomes a lint or a test, not prose.
-4. **Tier 4 (Permanent Team Rules)**: Repository-wide non-negotiables in `AGENTS.md` §7.
-5. **Tier 5 (Offline CLI)**: `scripts/agent/learn.dart` runs one loop: lesson, seen twice, rule line or lint, delete the lesson.
+### 4. 📋 Git-Tracked Task Specs (`specs/`)
+Replaces markdown memory files with `specs/<feature>.md` acceptance criteria (see `specs/README.md`) and `git log` for history — zero merge conflicts and zero bookkeeping tax.
 
 Try: *"Add a profile screen for `GET /me`; the Postman collection is in `docs/`."* More in [the harness docs](bricks/harness.md).
 

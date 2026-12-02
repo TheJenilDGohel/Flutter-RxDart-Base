@@ -33,7 +33,7 @@ Each rule enforces a golden rule from `AGENTS.md` §2:
 | `no_rxdart_in_ui` (rule 4) | A widget imports `rxdart` | Expose a plain `Stream<T>` getter from the BLoC, plus a sync getter if the widget needs the current value |
 | `no_screenutil_in_private_widget` (rule 13) | `.w/.h/.r/.sp` in a `_Private` widget | Make the widget public (drop the `_`), or compute the size in a public parent and pass it down |
 
-Never silence these with `// ignore:`. If a rule looks wrong for a real case, stop and ask: it may be a lesson for the base repo (`.agents/skills/evolve-harness/SKILL.md`).
+Never silence these with `// ignore:`.
 
 ## 4. Tests (`flutter test`)
 Read the first failure's expectation vs actual, then:
@@ -41,9 +41,3 @@ Read the first failure's expectation vs actual, then:
 - `Bad state: No element` in a fake repo: the test queued fewer responses than the BLoC makes calls. That's a real behavior change or a double call.
 - A failure only in the full run: shared static state (`AppStore`, `SharedPreferences` mocks, `dotenv`). Reset it in `setUp`.
 - Your change broke a generated test? Fix the code unless the test encodes behavior the spec deliberately changed. Then update the test and say why.
-
-## 5. Lessons (`learn.dart check`)
-A line in `.harness/lessons.md` doesn't match the format (usually a hand edit). Fix the line as the file's header comment describes, or remove it and re-add it with `learn.dart add`. The step also reports lessons ready to promote. That isn't a failure; act on it at close-out (`.agents/skills/evolve-harness/SKILL.md`).
-
-## 6. Snapshot
-It rarely fails, and only when `lib/` can't be read. The snapshot is generated, so never edit `.harness/system-snapshot.md` by hand.

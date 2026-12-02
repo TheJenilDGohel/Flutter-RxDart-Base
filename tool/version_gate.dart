@@ -54,20 +54,6 @@ void main(List<String> args) {
     }
   }
 
-  final harnessVersion = _versionIn(
-    File('bricks/harness/brick.yaml').readAsStringSync(),
-    _yamlVersion,
-  );
-  final stamp = RegExp(r'"version":\s*"([^"]+)"').firstMatch(
-    File('bricks/harness/__brick__/.harness/version.json').readAsStringSync(),
-  );
-  if (stamp?.group(1) != harnessVersion) {
-    failures.add(
-      'harness: .harness/version.json says ${stamp?.group(1)} but '
-      'brick.yaml says $harnessVersion.',
-    );
-  }
-
   if (failures.isEmpty) {
     print('Version gate passed.');
     return;

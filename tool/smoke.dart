@@ -197,6 +197,8 @@ Future<void> main(List<String> args) async {
     // below cover it.
     print('Pasting the harness BLoC recipes into the app...');
     pasteRecipes(tempDir.path, 'temp_smoke_test');
+    await _run('Formatting pasted recipes', 'dart', ['format', '.'],
+        workingDirectory: tempDir.path);
     await _run(
         'Generating localizations for the recipes', 'flutter', ['gen-l10n'],
         workingDirectory: tempDir.path);
@@ -215,8 +217,8 @@ Future<void> main(List<String> args) async {
     final testLines = (testRes.stdout as String).trim().split('\n');
     print('  ${testLines.last.trim()}');
 
-    await _run('Checking the harness lessons store', 'dart',
-        ['scripts/agent/learn.dart', 'check'],
+    await _run(
+        'Running harness verify.dart', 'dart', ['scripts/agent/verify.dart'],
         workingDirectory: tempDir.path);
 
     if (build == 'apk') {

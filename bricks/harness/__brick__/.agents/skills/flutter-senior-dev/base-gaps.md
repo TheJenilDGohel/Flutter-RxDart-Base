@@ -24,7 +24,7 @@ Offline requests fail with `NoInternetException`, which is right for reads and w
 ## 4. Permissions and modules
 
 - Keep role, permissions and enabled-module flags inside `userData`; do not add fields to Redux for this. Add one `Can(permission)` helper in `utils/` (with a field-level variant) and use it for both visibility and disabled states. The backend still enforces.
-- Drawer and tab entries should come from one module list (add `lib/modules.dart`) filtered by `Can()` and the tenant's enabled modules. Routes stay wired by `wire_route.dart`. If a module must be absent from a binary, give it its own delegated router and a separate entry point or flavor.
+- Drawer and tab entries should come from one module list (add `lib/modules.dart`) filtered by `Can()` and the tenant's enabled modules. If a module must be absent from a binary, give it its own delegated router and a separate entry point or flavor.
 
 ## 5. Forms and shared models
 
@@ -45,4 +45,4 @@ Branding, locale, grading and date formats vary per institution. Load tenant con
 
 ## 9. Changing the base safely
 
-Follow the project's `CONTRIBUTING.md`: bump the affected brick version and CHANGELOG, update READMEs in the same change, mirror any mechanically enforceable golden rule in `redux_rxdart_lints`, run format and analyze from each touched package directory, dry-run any `wire_route.dart` or hook injection change against real templates, and commit only when asked.
+Follow the project's `CONTRIBUTING.md`: bump the affected brick version and CHANGELOG, update READMEs in the same change, mirror any mechanically enforceable golden rule in `redux_rxdart_lints`, run format and analyze from each touched package directory, and commit only when asked.

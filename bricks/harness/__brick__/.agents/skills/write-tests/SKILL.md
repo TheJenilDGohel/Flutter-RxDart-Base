@@ -1,14 +1,11 @@
 ---
 name: write-tests
-description: Writes and fixes tests for this Flutter Redux + RxDart + Dio app - BLoC stream tests with the generated Fake repo pattern, model parsing tests from real contract JSON, widget tests for content widgets (ScreenUtil + l10n test harness), reducer and persistence tests, plus turning acceptance criteria and bug reports into regression tests. Use when asked to add, write, fix or improve tests or coverage, when a test fails, or after any feature or bug fix that lacks one.
+description: Writes and fixes tests for this Flutter Redux + RxDart + Dio app - BLoC stream tests with the generated Fake repo pattern, model parsing tests from real contract JSON, widget tests for content widgets (ScreenUtil + l10n test harness), reducer and persistence tests, Flutter integration tests (integration_test/), plus turning acceptance criteria and bug reports into regression tests. Use when asked to add, write, fix or improve tests or coverage, when a test fails, or after any feature or bug fix that lacks one.
 ---
 
 # Write tests
 
 A test proves a contract the architecture promises: states arrive in order, errors are typed and retryable, nothing emits after dispose, wire data can't crash a screen. Test through public streams and widgets, never private fields.
-
-## 0. Load what this project learned
-Read `.harness/skills/write-tests.md` if it exists (it wins over this file) and run `dart scripts/agent/learn.dart list write-tests`.
 
 ## 1. What to test
 | Layer | Test | When |
@@ -60,8 +57,14 @@ Pages create real BLoCs, so test them through the content widget plus BLoC tests
 ## 5. Redux tests
 Reducer: `appReducer(const AppState(), const SetLocaleAction('hi'))`, assert the field and the untouched ones. Persistence: `SharedPreferences.setMockInitialValues({})`, a `Store` with `persistenceMiddleware`, dispatch, `await persistenceIdle`, read the prefs. Keep `test/widget_test.dart` (builds `MyApp` with an in-memory store) green.
 
-## 6. Criteria, bugs, device flows
-Each acceptance criterion in `.harness/specs/<feature>.md` gets a test named after it (`'AC2: empty list shows the empty state'`); each bug fix starts with a failing test (`.agents/skills/fix-bug/SKILL.md`). Device journeys are Maestro flows in `.maestro/flows/` (`AGENTS.md` §4).
+## 6. Integration tests (`integration_test/`) & criteria
+- **Acceptance criteria & bugs**: Each acceptance criterion in `specs/<feature>.md` gets a test named after it (`'AC2: empty list shows the empty state'`); each bug fix starts with a failing test (`.agents/skills/fix-bug/SKILL.md`).
+- **End-to-end journeys**: Use Flutter's built-in `integration_test` SDK package (no external test runners):
+  1. Ensure `integration_test: sdk: flutter` is in `dev_dependencies` in `pubspec.yaml`.
+  2. Put flows in `integration_test/<journey>_test.dart` with `IntegrationTestWidgetsFlutterBinding.ensureInitialized();` at the top of `main()`.
+  3. Initialize test env (`dotenv.loadFromString(...)`), seed `SharedPreferences.setMockInitialValues({...})` or `AppStore.init()`, and pump `MyApp(store: store)`.
+  4. Drive real navigation (`tester.tap`, `tester.enterText`, `tester.pumpAndSettle()`) and assert on visible widgets, `Key`s, or `AppRouter` destinations.
+  5. Run on a connected device/emulator with `flutter test integration_test/` (or `flutter test integration_test/<journey>_test.dart`). Keep unit/widget tests in `test/` for fast CI (`verify.dart`), and reserve `integration_test/` for critical user journeys (login, checkout, deep links).
 
 ## 7. Run
-`affected_tests.dart` per change, `flutter test test/features/<name>/` while iterating, `verify.dart` before done. A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `.claude/rules/testing.md` or `learn.dart add write-tests ...`.
+Run `flutter test test/features/<name>/` while iterating, and `dart scripts/agent/verify.dart` before done. A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `.claude/rules/testing.md`.

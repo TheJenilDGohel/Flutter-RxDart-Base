@@ -8,23 +8,37 @@ void main() {
   ) async {
     addTearDown(tester.view.reset);
 
-    // Phone portrait (375x812) -> compact, 1 column
+    // Phone portrait (375x812) -> compact, BottomNavigationBar
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(375, 812);
     await tester.pumpWidget(const AdaptiveShowcaseApp());
+    await tester.pumpAndSettle();
     expect(find.text('COMPACT'), findsOneWidget);
-    expect(find.text('Responsive Grid (1 Column)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('compact_bottom_nav')), findsOneWidget);
+    expect(find.text('Artboard Scaling'), findsAtLeastNWidgets(1));
 
-    // Tap second scenario in Master Pane
-    await tester.tap(find.text('Container-Aware Panes'));
-    await tester.pump();
-    expect(find.text('Detail Pane • AdaptivePane'), findsOneWidget);
+    // Navigate to Responsive Grid
+    final gridIcon = find.descendant(
+      of: find.byKey(const ValueKey('compact_bottom_nav')),
+      matching: find.byIcon(Icons.grid_view_rounded),
+    );
+    await tester.ensureVisible(gridIcon);
+    await tester.tap(gridIcon);
+    await tester.pumpAndSettle();
+    expect(find.text('Currently: 1 column · COMPACT'), findsOneWidget);
 
-    // Tablet / Resizable unfolded (840x900) -> expanded, 3 columns
-    tester.view.physicalSize = const Size(840, 900);
-    await tester.pump();
-    expect(find.text('EXPANDED'), findsOneWidget);
-    expect(find.text('Responsive Grid (3 Columns)'), findsOneWidget);
+    // Tablet (768x1024) -> medium, NavigationRail, 2 columns
+    tester.view.physicalSize = const Size(768, 1024);
+    await tester.pumpAndSettle();
+    expect(find.text('MEDIUM'), findsOneWidget);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.text('Currently: 2 columns · MEDIUM'), findsOneWidget);
+
+    // Desktop (1280x800) -> large, extended NavigationRail, 4 columns
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpAndSettle();
+    expect(find.text('LARGE'), findsOneWidget);
+    expect(find.text('Currently: 4 columns · LARGE'), findsOneWidget);
   });
 }
