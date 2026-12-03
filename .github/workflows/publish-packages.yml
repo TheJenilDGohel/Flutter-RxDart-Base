@@ -116,4 +116,14 @@ jobs:
 
       - name: Publish to pub.dev (OIDC)
         working-directory: ${{ needs.verify.outputs.dir }}
-        run: dart pub publish --force
+        run: |
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || [ -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]; then
+            echo "GitHub OIDC token request environment variables are missing." >&2
+            exit 1
+          fi
+          ID_TOKEN=$(curl -fsSL -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://pub.dev" | jq -er '.value')
+          echo "::add-mask::$ID_TOKEN"
+          export PUB_TOKEN="$ID_TOKEN"
+          dart pub token add https://pub.dev --env-var PUB_TOKEN
+          dart pub publish --force
