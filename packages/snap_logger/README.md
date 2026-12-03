@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <strong>Snappy, structured console logging and Dio network inspection for Flutter &amp; Dart — with cURL generation and Android logcat truncation protection.</strong>
+  <strong>Structured Flutter and Dart logging with Dio network inspection, cURL generation, and Android logcat truncation protection.</strong>
 </p>
 
 <p align="center">
@@ -16,7 +16,41 @@
 
 ---
 
-**`snap_logger`** is a snappy, beautiful, and structured console logger and Dio network interceptor for Flutter and Dart. Designed with emoji-tagged log levels, boxed caller source links, instant copy-pasteable **cURL** command generation, and built-in **Android logcat truncation protection**.
+**`snap_logger`** is a structured Flutter logger, Dart logger, and Dio network interceptor for debugging mobile and cross-platform applications. It formats log levels and stack traces, inspects HTTP requests and responses, generates copy-pasteable **cURL** commands, and protects large JSON output from **Android logcat truncation**.
+
+If you are looking for a **Flutter logging package**, **Flutter logger**, **Dio logger**, **Dio network interceptor**, or **Flutter network logging**, `snap_logger` combines those workflows in one package.
+
+> **Try the example:** the repository includes an interactive playground with structured logs, Dio GET/POST requests, a 404 scenario, cURL output, stack traces, and a large-payload test. [Open the example source](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/tree/main/packages/snap_logger/example).
+
+---
+
+## Flutter logger at a glance
+
+Use `snap_logger` when you need readable application logs and HTTP diagnostics in a Flutter or Dart project:
+
+- **Flutter logging:** debug, info, production, and error levels with timestamps and source locations.
+- **Dio network logging:** formatted requests, response bodies, headers, status codes, and failures through `SnapDioLogger`.
+- **Flutter API debugging:** generated cURL commands make failed requests easy to reproduce in a terminal, Postman, or Bruno.
+- **Android logcat logging:** large JSON responses and stack traces are emitted in safe chunks instead of being silently truncated.
+
+The package is especially useful in BLoC, repository, authentication, checkout, and API-heavy Flutter applications where a plain `debugPrint` line is difficult to inspect.
+
+---
+
+## Installation
+
+Add `snap_logger` to your Flutter or Dart project:
+
+```bash
+flutter pub add snap_logger
+```
+
+Or add the current release manually:
+
+```yaml
+dependencies:
+  snap_logger: ^0.0.2
+```
 
 ---
 
@@ -74,23 +108,6 @@ End of ERROR Log 👋🏻
 ││   }
 ││ }
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-```
-
----
-
-## 🚀 Installation
-
-Add `snap_logger` to your `pubspec.yaml`:
-
-```bash
-flutter pub add snap_logger
-```
-
-Or manually:
-
-```yaml
-dependencies:
-  snap_logger: ^0.0.1
 ```
 
 ---
@@ -212,3 +229,35 @@ This installs the `snap-logger-dio-logging` skill directly into your project's a
 ## 📄 License
 
 This package is licensed under the [MIT License](LICENSE). Contributions, bug reports, and pull requests are welcome on [GitHub](https://github.com/TheJenilDGohel/Flutter-RxDart-Base).
+
+## Common Flutter logging questions
+
+### What is the best way to log Dio requests in Flutter?
+
+Add `SnapDioLogger` to the Dio client's interceptor list. It formats request and response details, reports failures, and can generate a reproducible cURL command with `showCurl: true`.
+
+### How do I add a logger to a Flutter app?
+
+Install the package and call `snapLog` from application code:
+
+```bash
+flutter pub add snap_logger
+```
+
+```dart
+import 'package:snap_logger/snap_logger.dart';
+
+snapLog('Checkout screen opened', logType: LogType.info);
+```
+
+### Does `snap_logger` prevent Android logcat truncation?
+
+Yes. Its default printer emits large log output in paced chunks through Flutter's `debugPrint`, preventing large JSON responses and stack traces from being cut off by Android logcat limits.
+
+### Does `snap_logger` work in release mode?
+
+Debug and info logs are intended for development. Production and error logs remain available for release-mode operational messages. Network inspection should normally be enabled only in debug builds so credentials and response data are not exposed.
+
+### Can I copy a failed Flutter API request into cURL?
+
+Yes. Enable `showCurl: true` on `SnapDioLogger` to print a copy-pasteable cURL command for the request.
