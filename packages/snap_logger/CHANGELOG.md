@@ -5,6 +5,11 @@
 - Use absolute `raw.githubusercontent.com` image URLs in `README.md` so logo and wordmark render on pub.dev.
 - Add `.pubignore` to exclude local build artifacts and lock files from published archives.
 - Add Dartdoc comments to `SnapDioLogger` and `SnugDioLogger`.
+- Rewrite the package description and README introduction around Flutter logging, Dart logging, Dio network logging, and Android logcat troubleshooting use cases.
+- Add a direct link to the interactive example source and clarify the package's primary search scenarios.
+- Correct the manual installation example to use the current release line.
+- Add search-friendly use-case headings and an FAQ answering common Flutter logging and Dio debugging questions.
+- Move installation instructions near the top of the README for faster package adoption.
 
 ## 0.0.1 — Hello, Snappy Logs!
 
