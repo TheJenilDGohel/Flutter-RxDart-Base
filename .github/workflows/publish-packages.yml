@@ -24,13 +24,15 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
-    name: Publish ${{ github.event.inputs.package || github.ref_name }}
+  verify:
+    name: Verify ${{ github.event.inputs.package || github.ref_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      name: ${{ steps.pkg.outputs.name }}
+      dir: ${{ steps.pkg.outputs.dir }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -83,7 +85,35 @@ jobs:
         working-directory: ${{ steps.pkg.outputs.dir }}
         run: dart pub publish --dry-run
 
+  publish:
+    name: Publish ${{ github.event.inputs.package || github.ref_name }}
+    needs: verify
+    if: ${{ github.event.inputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pub-dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.0'
+
+      - name: Resolve dependencies
+        working-directory: ${{ needs.verify.outputs.dir }}
+        run: |
+          if [ "${{ needs.verify.outputs.name }}" = "redux_rxdart_lints" ]; then
+            dart pub get
+          else
+            flutter pub get
+          fi
+
       - name: Publish to pub.dev (OIDC)
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: ${{ steps.pkg.outputs.dir }}
+        working-directory: ${{ needs.verify.outputs.dir }}
         run: dart pub publish --force
