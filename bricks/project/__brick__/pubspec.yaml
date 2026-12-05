@@ -51,12 +51,12 @@ dependencies:
   meta: ^1.16.0
 
   # Navigation
-  go_router: ^18.1.4
+  go_router: ^18.1.5
 
   # UI / responsive
   # Material widgets as a package (Flutter is moving them out of the
   # framework; go_router 18 already depends on it).
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   # Phone-design sizes (.w/.h/.r/.sp): scale below 600dp, 1:1 above.
   # flutter_screenutil-compatible; this repo's packages/adaptive_units.
   adaptive_units:
