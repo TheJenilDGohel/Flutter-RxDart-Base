@@ -11,11 +11,13 @@ import 'package:{{project_name}}/networking/api_response.dart';
 /// Repo double: each call runs the next queued [responses] entry.
 class Fake{{feature_name.pascalCase()}}Repo implements {{feature_name.pascalCase()}}Repo {
   final responses = <Future<Map<String, dynamic>> Function()>[];
+  final tokens = <CancelToken?>[];
   int calls = 0;
 
   @override
   Future<Map<String, dynamic>> fetch{{feature_name.pascalCase()}}({CancelToken? cancelToken}) {
     calls++;
+    tokens.add(cancelToken);
     return responses.removeAt(0)();
   }
 }
@@ -89,6 +91,54 @@ void main() {
     await bloc.fetch();
     expect(await bloc.data$.first, isA<LoadingResponse<{{feature_name.pascalCase()}}Model>>());
   });
+
+  test('a superseded success cannot overwrite the newer result', () async {
+    final older = Completer<Map<String, dynamic>>();
+    repo.responses
+      ..add(() => older.future)
+      ..add(() async => {'id': 2, 'name': 'Current'});
+    final states = <_State>[];
+    final sub = bloc.data$.listen(states.add);
+
+    final pending = bloc.fetch();
+    await bloc.fetch();
+    expect(repo.tokens.first?.isCancelled, isTrue);
+    expect(repo.tokens.last?.isCancelled, isFalse);
+
+    // The underlying operation can complete even though its token was cancelled.
+    older.complete({'id': 1, 'name': 'Stale'});
+    await pending;
+    await pumpEventQueue();
+
+    expect(states.whereType<SuccessResponse<{{feature_name.pascalCase()}}Model>>()
+        .map((state) => state.data.name), ['Current']);
+    expect((await bloc.data$.first).data?.name, 'Current');
+    await sub.cancel();
+  });
+
+  for (final error in [const NotFoundException(), StateError('late failure')]) {
+    test('a superseded error cannot overwrite success: ${error.runtimeType}', () async {
+      final older = Completer<Map<String, dynamic>>();
+      repo.responses
+        ..add(() => older.future)
+        ..add(() async => {'id': 2, 'name': 'Current'});
+      final states = <_State>[];
+      final sub = bloc.data$.listen(states.add);
+
+      final pending = bloc.fetch();
+      await bloc.fetch();
+      expect(repo.tokens.first?.isCancelled, isTrue);
+      expect(repo.tokens.last?.isCancelled, isFalse);
+
+      older.completeError(error);
+      await pending;
+      await pumpEventQueue();
+
+      expect(states.whereType<ErrorResponse<{{feature_name.pascalCase()}}Model>>(), isEmpty);
+      expect((await bloc.data$.first).data?.name, 'Current');
+      await sub.cancel();
+    });
+  }
 
   test('refresh keeps current content visible', () async {
     repo.responses
