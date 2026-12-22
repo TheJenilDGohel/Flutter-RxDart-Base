@@ -199,8 +199,8 @@ void main() {
         logPrint: (value) => logs.add(value.toString()),
       ),
     );
-    await expectLater(dio.get<dynamic>('/private-path'),
-        throwsA(isA<DioException>()));
+    await expectLater(
+        dio.get<dynamic>('/private-path'), throwsA(isA<DioException>()));
     expect(logs.join('\n'), isNot(contains('private-path')));
     expect(logs.join('\n'), isNot(contains('curl -i')));
     dio.close();
