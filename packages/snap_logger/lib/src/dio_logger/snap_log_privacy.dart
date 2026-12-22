@@ -89,9 +89,7 @@ class SnapLogPrivacy {
   /// Produces a redacted header map without mutating its source.
   Map<String, Object?> sanitizeHeaders(Map<String, dynamic> headers) => {
         for (final entry in headers.entries)
-          entry.key: isSensitive(entry.key)
-              ? masked
-              : _value(entry.value, 0),
+          entry.key: isSensitive(entry.key) ? masked : _value(entry.value, 0),
       };
 
   /// Produces an inspectable structured body. Raw text, streams and file
@@ -122,9 +120,8 @@ class SnapLogPrivacy {
     return body == null ? null : omitted;
   }
 
-  String _limit(String value) => value.length > maxStringLength
-      ? omitted
-      : value;
+  String _limit(String value) =>
+      value.length > maxStringLength ? omitted : value;
 
   Object? _value(Object? value, int depth) {
     if (depth >= maxDepth) return omitted;
