@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0
+
+- **Opt-In AI Tool Selection (`ai_tool`)**: Added `ai_tool` enum var (`all` [default], `universal`, `claude`, `cursor`) and a tiny `hooks/post_gen.dart` that prunes unused editor dotfiles while keeping `AGENTS.md`, `.agents/skills/`, `specs/`, and `verify.dart` as the single source of truth, plus prints Day-1 next steps.
+- **Zero-Token Claude Guardrails**: Added minimal `.claude/settings.json` with `permissions.deny` (`.env`, `.env.*`, `*.g.dart`, `*.freezed.dart`, `build/**`, `.dart_tool/**`) and safe `permissions.allow` dev commands (no blocking hooks).
+- **Stronger `scripts/agent/verify.dart`**: Added `.env` git-tracking secret guard, `app_en.arb`/`app_hi.arb` localization parity check, opt-in `--coverage` line-coverage summary, and cleaner failing test summary lines.
+- **Stale API & Metadata Cleanup**: Replaced deprecated `ScreenUtilInit` with `AdaptiveUnitsApp` in `write-tests` and `architecture.md`, replaced `ScreenUtil` in `build-ui` description with `adaptive_units`, pointed flaky-test notes at `AGENTS.md §6`, and updated `brick.yaml` description.
+
 ## 3.1.0
 
 - **Zero-Bloat Omakase**: Removed `.harness/` (`active-context.md`, `progress.md`, `lessons.md`, `guard-rules.json`, `version.json`), `evolve-harness` skill, and 10 meta-scripts (`upgrade.dart`, `learn.dart`, `budget.dart`, `snapshot.dart`, `watch.dart`, `on_edit.dart`, `affected_tests.dart`, `wire_route.dart`, `verify.sh`, `verify.ps1`).

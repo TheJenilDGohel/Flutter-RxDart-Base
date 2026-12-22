@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+- **Day-1 Onboarding `README.md`**: Rewrote generated app `README.md` with clear setup steps (`.env`, `gen-l10n`, `verify.dart`), AI & manual workflows, `ai_tool` customization, and testing commands.
+- **Ready-to-Ship App CI**: Added `.github/workflows/ci.yml` running `dart scripts/agent/verify.dart` (with standard Flutter fallback) on push/PR.
+- **Secret Safety**: `post_gen.dart` now adds `.env` and `.env.*` (keeping `!.env.example`) to `.gitignore`.
+
 ## 2.1.5
 
 - Update template dependencies:

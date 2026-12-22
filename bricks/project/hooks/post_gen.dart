@@ -5,6 +5,10 @@ import 'package:mason/mason.dart';
 /// Lines merged into the app's existing `.gitignore` (never replaced, so the
 /// `flutter create` defaults such as build/ and .dart_tool/ survive).
 const _gitignoreLines = [
+  '# Environment secrets (keep .env.example committed)',
+  '.env',
+  '.env.*',
+  '!.env.example',
   '# AI Harness pre-flight safety backups',
   '.harness/.backup_*',
   '.harness/backup_*',
@@ -120,6 +124,8 @@ Future<void> run(HookContext context) async {
           androidPackageName,
           '--ios_bundle_id',
           iosBundleId,
+          '--ai_tool',
+          'all',
           // Never clobber a CLAUDE.md / AGENTS.md the team already edited.
           '--on-conflict',
           'skip',

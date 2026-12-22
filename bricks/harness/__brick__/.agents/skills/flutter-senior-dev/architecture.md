@@ -83,7 +83,7 @@ test/features/<name>/bloc/<name>_bloc_test.dart
 
 ## 7. Localization and sizing
 
-`l10n.yaml` → `lib/l10n`, template `app_en.arb`, generated `AppLocalizations`. Add every string to both ARB files. Sizes via `adaptive_units` (`packages/adaptive_units` of the base repo, the `flutter_screenutil` API: `.w .h .r .sp`, design size 375×812 below 600dp, 1:1 above; `ScreenUtilInit` in `main.dart` rebuilds widgets, private ones too, when a factor changes). Material widgets from `material_ui`. Layout by `WindowSize` (Material 3 classes) and `AppContentWidth` (max 840dp column). Colors from `ResColors`, opacity with `withValues(alpha:)`.
+`l10n.yaml` → `lib/l10n`, template `app_en.arb`, generated `AppLocalizations`. Add every string to both ARB files. Sizes via `adaptive_units` (`packages/adaptive_units` of the base repo, the `flutter_screenutil` API: `.w .h .r .sp`, design size 375×812 below 600dp, 1:1 above; `AdaptiveUnitsApp` in `main.dart` rebuilds widgets, private ones too, when a factor changes). Material widgets from `material_ui`. Layout by `WindowSize` (Material 3 classes) and `AppContentWidth` (max 840dp column). Colors from `ResColors`, opacity with `withValues(alpha:)`.
 
 ## 8. Bricks, harness and lints
 

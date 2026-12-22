@@ -1,11 +1,13 @@
 // ignore_for_file: avoid_print
 
+import 'dart:convert';
 import 'dart:io';
 
 /// The project's quality gate.
 ///
-///   dart scripts/agent/verify.dart            # full gate (format + analyze + test)
-///   dart scripts/agent/verify.dart --fast     # format + analyze only
+///   dart scripts/agent/verify.dart            # full gate (format + analyze + checks + test)
+///   dart scripts/agent/verify.dart --fast     # skip tests
+///   dart scripts/agent/verify.dart --coverage # run tests with coverage summary
 ///
 /// Steps stop at the first failure and print compact, actionable failure output,
 /// stripping internal framework stack traces and boilerplate.
@@ -14,6 +16,7 @@ import 'dart:io';
 /// `fvm dart` / `fvm flutter` instead of bare `dart` / `flutter`.
 Future<void> main(List<String> args) async {
   final fast = args.contains('--fast');
+  final coverage = args.contains('--coverage');
   final fvm = _useFvm();
   if (fvm) print('FVM detected — using `fvm dart` / `fvm flutter`.\n');
   final lintGap = _lintPluginGap();
@@ -36,17 +39,20 @@ Future<void> main(List<String> args) async {
 
   final sources = ['lib', 'test'].where((d) => Directory(d).existsSync());
   final steps = <_Step>[
-    _Step('Formatting', 'dart', [
+    const _Step.builtin('Env safety', _checkEnvNotTracked),
+    const _Step.builtin('Localization parity', _checkArbParity),
+    _Step.cmd('Formatting', 'dart', [
       'format',
       '--set-exit-if-changed',
       ...sources,
     ]),
     // Also runs the redux_rxdart_lints analyzer plugin (analysis_options.yaml).
-    const _Step('Analyzer', 'flutter', ['analyze', '--fatal-infos']),
+    const _Step.cmd('Analyzer', 'flutter', ['analyze', '--fatal-infos']),
     if (!fast && Directory('test').existsSync())
-      const _Step('Tests', 'flutter', [
+      _Step.cmd('Tests', 'flutter', [
         'test',
         '--no-test-assets',
+        if (coverage) '--coverage',
         '--reporter',
         'failures-only',
       ]),
@@ -56,7 +62,20 @@ Future<void> main(List<String> args) async {
     final step = steps[i];
     stdout.write('[${i + 1}/${steps.length}] ${step.label}... ');
     final sw = Stopwatch()..start();
-    final result = await _run(fvm, step.exe, step.args);
+    final builtin = step.check;
+    if (builtin != null) {
+      final error = await builtin();
+      if (error != null) {
+        print('FAILED');
+        print(error);
+        exitCode = 1;
+        return;
+      }
+      print('ok (${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s)');
+      continue;
+    }
+
+    final result = await _run(fvm, step.exe!, step.args);
     if (result.exitCode != 0) {
       print('FAILED');
       final cmd = fvm ? 'fvm ${step.exe}' : step.exe;
@@ -69,13 +88,75 @@ Future<void> main(List<String> args) async {
       exitCode = 1;
       return;
     }
-    print('ok (${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s)');
+    final extra = step.label == 'Tests' && coverage ? _coverageSummary() : '';
+    print('ok (${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s)$extra');
   }
   print(
     lintGap == null
         ? 'All quality gates passed.'
         : 'Quality gates passed WITHOUT the golden-rule lints ($lintGap).',
   );
+}
+
+/// Fails if `.env` is tracked in git (secrets must stay untracked).
+Future<String?> _checkEnvNotTracked() async {
+  if (!Directory('.git').existsSync()) return null;
+  final result = await Process.run('git', [
+    'ls-files',
+    '--error-unmatch',
+    '.env',
+  ], runInShell: true);
+  if (result.exitCode == 0) {
+    return '  .env is tracked by git.\n'
+        '  Run `git rm --cached .env` and ensure `.env` is in .gitignore.';
+  }
+  return null;
+}
+
+/// Fails if `app_en.arb` defines keys missing from `app_hi.arb`.
+Future<String?> _checkArbParity() async {
+  final enFile = File('lib/l10n/app_en.arb');
+  final hiFile = File('lib/l10n/app_hi.arb');
+  if (!enFile.existsSync() || !hiFile.existsSync()) return null;
+  final Object? enDecoded;
+  final Object? hiDecoded;
+  try {
+    enDecoded = jsonDecode(enFile.readAsStringSync());
+    hiDecoded = jsonDecode(hiFile.readAsStringSync());
+  } on FormatException catch (e) {
+    return '  Invalid ARB JSON: ${e.message}';
+  }
+  if (enDecoded is! Map<String, Object?> ||
+      hiDecoded is! Map<String, Object?>) {
+    return '  ARB files must contain a JSON object.';
+  }
+  final enMap = enDecoded;
+  final hiMap = hiDecoded;
+  final missing = enMap.keys
+      .where((k) => !k.startsWith('@') && !hiMap.containsKey(k))
+      .toList();
+  if (missing.isEmpty) return null;
+  final preview = missing.take(8).join(', ');
+  final more = missing.length > 8 ? ' (+${missing.length - 8} more)' : '';
+  return '  Keys in lib/l10n/app_en.arb missing from app_hi.arb: $preview$more';
+}
+
+/// Summarizes total line coverage from `coverage/lcov.info`.
+String _coverageSummary() {
+  final lcov = File('coverage/lcov.info');
+  if (!lcov.existsSync()) return '';
+  var found = 0;
+  var hit = 0;
+  for (final line in lcov.readAsLinesSync()) {
+    if (line.startsWith('LF:')) {
+      found += int.tryParse(line.substring(3).trim()) ?? 0;
+    } else if (line.startsWith('LH:')) {
+      hit += int.tryParse(line.substring(3).trim()) ?? 0;
+    }
+  }
+  if (found == 0) return '';
+  final pct = (hit * 100 / found).toStringAsFixed(1);
+  return ' — coverage: $pct% ($hit/$found lines)';
 }
 
 /// Why the `redux_rxdart_lints` analyzer plugin cannot run here, or null.
@@ -166,7 +247,8 @@ void _printCompactFailure(String label, String stdoutText, String stderrText) {
     final failureLines = <String>[];
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
-      if (line.contains('FAIL') ||
+      if (line.contains('[E]') ||
+          line.contains('FAIL') ||
           line.contains('Expected:') ||
           line.contains('Actual:') ||
           line.contains('Which:') ||
@@ -186,7 +268,7 @@ void _printCompactFailure(String label, String stdoutText, String stderrText) {
     }
     if (failureLines.isNotEmpty) {
       print('Test failure summary:');
-      for (final line in failureLines.take(12)) {
+      for (final line in failureLines.take(15)) {
         print('  $line');
       }
       return;
@@ -232,8 +314,11 @@ Future<ProcessResult> _run(bool fvm, String exe, List<String> args) {
 }
 
 class _Step {
-  const _Step(this.label, this.exe, this.args);
+  const _Step.cmd(this.label, this.exe, this.args) : check = null;
+  const _Step.builtin(this.label, this.check) : exe = null, args = const [];
+
   final String label;
-  final String exe;
+  final String? exe;
   final List<String> args;
+  final Future<String?> Function()? check;
 }
