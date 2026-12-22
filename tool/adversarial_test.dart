@@ -208,6 +208,51 @@ Future<void> main() async {
         fastFail.exitCode != 0);
     pageFile.writeAsStringSync(originalPage);
 
+    // ── ADVERSARIAL CHECK 2b: Golden-Rule Lint Violation ─────────
+    print(
+        '\n[Adversarial 2b] Testing verify.dart --fast catches golden-rule lint (setState)...');
+    final lintViolatedPage = originalPage.replaceFirst(
+      'super.dispose();',
+      'setState(() {});\n    super.dispose();',
+    );
+    if (lintViolatedPage == originalPage) {
+      throw StateError('Failed to inject setState violation into page!');
+    }
+    pageFile.writeAsStringSync(lintViolatedPage);
+    final lintFail = await _run('verify --fast on setState violation', 'dart',
+        ['scripts/agent/verify.dart', '--fast'],
+        workingDirectory: tempDir.path, failOnError: false);
+    final lintOut = '${lintFail.stdout}\n${lintFail.stderr}';
+    check(
+      'verify --fast catches no_setstate_in_widget lint',
+      lintFail.exitCode != 0 && lintOut.contains('no_setstate_in_widget'),
+      lintOut.trim(),
+    );
+    pageFile.writeAsStringSync(originalPage);
+
+    // ── ADVERSARIAL CHECK 2c: ARB Localization Parity Check ─────
+    print(
+        '\n[Adversarial 2c] Testing verify.dart --fast catches missing Hindi ARB key...');
+    final enArb = File(p.join(tempDir.path, 'lib/l10n/app_en.arb'));
+    if (enArb.existsSync()) {
+      final originalEn = enArb.readAsStringSync();
+      final modifiedEn = originalEn.replaceFirst(
+        RegExp(r'\}\s*$'),
+        ',\n  "__parity_test_key": "Test"\n}\n',
+      );
+      enArb.writeAsStringSync(modifiedEn);
+      final arbFail = await _run('verify --fast on missing ARB key', 'dart',
+          ['scripts/agent/verify.dart', '--fast'],
+          workingDirectory: tempDir.path, failOnError: false);
+      final arbOut = '${arbFail.stdout}\n${arbFail.stderr}';
+      check(
+        'verify --fast catches missing key in app_hi.arb',
+        arbFail.exitCode != 0 && arbOut.contains('__parity_test_key'),
+        arbOut.trim(),
+      );
+      enArb.writeAsStringSync(originalEn);
+    }
+
     // ── ADVERSARIAL CHECK 3: Compact Error & Framework Stack Trace Pruning
     print('\n[Adversarial 3] Testing Compact Failure output on test crash...');
     final testFile = File(p.join(tempDir.path,

@@ -18,8 +18,7 @@ class S3AdaptivePane extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionShell(
       title: 'AdaptivePane Split View',
-      subtitle:
-          'Each pane measures its own BoxConstraints — scale factors are '
+      subtitle: 'Each pane measures its own BoxConstraints — scale factors are '
           'independent of the full window.',
       child: AdaptiveRowColumn(
         rowFrom: AdaptiveBreakpoint.medium,
@@ -106,9 +105,9 @@ class _PaneCard extends StatelessWidget {
                     '${paneMetrics.screenWidth.toStringAsFixed(0)}dp'
                     ' • ×${paneMetrics.scaleWidth.toStringAsFixed(2)}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

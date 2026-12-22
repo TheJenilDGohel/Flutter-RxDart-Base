@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dart scripts/agent/verify.dart*)",
+      "Bash(flutter test*)",
+      "Bash(flutter analyze*)",
+      "Bash(dart format*)",
+      "Bash(flutter gen-l10n)",
+      "Bash(mason make bloc*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/*.g.dart)",
+      "Read(**/*.freezed.dart)",
+      "Read(build/**)",
+      "Read(.dart_tool/**)"
+    ]
+  }
+}

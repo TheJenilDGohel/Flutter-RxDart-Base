@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Writes and fixes tests for this Flutter Redux + RxDart + Dio app - BLoC stream tests with the generated Fake repo pattern, model parsing tests from real contract JSON, widget tests for content widgets (ScreenUtil + l10n test harness), reducer and persistence tests, Flutter integration tests (integration_test/), plus turning acceptance criteria and bug reports into regression tests. Use when asked to add, write, fix or improve tests or coverage, when a test fails, or after any feature or bug fix that lacks one.
+description: Writes and fixes tests for this Flutter Redux + RxDart + Dio app - BLoC stream tests with the generated Fake repo pattern, model parsing tests from real contract JSON, widget tests for content widgets (AdaptiveUnitsApp + l10n test harness), reducer and persistence tests, Flutter integration tests (integration_test/), plus turning acceptance criteria and bug reports into regression tests. Use when asked to add, write, fix or improve tests or coverage, when a test fails, or after any feature or bug fix that lacks one.
 ---
 
 # Write tests
@@ -40,10 +40,10 @@ class FakeOrdersRepo implements OrdersRepo {
 The real response as a `const` map, every field asserted; then missing and `null` fields return defaults, a numeric string (`'12'` for `12`) parses, and a wrong type (`{}` for a list) falls back, all without throwing (rule 12).
 
 ## 4. Widget tests
-Pump content widgets inside ScreenUtil and l10n:
+Pump content widgets inside `AdaptiveUnitsApp` and l10n:
 
 ```dart
-Widget harness(Widget child) => ScreenUtilInit(
+Widget harness(Widget child) => AdaptiveUnitsApp(
   designSize: const Size(375, 812),
   builder: (_, _) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -67,4 +67,4 @@ Reducer: `appReducer(const AppState(), const SetLocaleAction('hi'))`, assert the
   5. Run on a connected device/emulator with `flutter test integration_test/` (or `flutter test integration_test/<journey>_test.dart`). Keep unit/widget tests in `test/` for fast CI (`verify.dart`), and reserve `integration_test/` for critical user journeys (login, checkout, deep links).
 
 ## 7. Run
-Run `flutter test test/features/<name>/` while iterating, and `dart scripts/agent/verify.dart` before done. A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `.claude/rules/testing.md`.
+Run `flutter test test/features/<name>/` while iterating, and `dart scripts/agent/verify.dart` before done (`--coverage` prints total line coverage). A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `AGENTS.md` §6.

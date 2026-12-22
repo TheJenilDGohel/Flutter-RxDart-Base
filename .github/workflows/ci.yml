@@ -301,15 +301,15 @@ jobs:
 
       - name: Resolve dependencies
         run: |
-          for d in tool bricks/project/hooks bricks/bloc/hooks; do
+          for d in tool bricks/project/hooks bricks/bloc/hooks bricks/harness/hooks; do
             (cd "$d" && dart pub get)
           done
 
       - name: Format
-        run: dart format --set-exit-if-changed tool bricks/project/hooks bricks/bloc/hooks bricks/harness/__brick__/scripts/agent
+        run: dart format --set-exit-if-changed tool bricks/project/hooks bricks/bloc/hooks bricks/harness/hooks bricks/harness/__brick__/scripts/agent
 
       - name: Analyze
-        run: dart analyze --fatal-infos tool bricks/project/hooks bricks/bloc/hooks bricks/harness/__brick__/scripts/agent
+        run: dart analyze --fatal-infos tool bricks/project/hooks bricks/bloc/hooks bricks/harness/hooks bricks/harness/__brick__/scripts/agent
 
       - name: Harness docs reference only real code
         run: dart run tool/harness_check.dart

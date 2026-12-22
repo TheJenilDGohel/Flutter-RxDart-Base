@@ -6,12 +6,12 @@ import 'package:path/path.dart' as p;
 ///
 /// Evaluates:
 /// 1. Golden Rule lint enforcement (packages/redux_rxdart_lints check_fixture).
-/// 2. Circuit breaker loop guard (trips on 3 consecutive identical failures).
+/// 2. AGENTS.md + CLAUDE.md lean size (< 8000 chars total).
 /// 3. Token-saving error compaction & stack trace pruning.
 /// 4. Cross-IDE Cursor rule portability (.cursor/rules/*.mdc).
 /// 5. Agent instruction grounding & anti-ceremony standards.
-/// 6. Contract ingestion CLI tool (scripts/agent/ingest_contract.dart).
-/// 7. Token budget and bundled mods (budget.dart, marketplace, enabledPlugins).
+/// 6. Contract ingestion CLI tool (.agents/skills/add-endpoint/scripts/ingest_contract.dart).
+/// 7. verify.dart and specs/README.md presence.
 ///
 /// Run from the repository root:
 ///   dart run tool/eval.dart
