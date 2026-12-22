@@ -234,8 +234,9 @@ class _NavPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = selected ? colorScheme.secondaryContainer : Colors.transparent;
-    final fg =
-        selected ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant;
+    final fg = selected
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurfaceVariant;
 
     return InkWell(
       onTap: onTap,

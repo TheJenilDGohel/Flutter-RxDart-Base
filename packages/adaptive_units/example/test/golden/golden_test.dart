@@ -54,8 +54,8 @@ Future<void> _loadAppFonts() async {
   if (fontsDir == null) return;
 
   Future<ByteData> readFont(String fileName) async {
-    final bytes = await File('$fontsDir${Platform.pathSeparator}$fileName')
-        .readAsBytes();
+    final bytes =
+        await File('$fontsDir${Platform.pathSeparator}$fileName').readAsBytes();
     return ByteData.view(bytes.buffer);
   }
 

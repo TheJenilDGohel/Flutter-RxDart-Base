@@ -22,8 +22,7 @@ class _S1ArtboardScalingState extends State<S1ArtboardScaling> {
 
   @override
   Widget build(BuildContext context) {
-    final metrics =
-        AdaptiveUnits().computeMetrics(Size(_simWidth, _simHeight));
+    final metrics = AdaptiveUnits().computeMetrics(Size(_simWidth, _simHeight));
 
     return SectionShell(
       title: 'Artboard Scaling',

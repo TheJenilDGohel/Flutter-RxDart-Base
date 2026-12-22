@@ -40,13 +40,11 @@ class S4BreakpointInspector extends StatelessWidget {
   Widget build(BuildContext context) {
     final bp = context.adaptive.breakpoint;
     final windowWidth = context.adaptive.screenWidth;
-    final activeColor =
-        _bands.firstWhere((b) => b.name == bp.name).color;
+    final activeColor = _bands.firstWhere((b) => b.name == bp.name).color;
 
     return SectionShell(
       title: 'Breakpoint Inspector',
-      subtitle:
-          'The colored ruler shows all five Material 3 breakpoint bands. '
+      subtitle: 'The colored ruler shows all five Material 3 breakpoint bands. '
           'The arrow tracks the current window width.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

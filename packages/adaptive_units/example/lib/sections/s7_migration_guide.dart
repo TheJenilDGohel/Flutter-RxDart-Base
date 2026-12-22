@@ -40,8 +40,7 @@ class S7MigrationGuide extends StatelessWidget {
 
     return SectionShell(
       title: 'Migration Guide',
-      subtitle:
-          'Switching from flutter_screenutil? Every symbol maps 1:1.',
+      subtitle: 'Switching from flutter_screenutil? Every symbol maps 1:1.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -50,9 +50,9 @@ class _ScalePill extends StatelessWidget {
       child: Text(
         '$label ×${value.toStringAsFixed(2)}',
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: foregroundColor,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          color: foregroundColor,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
     );
   }
