@@ -38,7 +38,7 @@ dart scripts/agent/verify.dart
 
 | | Version | How you use it | What it gives you |
 |---|---|---|---|
-| [`project`](bricks/project.md) | `2.1.4` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen |
+| [`project`](bricks/project.md) | `2.1.5` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen |
 | [`bloc`](bricks/bloc.md) | `1.3.1` | `mason make bloc`, once per screen | BLoC, repo, model, page, content widget and 7 passing BLoC tests |
 | [`harness`](bricks/harness.md) | `3.1.0` | installed by `project` | `AGENTS.md`, progressive-disclosure skills, `specs/` task contracts, Cursor/Claude path rules, contract ingestion, `verify.dart` |
 | [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) | `0.6.1` | wired in by `project` | Turns eight golden rules into analyzer diagnostics |
