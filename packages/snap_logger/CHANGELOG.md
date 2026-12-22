@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.3 — Privacy-safe network diagnostics
+
+- Redact sensitive headers, query parameters and structured payloads consistently on success and failure.
+- Honor request/response logging flags and disable network inspection outside debug builds unless explicitly enabled.
+- Generate shell-quoted, sanitized cURL templates; omit multipart files, opaque bodies and streams.
+- Report cancelled requests separately without changing Dio cancellation semantics.
+- Add regression tests for redaction, flag behavior, and unchanged HTTP request/response data.
+
 ## 0.0.2 — Pub.dev Polish & Assets
 
 - Use absolute `raw.githubusercontent.com` image URLs in `README.md` so logo and wordmark render on pub.dev.
