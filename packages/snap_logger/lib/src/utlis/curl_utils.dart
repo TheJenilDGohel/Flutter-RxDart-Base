@@ -54,7 +54,8 @@ class CurlUtils {
         // Only scalar values are safely reconstructable without guessing Dio's
         // collection/list-format encoding semantics.
         if (safeBody.values.every(
-          (value) => value == null || value is num || value is bool || value is String,
+          (value) =>
+              value == null || value is num || value is bool || value is String,
         )) {
           components.add(
             '-H ${_quote('Content-Type: application/x-www-form-urlencoded')}',
