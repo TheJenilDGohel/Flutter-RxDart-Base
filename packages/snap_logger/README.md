@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/badge/version-0.0.2-2962FF.svg" alt="snap_logger 0.0.2"></a>
+  <a href="https://pub.dev/packages/snap_logger"><img src="https://img.shields.io/badge/version-0.0.3-2962FF.svg" alt="snap_logger 0.0.3"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
   <img src="https://img.shields.io/badge/platform-flutter%20%7C%20dart%20%7C%20android%20%7C%20ios%20%7C%20web%20%7C%20macos%20%7C%20windows%20%7C%20linux-blue.svg" alt="Platforms">
@@ -16,7 +16,7 @@
 
 ---
 
-**`snap_logger`** is a structured Flutter logger, Dart logger, and Dio network interceptor for debugging mobile and cross-platform applications. It formats log levels and stack traces, inspects HTTP requests and responses, generates copy-pasteable **cURL** commands, and protects large JSON output from **Android logcat truncation**.
+**`snap_logger`** is a structured Flutter logger, Dart logger, and Dio network interceptor for debugging mobile and cross-platform applications. It formats log levels and stack traces, inspects HTTP requests and responses, generates sanitized **cURL** templates, and protects large JSON output from **Android logcat truncation**.
 
 If you are looking for a **Flutter logging package**, **Flutter logger**, **Dio logger**, **Dio network interceptor**, or **Flutter network logging**, `snap_logger` combines those workflows in one package.
 
@@ -30,7 +30,7 @@ Use `snap_logger` when you need readable application logs and HTTP diagnostics i
 
 - **Flutter logging:** debug, info, production, and error levels with timestamps and source locations.
 - **Dio network logging:** formatted requests, response bodies, headers, status codes, and failures through `SnapDioLogger`.
-- **Flutter API debugging:** generated cURL commands make failed requests easy to reproduce in a terminal, Postman, or Bruno.
+- **Flutter API debugging:** sanitized cURL templates help investigate failed requests in a terminal, Postman, or Bruno.
 - **Android logcat logging:** large JSON responses and stack traces are emitted in safe chunks instead of being silently truncated.
 
 The package is especially useful in BLoC, repository, authentication, checkout, and API-heavy Flutter applications where a plain `debugPrint` line is difficult to inspect.
@@ -49,7 +49,7 @@ Or add the current release manually:
 
 ```yaml
 dependencies:
-  snap_logger: ^0.0.2
+  snap_logger: ^0.0.3
 ```
 
 ---
@@ -58,7 +58,7 @@ dependencies:
 
 - ⚡ **Snappy & Structured Console Logs**: Distinct color-coded log levels with timestamps, caller file paths, and line numbers (`debug`, `info`, `production`, `error`).
 - 🌐 **Dio Network Interceptor (`SnapDioLogger`)**: Clean, formatted HTTP requests, responses, headers, query parameters, and status badges.
-- 📋 **Copyable cURL Commands**: Automatically generates reproducible `curl` commands in your terminal for immediate debugging in Postman, Bruno, or shell.
+- 📋 **Copyable cURL Commands**: Generates sanitized `curl` templates in your terminal for immediate debugging in Postman, Bruno, or shell.
 - 🛡️ **Android Logcat Truncation Protection**: Handing Android's logcat a giant payload silently truncates it at ~1000 characters. `snap_logger` uses paced line chunking via Flutter's `debugPrint` so JSON payloads and stack traces never get clipped.
 - 🔍 **Clean Stack Traces**: Box-drawn (`│`) error stack traces that are clean, readable, and easy on the eyes.
 - 🤖 **AI-Agent Ready**: Ships native [Package Skills](https://agentskills.io) (`skills@`) for Antigravity, Claude Code, Cursor, and GitHub Copilot.
@@ -94,14 +94,14 @@ End of ERROR Log 👋🏻
 ### 3. Dio HTTP Request & Response with cURL
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-│ [cURL] curl -i -X POST -H "Authorization: Bearer ***" -d "{\"email\":\"dev@example.com\"}" "https://api.example.com/v1/auth/login"
+│ [cURL] (sanitized template) curl -i --globoff -X 'POST' -H 'Authorization: [REDACTED]' --data-raw '{"email":"[REDACTED]"}' -- 'https://api.example.com/v1/auth/login'
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 │ [HTTP Response] [POST]  [Status: 200 OK]
 │ https://api.example.com/v1/auth/login
 │┌[Body]
 ││ {
-││   "token": "eyJhbGciOi...",
+││   "token": "[REDACTED]",
 ││   "user": {
 ││     "id": 101,
 ││     "name": "Alex"
@@ -171,7 +171,7 @@ Dio createDioClient(String baseUrl) {
         requestData: true,
         responseHeaders: false,
         responseData: true,
-        showCurl: true, // Prints copy-pasteable curl commands
+        showCurl: true, // Prints a sanitized cURL template
       ),
     );
   }
@@ -188,8 +188,20 @@ Dio createDioClient(String baseUrl) {
 | `requestData` | `bool` | `false` | Pretty-prints outgoing HTTP request payloads / body. |
 | `responseHeaders` | `bool` | `false` | Pretty-prints incoming HTTP response headers. |
 | `responseData` | `bool` | `false` | Pretty-prints formatted JSON HTTP response bodies. |
-| `showCurl` | `bool` | `false` | Generates a terminal-executable `curl` command. |
+| `showCurl` | `bool` | `false` | Generates a sanitized cURL template honoring request header/body flags. |
+| `showUrl` | `bool` | `true` | Set false to omit URLs and cURL. |
+| `enabled` | `bool` | `true` | Disables network diagnostics when false. |
+| `enableOutsideDebug` | `bool` | `false` | Explicit opt-in for profile/release network logging. |
+| `privacy` | `SnapLogPrivacy` | Default policy | Add app-specific sensitive key names and adjust payload limits. |
 | `logPrint` | `Function(Object)` | `debugPrint` | Custom printer function (defaults to safe chunked `debugPrint`). |
+
+---
+
+### Privacy and cURL behavior
+
+Network diagnostics are debug-only by default. Common secret keys are masked case-insensitively across headers, query parameters and structured bodies. Additional field names can be configured with `SnapLogPrivacy(additionalSensitiveKeys: {'customer_id'})`. This is key-based redaction, not a guarantee against all personal data: avoid logging URLs with sensitive path segments, use `showUrl: false` when needed, and keep header/body flags off unless necessary. Application `snapLog` messages must still be sanitized by the caller.
+
+cURL output is a **sanitized POSIX-shell template**, not an exact replay. Replace placeholders locally if needed. Disabled, opaque, multipart and streaming bodies are omitted; original HTTP data is not changed. Cancellation is reported without logging the raw reason or replay command.
 
 ---
 
@@ -234,7 +246,7 @@ This package is licensed under the [MIT License](LICENSE). Contributions, bug re
 
 ### What is the best way to log Dio requests in Flutter?
 
-Add `SnapDioLogger` to the Dio client's interceptor list. It formats request and response details, reports failures, and can generate a reproducible cURL command with `showCurl: true`.
+Add `SnapDioLogger` to the Dio client's interceptor list. It formats request and response details, reports failures, and can generate a sanitized cURL template with `showCurl: true`.
 
 ### How do I add a logger to a Flutter app?
 
@@ -260,4 +272,4 @@ Debug and info logs are intended for development. Production and error logs rema
 
 ### Can I copy a failed Flutter API request into cURL?
 
-Yes. Enable `showCurl: true` on `SnapDioLogger` to print a copy-pasteable cURL command for the request.
+Yes. Enable `showCurl: true` on `SnapDioLogger` to print a sanitized cURL template for the request. It honors logging flags and omits bodies that cannot safely be represented.
