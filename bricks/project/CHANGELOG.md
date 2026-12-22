@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5
+
+- Update template dependencies:
+  - `go_router: ^18.2.1`
+  - `material_ui: ^1.14.0`
+
 ## 2.1.4
 
 - Point `snap_logger` and `adaptive_units` in `pubspec.yaml` to `TheJenilDGohel/Flutter-RxDart-Base.git` (`ref: main`) so `flutter pub get` resolves cleanly outside the monorepo.
