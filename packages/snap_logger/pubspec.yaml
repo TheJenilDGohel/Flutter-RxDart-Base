@@ -2,7 +2,7 @@ name: snap_logger
 description: >-
   Structured Flutter and Dart logger with Dio network inspection, cURL
   generation, formatted stack traces, and Android logcat truncation protection.
-version: 0.0.2
+version: 0.0.3
 repository: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/tree/main/packages/snap_logger
 issue_tracker: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues
 topics:

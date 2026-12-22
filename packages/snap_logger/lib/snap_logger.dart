@@ -24,5 +24,6 @@ library;
 
 export 'src/base_logger/snap_logger_base.dart';
 export 'src/dio_logger/snap_dio_logger.dart';
+export 'src/dio_logger/snap_log_privacy.dart';
 export 'src/utlis/log_type.dart';
 export 'src/utlis/stack_trace_formatter.dart';

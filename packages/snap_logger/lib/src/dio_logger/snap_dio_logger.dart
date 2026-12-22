@@ -4,87 +4,112 @@ import 'package:snap_logger/src/dio_logger/dio_handlers/snap_dio_error_handler.d
 import 'package:snap_logger/src/dio_logger/dio_handlers/snap_dio_request_handler.dart';
 
 import 'dio_handlers/snap_dio_response_handler.dart';
+import 'snap_log_privacy.dart';
 
-/// Handing Android's `print()` one giant formatted log block in a single
-/// call truncates it at roughly 1000 characters, and even printing it line
-/// by line without pacing can still overflow the OS log buffer (observed:
-/// devices with heavy background logging and a small logcat ring buffer
-/// silently drop lines once a burst of prints outruns what logcat retains).
-/// [debugPrint] avoids both: it splits on newlines and throttles output to
-/// stay under what the platform log buffer can hold.
 void _safeLogPrint(Object object) => debugPrint(object.toString());
 
-/// A Dio [Interceptor] that logs formatted HTTP requests, responses, errors,
-/// and optional cURL commands using [debugPrint] to avoid Android logcat truncation.
+/// A Dio interceptor for privacy-aware HTTP diagnostics.
+///
+/// Network logging runs in debug mode by default. Enable it explicitly in
+/// other build modes only when your application's logging policy permits it.
 class SnapDioLogger extends Interceptor {
-  /// Whether to log HTTP request headers.
   final bool requestHeaders;
-
-  /// Whether to log HTTP request body data.
   final bool requestData;
-
-  /// Whether to log HTTP response headers.
   final bool responseHeaders;
-
-  /// Whether to log HTTP response body data.
   final bool responseData;
-
-  /// Whether to print an equivalent `curl` command for each request/response.
   final bool showCurl;
 
-  /// Callback used to output formatted log lines (defaults to [debugPrint]).
+  /// When false, URLs and cURL output are omitted.
+  final bool showUrl;
+
+  /// Explicit opt-in to network logging in profile and release builds.
+  final bool enableOutsideDebug;
+
+  final bool enabled;
+  final SnapLogPrivacy privacy;
   void Function(Object object) logPrint;
 
-  /// Creates a [SnapDioLogger] interceptor.
-  SnapDioLogger(
-      {this.requestHeaders = false,
-      this.requestData = false,
-      this.responseHeaders = false,
-      this.responseData = false,
-      this.showCurl = false,
-      this.logPrint = _safeLogPrint});
+  SnapDioLogger({
+    this.requestHeaders = false,
+    this.requestData = false,
+    this.responseHeaders = false,
+    this.responseData = false,
+    this.showCurl = false,
+    this.showUrl = true,
+    this.enableOutsideDebug = false,
+    this.enabled = true,
+    this.privacy = const SnapLogPrivacy(),
+    this.logPrint = _safeLogPrint,
+  });
+
+  bool get _active => enabled && (kDebugMode || enableOutsideDebug);
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    try {
-      final httpLog = SnapDioRequestHandler(
+    if (_active) {
+      try {
+        final message = SnapDioRequestHandler(
           requestOptions: options,
           requestHeaders: requestHeaders,
-          requestData: requestData);
-      if (httpLog.generateTextMessage() != null) {
-        logPrint(httpLog.generateTextMessage() ?? "");
+          requestData: requestData,
+          showUrl: showUrl,
+          privacy: privacy,
+        ).generateTextMessage();
+        if (message != null) logPrint(message);
+      } catch (_) {
+        // Diagnostics must never prevent the actual request.
       }
-    } catch (_) {}
+    }
     super.onRequest(options, handler);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    if (_active) {
+      try {
+        final message = SnapDioErrorHandler(
+          dioException: err,
+          requestHeaders: requestHeaders,
+          requestData: requestData,
+          responseHeaders: responseHeaders,
+          responseData: responseData,
+          showCurl: showCurl,
+          showUrl: showUrl,
+          privacy: privacy,
+        ).generateTextMessage();
+        logPrint(message);
+      } catch (_) {
+        // Preserve the original Dio exception.
+      }
+    }
     super.onError(err, handler);
-    try {
-      final httpErrorLog = SnapDioErrorHandler(
-        dioException: err,
-      );
-      logPrint(httpErrorLog.generateTextMessage());
-    } catch (_) {}
   }
 
   @override
   void onResponse(
-      Response<dynamic> response, ResponseInterceptorHandler handler) {
-    try {
-      final httpLog = SnapDioResponseHandler(
-        response: response,
-        responseData: responseData,
-        responseHeaders: responseHeaders,
-        showCurl: showCurl,
-      );
-      logPrint(httpLog.generateTextMessage());
-    } catch (_) {}
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    if (_active) {
+      try {
+        final message = SnapDioResponseHandler(
+          response: response,
+          responseData: responseData,
+          responseHeaders: responseHeaders,
+          requestHeaders: requestHeaders,
+          requestData: requestData,
+          showCurl: showCurl,
+          showUrl: showUrl,
+          privacy: privacy,
+        ).generateTextMessage();
+        logPrint(message);
+      } catch (_) {
+        // Diagnostics must never change the response.
+      }
+    }
     super.onResponse(response, handler);
   }
 }
 
-/// Backward compatibility alias for [SnapDioLogger].
 @Deprecated('Use SnapDioLogger instead')
 typedef SnugDioLogger = SnapDioLogger;
