@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- Guard live-search error emissions with the captured request token, so superseded searches cannot overwrite current results. Add a deterministic fixture regression.
+
 ## 3.2.0
 
 - **Opt-In AI Tool Selection (`ai_tool`)**: Added `ai_tool` enum var (`all` [default], `universal`, `claude`, `cursor`) and a tiny `hooks/post_gen.dart` that prunes unused editor dotfiles while keeping `AGENTS.md`, `.agents/skills/`, `specs/`, and `verify.dart` as the single source of truth, plus prints Day-1 next steps.

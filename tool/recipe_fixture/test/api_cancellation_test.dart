@@ -7,7 +7,8 @@ import 'package:recipe_app/networking/api_base_helper.dart';
 import 'package:recipe_app/networking/api_exceptions.dart';
 
 void main() {
-  test('in-flight cancellation on injected Dio preserves ApiException semantics',
+  test(
+      'in-flight cancellation on injected Dio preserves ApiException semantics',
       () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final arrived = Completer<void>();

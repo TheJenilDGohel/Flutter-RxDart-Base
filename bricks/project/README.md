@@ -28,7 +28,7 @@ mason make project
 ## 🏗️ What Gets Generated
 
 - **`lib/redux/`**: `AppState`, `AppAction`, reducer, `AppStore` hydration, logging & persistence middleware.
-- **`lib/networking/`**: `ApiBaseHelper`, `DioClient` (default `dart:io` adapter; native stack opt-in), 4-interceptor chain, sealed `ApiException`, sealed `ApiResponse<T>`.
+- **`lib/networking/`**: `ApiBaseHelper`, `DioClient` (default `dart:io` adapter; native stack opt-in), 4-interceptor chain, sealed `ApiException`, sealed `ApiResponse<T>`. `ApiBaseHelper` maps Dio cancellation to `RequestCancelledException`, even for an injected client without the interceptor chain.
 - **`lib/resources/`**: Design tokens (`ResColors`, Material 3 `AppTypography` with `.sp` from `adaptive_units`) and `AppBreakpoints` / `WindowSize` (Material 3 window size classes).
 - **`lib/utils/`**: Design system & shared components:
   - `widgets/ui/`: Stateless primitives (`AppCard`, `AppEmptyState`, `AppErrorState`, `AppLoadingState`, `AppResponseBuilder`, `AppScaffold`, `AppContentWidth` (readable width on tablets), `CommonButton`, and barrel export `ui_components.dart`).

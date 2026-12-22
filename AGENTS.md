@@ -7,9 +7,9 @@ This repository is the Mason Workspace source repository providing templates, br
 ```
 .
 ├── bricks/
-│   ├── project/                  # Scaffolds initial Flutter app architecture (v2.2.0)
-│   ├── bloc/                     # Scaffolds feature modules with BLoC and tests (v1.3.1)
-│   └── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.2.0)
+│   ├── project/                  # Scaffolds initial Flutter app architecture (v2.2.1)
+│   ├── bloc/                     # Scaffolds feature modules with BLoC and tests (v1.3.2)
+│   └── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.2.1)
 ├── packages/
 │   ├── redux_rxdart_lints/       # Custom lint package enforcing golden rules (v0.6.3)
 │   ├── adaptive_units/           # ScreenUtil-compatible sizes: scale below 600dp, 1:1 above (v0.0.1-beta.1)

@@ -33,7 +33,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 |---|---|
 | `add-feature` | A new screen or flow: contract → spec → `mason make bloc` → GoRoute → layers → tests → gate |
 | `add-endpoint` | Any API work: transport-only repo, defensive model, BLoC call, tests with real JSON (backed by `repo-recipes.md`) |
-| `manage-state` | Where state lives; BLoC recipes (submit, search, pagination, events, several loads, timers); storage & offline cache recipes; Redux changes |
+| `manage-state` | Where state lives; BLoC recipes (submit, cancellation-safe search, pagination, events, several loads, timers); storage & offline cache recipes; Redux changes |
 | `build-ui` | Page/content split, tokens, `adaptive_units`, l10n, shared widgets, dialogs, accessibility |
 | `write-tests` | BLoC, model, widget, reducer, regression tests, and Flutter `integration_test/` journeys |
 | `fix-bug` | Symptom → layer table, every gate step and lint rule |

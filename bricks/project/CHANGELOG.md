@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1
+
+- Preserve `RequestCancelledException` for raw Dio cancellation, including directly injected clients without the mapping interceptor. Clarify the token owner's current-versus-captured token distinction; actual in-flight loopback HTTP regression covers the fallback.
+
 ## 2.2.0
 
 - **Day-1 Onboarding `README.md`**: Rewrote generated app `README.md` with clear setup steps (`.env`, `gen-l10n`, `verify.dart`), AI & manual workflows, `ai_tool` customization, and testing commands.
