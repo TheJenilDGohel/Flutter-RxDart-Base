@@ -1,3 +1,8 @@
+---
+seo_title: "snap_logger: Flutter and Dart logging with Dio"
+description: "Install snap_logger for structured Flutter and Dart console logs, Dio network interception, sanitized cURL templates and Android logcat-safe output."
+---
+
 # snap_logger ⚡
 
 A snappy, beautiful, and structured console logger and Dio network interceptor for Flutter and Dart. Designed with emoji-tagged log levels, boxed caller source links, optional sanitized **cURL** template generation, and built-in **Android logcat truncation protection**.

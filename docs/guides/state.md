@@ -1,3 +1,8 @@
+---
+seo_title: "Redux and RxDart state ownership in Flutter"
+description: "Choose Redux, a domain service, an RxDart BLoC or local widget state according to data lifetime, persistence and screen ownership."
+---
+
 # State ownership
 
 The base chooses **where data lives by lifetime**, not by how many widgets happen to consume it.

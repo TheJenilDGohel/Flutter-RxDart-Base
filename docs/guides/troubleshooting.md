@@ -1,3 +1,8 @@
+---
+seo_title: "Troubleshoot Flutter RxDart Base and Mason"
+description: "Diagnose Mason CLI setup, SDK and dependency resolution, scaffold generation, routing, networking and analyzer failures using the actual project checks."
+---
+
 # Troubleshooting
 
 Start with the error that actually appeared. Do not bypass analyzer checks to make an unfinished scaffold look green.

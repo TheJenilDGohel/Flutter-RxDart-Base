@@ -1,3 +1,8 @@
+---
+seo_title: "Flutter hybrid architecture with Redux, RxDart and Dio"
+description: "Learn how feature-first clean architecture combines persisted Redux session state, RxDart BLoCs, domain service streams, repositories and typed responses."
+---
+
 # Flutter Hybrid Architecture Specification
 
 **Architecture Pattern:** Omakase Hybrid State Management (Redux Global Session + RxDart Ephemeral BLoCs + Domain Service Broadcast Streams) with Feature-First Clean Architecture  

@@ -1,3 +1,8 @@
+---
+seo_title: "Contributing to Flutter RxDart Base"
+description: "Follow the repository's maintenance rules for brick versions, changelogs, package checks, documentation and verification before contributing changes."
+---
+
 # Maintainer Rules
 
 Rules for changing this workspace: `bricks/project`, `bricks/bloc`, `bricks/harness`,

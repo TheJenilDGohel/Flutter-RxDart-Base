@@ -1,3 +1,8 @@
+---
+seo_title: "Build a Flutter feature with an RxDart BLoC"
+description: "Generate a profile feature with Mason, wire its route, implement a repository and model, connect AppResponseBuilder and test the state transitions."
+---
+
 # Build a first feature
 
 This walkthrough follows the current `bloc` template, using a feature named `profile`. It is a scaffolding example, not a real backend implementation.

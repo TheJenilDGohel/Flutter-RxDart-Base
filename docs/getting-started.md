@@ -1,3 +1,8 @@
+---
+seo_title: "Flutter RxDart Base quick start"
+description: "Install the supported Flutter and Dart toolchain, activate Mason, generate a starter app, run the showcase and scaffold your first screen."
+---
+
 # Get started
 
 Create a real app, run the showcase, scaffold a screen and verify the result. The base is a **Mason workspace**, not a runtime Flutter SDK or a replacement for Flutter itself.

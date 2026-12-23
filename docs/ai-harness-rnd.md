@@ -1,3 +1,8 @@
+---
+seo_title: "Historical AI coding harness research"
+description: "Read the October 2026 research report on coding agent instruction wiring, feedback loops and proposed evaluations; current usage is documented separately."
+---
+
 # AI Harness R&D (October 2026)
 
 !!! note "Historical research"

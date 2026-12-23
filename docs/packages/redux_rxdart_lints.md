@@ -1,3 +1,8 @@
+---
+seo_title: "redux_rxdart_lints: Flutter architecture analyzer rules"
+description: "Use the Dart analyzer plugin to enforce Redux, RxDart and Dio architecture rules, inspect diagnostics and understand the workspace's tested conventions."
+---
+
 # redux_rxdart_lints
 
 Dart analyzer plugin (`analysis_server_plugin`) enforcing the Redux+RxDart+Dio

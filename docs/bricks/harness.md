@@ -1,3 +1,8 @@
+---
+seo_title: "AI coding agent harness for Flutter"
+description: "Install the Mason harness, inspect its agent skills and architecture rules, use verification tooling and upgrade the harness in an existing Flutter app."
+---
+
 # `harness` Brick
 
 Makes AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI, ...) build your app the way this architecture expects without token bloat or meta-framework ceremony. Installed by `project` when `include_harness` is on (the default), or on its own:

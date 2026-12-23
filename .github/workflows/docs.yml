@@ -7,6 +7,7 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'docs_theme/**'
       - '.github/workflows/docs.yml'
       - '.github/scripts/check-docs-site.py'
       - '.github/scripts/check-docs-browser.py'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'docs_theme/**'
       - '.github/workflows/docs.yml'
       - '.github/scripts/check-docs-site.py'
       - '.github/scripts/check-docs-browser.py'

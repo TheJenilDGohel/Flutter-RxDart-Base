@@ -1,3 +1,8 @@
+---
+seo_title: "Mason project brick for Flutter apps"
+description: "Scaffold the Flutter RxDart Base architecture onto an existing Flutter project using Mason, including configuration, generated files and verification."
+---
+
 # `project` Brick
 
 Scaffolds a complete, production-grade Flutter architecture onto an **already-created** Flutter project.

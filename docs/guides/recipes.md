@@ -1,3 +1,8 @@
+---
+seo_title: "Flutter repository recipes and testing"
+description: "Find source recipes for features, endpoints, state, uploads and cancellation, and verify generated Flutter code with analyzer and test commands."
+---
+
 # Recipes & testing
 
 The repository keeps complete agent-oriented recipes in the harness brick. Generated apps receive them under `.agents/skills/`. Use the real contract and choose a recipe for your task rather than adding features to the template by assumption.

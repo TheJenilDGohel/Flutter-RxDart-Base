@@ -1,3 +1,8 @@
+---
+seo_title: "Flutter SDK compatibility and upgrade guide"
+description: "Check supported Flutter and Dart versions, Mason brick and package releases, dependency sources and safe upgrade checks for the generated app."
+---
+
 # Compatibility & upgrades
 
 The documentation describes the current source tree on `main`. Brick versions, package versions and SDK floors are different things.
