@@ -1,0 +1,10 @@
+name: graphql
+description: Optional GraphQL transport and typed query/mutation example for Flutter RxDart Base.
+version: 0.1.0
+environment:
+  mason: ">=0.1.0-dev.52 <0.2.0"
+vars:
+  project_name:
+    type: string
+    description: Existing Flutter app package name
+    prompt: Existing pubspec package name?

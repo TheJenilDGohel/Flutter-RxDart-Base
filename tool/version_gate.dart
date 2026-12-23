@@ -91,6 +91,8 @@ const _units = [
       'bricks/project/CHANGELOG.md'),
   _Unit('bloc', 'bricks/bloc', 'bricks/bloc/brick.yaml',
       'bricks/bloc/CHANGELOG.md'),
+  _Unit('graphql', 'bricks/graphql', 'bricks/graphql/brick.yaml',
+      'bricks/graphql/CHANGELOG.md'),
   _Unit('harness', 'bricks/harness', 'bricks/harness/brick.yaml',
       'bricks/harness/CHANGELOG.md'),
   _Unit(

@@ -56,6 +56,7 @@ dart scripts/agent/verify.dart
 | [`project`](docs/bricks/project.md) | `2.2.0` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen, Day-1 README, starter CI |
 | [`bloc`](docs/bricks/bloc.md) | `1.3.1` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
 | [`harness`](docs/bricks/harness.md) | `3.2.0` | installed by `project` | `AGENTS.md`, 7 progressive-disclosure skills, opt-in `ai_tool` choice, `.claude/settings.json` guardrails, `specs/`, `verify.dart` (env + l10n + coverage) |
+| [`graphql`](docs/bricks/graphql.md) | `0.1.0` | optional after `project` | Separate GraphQL transport, typed query/mutation and RxDart sample |
 
 ### First-Party Packages (with Native `skills@` AI Skills)
 | Package | Version | Purpose | Highlights |

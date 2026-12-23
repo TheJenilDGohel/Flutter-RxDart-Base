@@ -117,3 +117,7 @@ Browse the tabs above, or use the [getting started guide](getting-started.md), [
 Read [maintainer rules](contributing.md). Repository changes are tested through CI; app-specific changes belong in the app generated from the base.
 
 [MIT License](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/LICENSE)
+
+## Optional GraphQL
+
+Use the [GraphQL brick](bricks/graphql.md) (0.1.0) for typed query/mutation operations alongside the existing REST architecture.
