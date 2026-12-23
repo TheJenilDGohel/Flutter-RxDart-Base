@@ -10,6 +10,7 @@ strict: true
 
 theme:
   name: material
+  custom_dir: docs_theme
   logo: assets/brand-icon.png
   favicon: assets/brand-icon.png
   font: false

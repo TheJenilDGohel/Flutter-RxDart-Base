@@ -1,3 +1,8 @@
+---
+seo_title: "Flutter RxDart Base | Flutter architecture starter"
+description: "Generate a Flutter app with Redux session state, RxDart BLoCs, Dio networking, Mason scaffolding and analyzer guardrails. Explore the showcase and build a feature."
+---
+
 <div class="rx-hero" markdown="1">
 <div class="rx-eyebrow">Framework · architecture starter · open source</div>
 

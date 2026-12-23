@@ -1,3 +1,8 @@
+---
+seo_title: "adaptive_units: responsive sizing for Flutter"
+description: "Explore adaptive sizing for Flutter phones, foldables, tablets and desktops, with unit helpers and no external dependencies."
+---
+
 ![adaptive_units icon](../assets/adaptive-units-icon.png){ width="64" }
 
 # adaptive_units

@@ -1,3 +1,8 @@
+---
+seo_title: "Flutter Dio networking and typed error handling"
+description: "Configure the API transport, understand the interceptor chain, handle authentication and typed AppResponse errors, and support cancellation and retry."
+---
+
 # Networking & typed errors
 
 The generated network path keeps HTTP transport separate from parsing and rendering.

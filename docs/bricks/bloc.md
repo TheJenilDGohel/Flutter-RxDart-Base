@@ -1,3 +1,8 @@
+---
+seo_title: "Mason BLoC brick for Flutter features"
+description: "Generate a feature folder, RxDart BLoC, transport repository, model, page and unit tests using the current BLoC Mason brick."
+---
+
 # `bloc` Brick
 
 Generates a feature folder under `lib/features/` that already follows the Golden Rules: an RxDart BLoC with `fetch({bool refresh})`, a transport-only repository, a defensively parsed model, a page bound through `AppResponseBuilder`, and unit tests for every state transition.

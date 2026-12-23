@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{# Keep titles in search and social previews independent of concise navigation labels. #}
+{% block htmltitle %}
+  {% if page and page.canonical_url and page.meta.seo_title %}
+    <title>{{ page.meta.seo_title | e }}</title>
+  {% elif not page or not page.canonical_url %}
+    <title>Page not found - {{ config.site_name | e }}</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+{% block extrahead %}
+  {{ super() }}
+  {% if page and page.canonical_url %}
+    {% set title = page.meta.seo_title | default(page.title ~ " - " ~ config.site_name, true) %}
+    {% set description = page.meta.description | default(config.site_description, true) %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config.site_name | e }}">
+    <meta property="og:title" content="{{ title | e }}">
+    <meta property="og:description" content="{{ description | e }}">
+    <meta property="og:url" content="{{ page.canonical_url | e }}">
+    <meta property="og:image" content="{{ config.site_url }}assets/base_logo.png">
+    <meta property="og:image:alt" content="{{ config.site_name | e }} project logo">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ title | e }}">
+    <meta name="twitter:description" content="{{ description | e }}">
+    <meta name="twitter:image" content="{{ config.site_url }}assets/base_logo.png">
+    <meta name="twitter:image:alt" content="{{ config.site_name | e }} project logo">
+  {% else %}
+    <meta name="robots" content="noindex, follow">
+  {% endif %}
+{% endblock %}

@@ -1,3 +1,8 @@
+---
+seo_title: "Historical Flutter RxDart Base roadmap"
+description: "Review the October 2026 improvement roadmap and planned architecture work as a historical snapshot, with links to current compatibility and implementation guidance."
+---
+
 # Improvement Roadmap
 
 !!! note "Historical roadmap snapshot"
