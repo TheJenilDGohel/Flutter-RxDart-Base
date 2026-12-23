@@ -1,10 +1,10 @@
-<p align="left">
-  <img src="../../packages/adaptive_units/assets/au_logo.png" width="64" alt="adaptive_units icon" />
-</p>
+![adaptive_units icon](../assets/adaptive-units-icon.png){ width="64" }
 
 # adaptive_units
 
 Responsive and adaptive sizing for **any Flutter screen** — portrait phones, landscape phones, foldables, dual-screen, tablets, and desktop — with **zero external dependencies** (`package:flutter/widgets.dart` only).
+
+**Repository version:** 0.0.1-beta.1. The template currently resolves this package from Git. Package SDK floor: Flutter 3.16+ / Dart 3.2+; the generated project's higher floor still applies.
 
 ## Features
 

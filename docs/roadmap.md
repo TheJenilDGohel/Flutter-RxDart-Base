@@ -1,5 +1,8 @@
 # Improvement Roadmap
 
+!!! note "Historical roadmap snapshot"
+    The dated roadmap below preserves project history and intentions, not a statement that every listed utility or feature is still shipped. Use the [current compatibility notes](compatibility.md) and [architecture](architecture.md) for source-backed behavior.
+
 Status (2026-10-03): **Phases 0–6 done; Phase 7 mostly done** (open: `PATCH`, Windows path hardening). Phases 8–11 are tracked below. AI-harness work has its own roadmap in [AI Harness R&D](ai-harness-rnd.md).
 
 Paths below are relative to `bricks/project/__brick__/` unless stated otherwise.

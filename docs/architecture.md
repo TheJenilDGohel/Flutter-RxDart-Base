@@ -19,8 +19,8 @@ Rather than presenting developers or AI coding agents with an open buffet of sta
 
 ### Why Omakase?
 1. **Zero Bikeshedding:** Teams stop debating state management libraries, folder structures, or HTTP clients. Conventions are predetermined and consistent across every feature and repository.
-2. **AI Agent Determinism:** Frontier coding agents (Claude Code, Cursor, Codex, Gemini CLI) perform best under strict, non-ambiguous constraints. An opinionated AST boundary eliminates hallucinations, ensuring generated features compile and pass lint on the first attempt.
-3. **Guaranteed Disposal & Zero Memory Leaks:** Every stateful element has a strictly defined lifecycle owner: screens dispose BLoCs, BLoCs cancel in-flight HTTP requests via `CancelTokenOwner`, and only hydrated session data touches the disk.
+2. **AI Agent Determinism:** Frontier coding agents (Claude Code, Cursor, Codex, Gemini CLI) perform best under strict, non-ambiguous constraints. An opinionated, analyzer-enforced boundary helps catch drift early. Agents still need to run the checks and review output.
+3. **Explicit lifecycle ownership:** Every stateful element has a strictly defined lifecycle owner: screens dispose BLoCs, BLoCs cancel in-flight HTTP requests via `CancelTokenOwner`, and only session data belongs in the base Redux persistence.
 
 ---
 
@@ -30,12 +30,11 @@ Before creating any state container, apply this 3-tier decision test:
 
 > **The Core State Rule**
 > 
-> 🟢 **1. Does this data need to survive a cold app restart or logout?**  
+> 🟢 **1. Is this one of the session values that must survive a cold app restart?**
 > $\rightarrow$ **Global Session State (`AppState` via Redux)**
 > - Auth JWT / Session Token
 > - User Profile Metadata
 > - App Locale Preference (`en`, `hi`)
-> - Theme Mode (`light`, `dark`, `system`)
 > - *Persisted to disk by `persistenceMiddleware` (`SharedPreferences`, with optional `FlutterSecureStorage` for credentials).*
 >
 > 🟡 **2. Does this data need to be shared across multiple screens without touching disk?**  
@@ -74,7 +73,7 @@ Before creating any state container, apply this 3-tier decision test:
 │   LOCAL STATE (RxDart, ephemeral)    │ │   │  GLOBAL STATE (Redux,     │
 │   • Feature BLoC (BehaviorSubject)   │ │   │  persistence-only)        │
 │   • CancelTokenOwner lifecycle mixin │ │   │  • authToken, userData    │
-│   • Reactive $ stream convention     │ │   │  • locale, themeMode      │
+│   • Reactive $ stream convention     │ │   │  • locale                 │
 │   • CompositeSubscription disposal   │ │   │  • queued disk persistence│
 └───────────────────▲──────────────────┘ │   └───────────────▲───────────┘
                     │                    │                   │
@@ -111,9 +110,9 @@ Global state is strictly scoped to session persistence data (`authToken`, `userD
 - **`AppState`**: Immutable state container with explicit `.copyWith()` methods.
 - **`AppAction`**: Sealed class hierarchy (`SetAuthTokenAction`, `SetUserDataAction`, `SetLocaleAction`, `LogoutAction`).
 - **`AppStore`**: Standard store hydration and access:
-  - `main()` awaits `final store = await AppStore.init();` to restore disk state **before** `runApp()`. This eliminates initial unauthenticated 401 redirects and UI flicker.
+  - `main()` awaits `final store = await AppStore.init();` to restore disk state **before** `runApp()`. This restores the session before rendering; the app still needs its own auth/navigation logic.
   - `AppStore.authToken` provides a static convenience getter for non-widget contexts (such as `AuthInterceptor`).
-  - **Never-Crash Startup Guarantee:** If disk storage is corrupted (e.g., following an OS backup restore or Keystore invalidation), `AppStore._hydrate()` catches the exception, deletes corrupted keys, logs a diagnostic warning, and returns a clean, signed-out `AppState(locale: locale)`. Launch is guaranteed never to crash on startup.
+  - **Hydration recovery:** If disk storage is corrupted (e.g., following an OS backup restore or Keystore invalidation), `AppStore._hydrate()` catches the exception, deletes corrupted keys, logs a diagnostic warning, and returns a clean, signed-out `AppState(locale: locale)`. This handles unreadable session data; other startup failures still need diagnosis.
 - **`persistenceMiddleware`**: Serializes state changes to disk. Writes are queued sequentially via an internal `_queue` to ensure deterministic write ordering (e.g., a fast `LogoutAction` will never be overwritten by a pending `SetAuthTokenAction`).
 
 ### 3.2 Cross-Screen Reactive State: Domain Services (`lib/services/`)
@@ -140,14 +139,14 @@ Feature screens instantiate per-screen BLoCs using RxDart primitives (`BehaviorS
   ```dart
   AppResponseBuilder<MyFeatureModel>(
     stream: _bloc.data$,
-    onLoading: (context) => const Center(child: CircularProgressIndicator()), // optional custom spinner
-    onError: (context, error, retry) => CustomErrorWidget(error: error, retry: retry), // optional
+    loadingWidget: const Center(child: CircularProgressIndicator()), // optional
+    errorBuilder: (context, message, retry) => Text(message), // optional
     builder: (context, data) => MyFeatureContentWidget(data: data),
   )
   ```
-- **Loading State:** Automatically renders a centered progress indicator during `ApiResponse.loading()` unless a custom `onLoading` builder is provided.
+- **Loading State:** Automatically renders a centered progress indicator during `ApiResponse.loading()` unless a custom `loadingWidget` is provided.
 - **Error State & Retries:** During `ApiResponse.error()`, automatically renders a friendly error banner with a "Retry" button linked to the BLoC's `fetch` method.
-- **Safe Messaging:** Calls `error.userFacingMessage(context)` so internal technical strings or stack traces are never exposed to users.
+- **Safe Messaging:** Calls `error.userMessage(context)` so internal technical strings or stack traces are never exposed to users.
 
 ### 3.5 Declarative Routing: `AppRouter` & `Routes` (`lib/utils/router/`)
 
@@ -155,7 +154,7 @@ Navigation goes through one `GoRouter` (`go_router`, maintained by the Flutter t
 - **`AppRouter` (`lib/utils/router/app_router.dart`):** `static final GoRouter router` (passed to `MaterialApp.router`), one `GoRoute` per path, an `errorBuilder` that opens the start screen for unknown links, and `navigatorKey` for navigation that starts outside the widget tree.
 - **Route Constants (`lib/utils/router/routes.dart`):** Path constants (e.g. `Routes.showcase`, `Routes.profile`).
 - **Parameters:** Ids travel in the path or query (`/orders/:id`, read with `state.pathParameters`) so every screen also opens from a link; `extra` is reserved for objects no link ever carries.
-- **Feature wiring:** `wire_route.dart` adds the constant and a `GoRoute` above the `// wire_route:routes` marker. Apps generated before project 2.0.0 keep `onGenerateRoute`, and the script still wires those.
+- **Feature wiring:** add the path constant in `Routes` and a `GoRoute` entry above the route marker. The current harness does not ship the older `wire_route.dart` utility; follow the [first feature guide](guides/first-feature.md).
 
 ### 3.6 Networking Engine & The 13 `ApiException` Subtypes
 
@@ -165,7 +164,7 @@ All network traffic passes through `ApiBaseHelper` and `DioClient`. Network exce
 | :--- | :--- | :--- |
 | `NoInternetException` | Request could not connect | Offline banner with retry |
 | `BadRequestException` | HTTP 400 | Generic invalid request error |
-| `UnauthorizedException` | HTTP 401 | `AuthInterceptor` triggers silent refresh or automatic logout |
+| `UnauthorizedException` | HTTP 401 | `ErrorMappingInterceptor` dispatches logout if a token is held; refresh is opt-in |
 | `ForbiddenException` | HTTP 403 | Access denied message |
 | `NotFoundException` | HTTP 404 | Resource not found message |
 | `ConflictException` | HTTP 409 | Duplicate/conflict resource error |
@@ -195,8 +194,7 @@ mason make project \
 # 2. Generate a feature module (run REPEATEDLY per screen)
 mason make bloc --feature_name user_profile
 
-# With the AI harness: scaffold feature and wire its route in one step
-dart scripts/agent/wire_route.dart user_profile
+# Then register the route manually in Routes and AppRouter.
 ```
 
 ### 4.2 Feature Brick Output (`mason make bloc`)
@@ -212,7 +210,7 @@ test/features/user_profile/bloc/user_profile_bloc_test.dart # 7 automated unit t
 ```
 
 ### 4.3 Automated BLoC Test Suite
-Every generated BLoC includes 7 passing unit tests verifying architectural invariants:
+Every generated BLoC includes 7 unit test cases verifying architectural invariants:
 1. Initial state is `InitialResponse`.
 2. `fetch()` emits `LoadingResponse` then `SuccessResponse` with parsed model.
 3. `ApiException` emits `ErrorResponse` with a working retry closure.
@@ -234,7 +232,7 @@ Under the Omakase design philosophy, alternative patterns were evaluated and rej
 | **Screen State** | **`flutter_bloc` (Cubit / Bloc)** | Relies on extensive subclassing (`BlocProvider`, `BlocBuilder`, `BlocConsumer`, event classes). RxDart BLoCs use native Dart `Stream` and `BehaviorSubject` with zero framework lock-in and minimal boilerplate. |
 | **Screen State** | **Signals / ValueNotifier** | Excellent for synchronous reactivity, but requires bespoke handling for asynchronous cancellation, debounced search, composite stream cancellation, and stream retry pipelines where RxDart operators (`debounceTime`, `switchMap`) excel. |
 | **Networking** | **`package:http`** | Lacks built-in request cancellation (`CancelToken`), interceptor chaining (auth injection, retry backoff, error mapping), and form-data multipart upload coordination provided out-of-the-box by Dio. |
-| **Routing** | **`auto_route`** | Code generation (`build_runner`) on every route change slows the agent loop and cannot be wired by `wire_route.dart`. `go_router` gives the same deep-link support with plain Dart. |
+| **Routing** | **`auto_route`** | Code generation (`build_runner`) on every route change slows the agent loop and adds generated route code. `go_router` gives the same deep-link support with plain Dart. |
 
 ---
 
@@ -243,8 +241,8 @@ Under the Omakase design philosophy, alternative patterns were evaluated and rej
 ### 🟢 Advantages
 1. **Zero Bikeshedding:** Architecture is fixed, complete, and automated. Developers focus 100% of their effort on business logic and UI.
 2. **Analyzer-Enforced Guardrails:** The [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) package turns architectural rules into IDE errors (no `setState` in features, no RxDart in widgets, no JSON parsing in repos).
-3. **Deterministic AI Agent Pairing:** Agents scaffold complete, compilable, lint-clean features with full test coverage using a single CLI command (`wire_route.dart`).
-4. **Lifecycle-Safe Networking:** Every network request is tied to a `CancelToken` and aborted when the screen is dismissed.
+3. **Deterministic AI Agent Pairing:** Mason generates a consistent feature and starter tests; agents still wire the route, implement the real behavior and verify the result.
+4. **Lifecycle-Safe Networking:** Generated BLoC fetches are tied to a `CancelToken` and cancelled by their lifecycle owner.
 
 ### 🔴 Known Limitations & Non-Goals
 1. **Not Built for Micro-Frontends:** This template is optimized for cohesive mobile apps. Decoupled micro-app modularization with independent dependency injection is out of scope.
