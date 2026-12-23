@@ -28,24 +28,38 @@ Future<void> main(List<String> args) async {
           '$root${Platform.pathSeparator}bricks${Platform.pathSeparator}graphql'
         ],
         root);
+    final generationArgs = [
+      'make',
+      'graphql',
+      '--project_name',
+      'graphql_smoke',
+      '--android_package_name',
+      'com.example.graphqlbase',
+      '--ios_bundle_id',
+      'com.example.graphqlbase',
+      '--include_secure_storage',
+      '$secure',
+      '--on-conflict',
+      'overwrite',
+    ];
     if (app.listSync().isNotEmpty) throw StateError('Target not empty');
-    await _run(
-        'mason',
-        [
-          'make',
-          'graphql',
-          '--project_name',
-          'graphql_smoke',
-          '--android_package_name',
-          'com.example.graphqlbase',
-          '--ios_bundle_id',
-          'com.example.graphqlbase',
-          '--include_secure_storage',
-          '$secure',
-          '--on-conflict',
-          'overwrite',
-        ],
-        app.path);
+    await _run('mason', generationArgs, app.path);
+
+    // A non-empty app must be refused before any platform files or templates
+    // are written; the original file is left intact even with overwrite.
+    final occupied = Directory('${temp.path}/occupied')..createSync();
+    final sentinel = File('${occupied.path}/untouched.txt')
+      ..writeAsStringSync('Existing user data');
+    final rejected = await Process.run('mason', generationArgs,
+        workingDirectory: occupied.path, runInShell: true);
+    if (rejected.exitCode == 0 ||
+        !'${rejected.stdout} ${rejected.stderr}'
+            .contains('requires an empty output directory') ||
+        occupied.listSync().length != 1 ||
+        sentinel.readAsStringSync() != 'Existing user data') {
+      throw StateError('Existing-directory safety guard did not pass.');
+    }
+    stdout.writeln('Standalone generator refused occupied output safely.');
 
     for (final path in [
       'android',
@@ -85,6 +99,28 @@ Future<void> main(List<String> args) async {
     if (!manifest.contains('android.permission.INTERNET')) {
       throw StateError(
           'GraphQL Android release manifest lacks internet permission.');
+    }
+    final gradle =
+        File('${app.path}/android/app/build.gradle.kts').readAsStringSync();
+    final ios = File('${app.path}/ios/Runner.xcodeproj/project.pbxproj')
+        .readAsStringSync();
+    if (!gradle.contains('namespace = "com.example.graphqlbase"') ||
+        !gradle.contains('applicationId = "com.example.graphqlbase"') ||
+        !ios.contains('PRODUCT_BUNDLE_IDENTIFIER = com.example.graphqlbase;') ||
+        !ios.contains(
+            'PRODUCT_BUNDLE_IDENTIFIER = com.example.graphqlbase.RunnerTests;')) {
+      throw StateError('Standalone platform identifiers did not match.');
+    }
+    for (final file in Directory('${app.path}/lib')
+        .listSync(recursive: true)
+        .whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final source = file.readAsStringSync();
+      if (source.contains('ApiBaseHelper') ||
+          source.contains('networking/dio_client.dart') ||
+          source.contains('BASE_URL')) {
+        throw StateError('Legacy API transport reference: ${file.path}');
+      }
     }
     final pubspec = File('${app.path}/pubspec.yaml').readAsStringSync();
     final env = File('${app.path}/.env').readAsStringSync();

@@ -18,7 +18,7 @@
 
 ---
 
-Generate a production Flutter app with one fixed, **Omakase** architecture — **Redux** for session persistence, one **RxDart BLoC** per screen, **Domain Services** for cross-screen reactive state, **Dio** for networking, **custom analyzer lints** that enforce the rules at compile time, and an **AI Agent Harness** that teaches coding agents to follow them.
+Choose one of two independent Flutter project generators — **REST** or **GraphQL** — with the same opinionated **Redux** session, per-screen **RxDart BLoC**, shared reactive services, responsive UI, and analyzer-enforced architecture. Each base owns its own networking stack and setup; do not combine them.
 
 ---
 
