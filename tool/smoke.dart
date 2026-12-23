@@ -188,27 +188,6 @@ Future<void> main(List<String> args) async {
       workingDirectory: tempDir.path,
     );
 
-    await _run(
-      'Running optional GraphQL brick on the generated REST app',
-      'mason',
-      [
-        'make',
-        'graphql',
-        '--project_name',
-        'temp_smoke_test',
-        '--on-conflict',
-        'skip',
-        '-o',
-        'temp_smoke_test',
-      ],
-    );
-    await _run(
-      'Formatting GraphQL sample',
-      'dart',
-      ['format', 'lib/graphql', 'lib/features/graphql_example', 'test/graphql'],
-      workingDirectory: tempDir.path,
-    );
-
     await _run('Checking generated code is formatted', 'dart',
         ['format', '--set-exit-if-changed', '.'],
         workingDirectory: tempDir.path);

@@ -18,7 +18,9 @@ Generate an app with Redux for persisted session data, RxDart BLoCs for screen s
 [Explore architecture](architecture.md){ .md-button }
 </div>
 
-## Quick start
+## Quick start: two independent bases
+
+### REST base
 
 Use Flutter **3.47.8 or newer** (Dart 3.13.7 minimum). The repository pins Flutter 3.50.0 in FVM and tests both versions in CI. Start in a new app, not an existing production app.
 
@@ -34,6 +36,10 @@ flutter run
 ```
 
 The showcase screen is your first checkpoint. Follow the [complete getting started guide](getting-started.md) to scaffold a feature, add its route and verify it.
+
+### GraphQL base
+
+Use the independent [GraphQL Base brick](bricks/graphql.md) (0.1.0) for a complete GraphQL-first Flutter project instead of the REST generator. Begin in an empty directory with `mason make graphql`; no existing project or extra brick is required.
 
 <div class="rx-cards" markdown="1">
 <div class="rx-card" markdown="1">
@@ -65,13 +71,14 @@ Versions below are the current repository manifests, not a promise that every pa
 | Component | Version | Purpose |
 | --- | --- | --- |
 | [Project brick](bricks/project.md) | 2.2.0 | App setup, Redux, Dio, routing, localization, UI kit and showcase |
+| [GraphQL Base brick](bricks/graphql.md) | 0.1.0 | Independent complete Flutter project with typed GraphQL auth, queries and mutations |
 | [BLoC brick](bricks/bloc.md) | 1.3.1 | Feature folders, BLoC, repository, model, page and 7 test cases |
 | [Harness brick](bricks/harness.md) | 3.2.0 | Agent contract, skills, specs, MCP config and verification gate |
 | [Snap Logger](packages/snap_logger.md) | 0.0.3 | Structured logs and Dio inspection; [pub.dev](https://pub.dev/packages/snap_logger) |
 | [Adaptive Units](packages/adaptive_units.md) | 0.0.1-beta.1 | Responsive sizing, adaptive panes and layout |
 | [Redux RxDart Lints](packages/redux_rxdart_lints.md) | 0.6.3 | Eight analyzer rules; Git/path plugin, not a pub.dev release in this checkout |
 
-## The architecture in one minute
+## REST architecture in one minute
 
 <div class="rx-flow" aria-label="Widget renders BLoC stream; BLoC calls a repository; repository calls ApiBaseHelper; Dio performs HTTP">
   <span>Widget</span><b>→</b><span>RxDart BLoC</span><b>→</b><span>Repo</span><b>→</b><span>ApiBaseHelper</span><b>→</b><span>Dio</span>
@@ -117,7 +124,3 @@ Browse the tabs above, or use the [getting started guide](getting-started.md), [
 Read [maintainer rules](contributing.md). Repository changes are tested through CI; app-specific changes belong in the app generated from the base.
 
 [MIT License](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/LICENSE)
-
-## Optional GraphQL
-
-Use the [GraphQL brick](bricks/graphql.md) (0.1.0) for typed query/mutation operations alongside the existing REST architecture.

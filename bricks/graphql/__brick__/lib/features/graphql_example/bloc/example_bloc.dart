@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:{{project_name}}/graphql/graphql_client.dart';
+import 'package:{{project_name}}/networking/graphql_client.dart';
 import 'package:{{project_name}}/features/graphql_example/model/example_item.dart';
 import 'package:{{project_name}}/features/graphql_example/repo/example_repo.dart';
 

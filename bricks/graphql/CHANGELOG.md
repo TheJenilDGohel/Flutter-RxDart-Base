@@ -1,4 +1,5 @@
 ## 0.1.0
 
-- Optional GraphQL transport, typed operations, variables, injected session token, categorical errors including HTTP-200 resolver errors, malformed JSON, HTTP status classification and request cancellation.
-- Query/mutation sample and ephemeral RxDart BLoC, without REST changes or automatic mutation retries.
+- Complete independent Flutter GraphQL Base generator from an empty directory (Android, iOS, web), not an add-on to the existing app generator.
+- GraphQL-only auth, query and mutation with typed operations/variables, injected token, categorical errors, cancellation and no automatic write retries.
+- Redux session, RxDart screen state, adaptive UI, routing, localization, standalone GraphQL agent contract, generated test journey and independent CI.

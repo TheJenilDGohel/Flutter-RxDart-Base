@@ -1,4 +1,4 @@
-import 'package:{{project_name}}/graphql/graphql_client.dart';
+import 'package:{{project_name}}/networking/graphql_client.dart';
 import 'package:{{project_name}}/features/graphql_example/model/example_item.dart';
 
 /// Illustrative schema. Replace operations and decoders with your real schema.

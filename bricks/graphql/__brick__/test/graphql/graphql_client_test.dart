@@ -3,7 +3,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:{{project_name}}/graphql/graphql_client.dart';
+import 'package:{{project_name}}/networking/graphql_client.dart';
+import 'package:{{project_name}}/features/auth/bloc/auth_bloc.dart';
+import 'package:{{project_name}}/features/auth/repo/auth_repo.dart';
+import 'package:{{project_name}}/redux/actions.dart';
+import 'package:{{project_name}}/redux/app_state.dart';
+import 'package:{{project_name}}/redux/reducers/app_reducer.dart';
 import 'package:{{project_name}}/features/graphql_example/bloc/example_bloc.dart';
 import 'package:{{project_name}}/features/graphql_example/operations/example_operations.dart';
 import 'package:{{project_name}}/features/graphql_example/repo/example_repo.dart';
@@ -174,6 +179,48 @@ void main() {
     await write;
     await Future<void>.delayed(Duration.zero);
     expect(states.whereType<ExampleSuccess>().map((s) => s.item.label), ['Latest', 'Renamed']);
+  });
+
+  test('GraphQL authentication mutation returns typed session and Redux update is atomic', () async {
+    var token = 'old';
+    final adapter = _Adapter((request) async {
+      final body = request.data as Map<String, Object?>;
+      if (body['operationName'] == 'SignIn') {
+        return _json({'data': {'signIn': {
+          'accessToken': 'new-token', 'user': {'id': 'u1', 'name': 'Example'}
+        }}});
+      }
+      return _json(_item('1', 'Item'));
+    });
+    final client = GraphqlClient(endpoint: endpoint, tokenProvider: () async => token, adapter: adapter);
+    addTearDown(client.dispose);
+    final auth = AuthBloc(AuthRepo(client));
+    addTearDown(auth.dispose);
+    final session = await auth.signIn('example@example.invalid', 'test-password');
+    expect(session, isNotNull);
+    expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+    final body = adapter.requests.single.data as Map<String, Object?>;
+    expect(body['variables'], {'email': 'example@example.invalid', 'password': 'test-password'});
+    expect(body['query'], isNot(contains('test-password')));
+    final state = appReducer(const AppState(authToken: 'old'), SetSessionAction(session!.accessToken, session.profile));
+    expect(state.authToken, 'new-token');
+    expect(state.userData?['id'], 'u1');
+    token = state.authToken!;
+    await ExampleRepo(client).fetch('1', CancelToken());
+    expect(adapter.requests.last.headers['Authorization'], 'Bearer new-token');
+    expect(appReducer(state, const LogoutAction()).authToken, isNull);
+    expect(appReducer(state, const LogoutAction()).userData, isNull);
+  });
+
+  test('HTTP-200 GraphQL permission extension codes are safe typed failures', () async {
+    var code = 'UNAUTHENTICATED';
+    final adapter = _Adapter((_) async => _json({'errors': [{'message': 'private', 'extensions': {'code': code}}]}));
+    final client = GraphqlClient(endpoint: endpoint, tokenProvider: () async => 'token', adapter: adapter);
+    addTearDown(client.dispose);
+    Future<Object?> fetch() => client.execute(fetchExampleItem('1'), cancelToken: CancelToken());
+    await expectLater(fetch(), _failure(GraphqlFailureKind.unauthenticated));
+    code = 'FORBIDDEN';
+    await expectLater(fetch(), _failure(GraphqlFailureKind.forbidden));
   });
 
   test('reject insecure or credential-bearing endpoint', () {

@@ -35,7 +35,7 @@ final class GraphqlOperation<T> {
   final bool requiresAuth;
 }
 
-/// Dedicated GraphQL transport: no REST interceptors, retries, cache or session store.
+/// Dedicated GraphQL transport: fixed single GraphQL endpoint; no retries, cache or session store.
 final class GraphqlClient {
   GraphqlClient({
     required Uri endpoint,
@@ -112,9 +112,18 @@ final class GraphqlClient {
         if (errors is! List<Object?> || errors.isEmpty) {
           throw const GraphqlFailure(GraphqlFailureKind.malformed);
         }
-        // Explicit policy: reject partial data rather than silently accepting
-        // HTTP 200 resolver errors.
-        throw const GraphqlFailure(GraphqlFailureKind.operation);
+        // Reject partial data. Map only known extension codes; never expose
+        // server-authored messages or operation variables.
+        final codes = errors.whereType<Map<String, Object?>>().map((error) {
+          final extensions = error['extensions'];
+          return extensions is Map<String, Object?> ? extensions['code'] : null;
+        });
+        final kind = codes.contains('UNAUTHENTICATED')
+            ? GraphqlFailureKind.unauthenticated
+            : codes.contains('FORBIDDEN')
+                ? GraphqlFailureKind.forbidden
+                : GraphqlFailureKind.operation;
+        throw GraphqlFailure(kind);
       }
       final data = body['data'];
       if (data is! Map<String, Object?>) {

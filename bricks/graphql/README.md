@@ -1,31 +1,44 @@
-# GraphQL brick (0.1.0)
+# GraphQL Base brick (0.1.0)
 
-Optional GraphQL transport plus a query/mutation example for a generated Flutter RxDart Base app. REST stays untouched. Uses existing Dio and RxDart dependencies, not the REST client's interceptors or state cache.
+A complete standalone Flutter RxDart Base project that uses GraphQL for every API operation. This is an **alternative to the project brick**, not an add-on. It generates the Flutter platform projects (Android, iOS, web), Redux session, per-screen RxDart BLoCs, GraphQL auth/queries/mutations, routing, localization, responsive UI, analyzer rules, tests and a GraphQL-native agent contract. The existing project/bloc/harness generators are unchanged and should not be combined with this base.
 
-## Install
+## Quick start
 
-Use the base's supported Flutter/Dart toolchain and Mason CLI. From your generated app:
+Flutter >= 3.47.8 / Dart >= 3.13.7, Mason CLI, and Flutter platform tooling.
 
 ```sh
+dart pub global activate mason_cli
 mason add -g graphql --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/graphql
-mason make graphql --project_name my_app --on-conflict skip
-dart format lib/graphql lib/features/graphql_example test/graphql
-flutter analyze --fatal-infos
-flutter test test/graphql
+mkdir my_app
+cd my_app
+mason make graphql --project_name my_app --android_package_name com.example.myapp --ios_bundle_id com.example.myapp --include_secure_storage true --on-conflict overwrite
+dart scripts/agent/verify.dart
+flutter run
 ```
 
-Replace `my_app` with the pubspec package name. Review generated files; no runtime route or dependency is added. The illustrative operations use an example schema, not a real backend.
+Start in a genuinely empty folder. The pre-generation hook creates Flutter's platform scaffold; the overwrite option replaces only these freshly generated placeholders with the full GraphQL base. It refuses an existing app. No prior `flutter create` or other brick is necessary.
 
-## Configure
+## Architecture
 
-Instantiate `GraphqlClient` in your composition root with the exact HTTPS GraphQL endpoint and a `TokenProvider` callback reading your current Redux/session token. Do not hardcode tokens, create a second session store, or log credentials. Dispose session-scoped BLoCs on logout/account change. A browser server must permit the app origin and needed headers via CORS, and the endpoint must not redirect. Dio uses native/web transport.
+```text
+Widget -> screen RxDart BLoC -> transport-only repo -> typed operation -> GraphqlClient
+                                          Redux owns session and locale only
+```
 
-Create an `ExampleRepo(client)` and `ExampleBloc(repo)` for the screen lifetime, subscribe to its plain `data$` stream, and call `fetch(id)` or `rename(id, label)`. Replace operation documents, variables and decoders with your server schema. Variables are sent as JSON rather than interpolated into the document. Use `requiresAuth: false` only for actual deliberately public operations.
+- `lib/networking/`: one fixed HTTPS GraphQL endpoint, typed documents/variables/decoders, typed failures and a single injected client. Dio is used solely as the underlying HTTP transport.
+- `lib/features/auth/`: illustrative sign-in mutation; typed session, BLoC and UI. A single Redux action commits the successful session atomically.
+- `lib/features/graphql_example/`: an authenticated query and mutation with cancellation and single-flight writes; screen owns the BLoC lifecycle.
+- `lib/redux/`, `resources/`, `utils/`, `l10n/`: same architectural conventions for session, theme/design tokens, adaptive sizes, navigation, reusable UI and localization.
+- `AGENTS.md`, `scripts/agent/verify.dart`: standalone GraphQL-specific rules and quality gate. The original REST harness and BLoC brick are not installed. Copy the GraphQL example's feature structure for new features.
+
+## Configure your backend
+
+Set `GRAPHQL_ENDPOINT` in `.env` to your server's exact HTTPS endpoint and restart. The default placeholder is disabled; nothing is sent on app launch. The generated `schema.graphql` is an **illustrative contract**, not a backend. Change sign-in and feature operations, variables and model decoders to match your own schema.
+
+Never bundle private secrets in `.env`. Secure storage is the default for session tokens/profile; opting out makes authentication memory-only, keeping locale persistence. On the web, use HTTPS and configure your API's CORS allowlist and authorization policy. The endpoint must not redirect. This sample's sign-out clears the local session; adapt it to your backend's revocation mutation if required. Refresh-token rotation and server-side authentication are backend-specific and not fabricated.
 
 ## Error and state policy
 
-The client categorizes HTTP 401/403, other HTTP failures, network errors, cancelled requests, malformed data and HTTP-200 GraphQL errors. Partial data plus errors is deliberately rejected. Server error text is not exposed to UI; localize safe failure categories. Enforce real permission checks on your server.
+HTTP 401/403, other HTTP failures, malformed responses, network/cancellation, and HTTP-200 GraphQL errors are distinguished. Known GraphQL permission extension codes are mapped to safe localized categories. Partial data plus errors is rejected; raw server error messages and credentials are never shown. Queries cancel stale reads; writes are single-flight, never automatically retried. Cancellation is not rollback. Authorization belongs on the server.
 
-A newer read cancels and supersedes the previous read; disposal cancels requests and closes the stream. The example allows one mutation at a time and ignores further reads or writes until it completes; disable competing actions in your UI. Mutations are never automatically retried. Cancellation cannot undo a committed mutation: reconcile uncertain writes by querying authoritative state or using backend-supported idempotency. The client owns no persistent session data or normalized cache. Dispose it with its owner.
-
-The initial brick supports HTTP queries and mutations only; subscriptions, normalized caching, automatic schema code generation and offline writes are out of scope. Tests use a deterministic local HTTP adapter and illustrative schema, not a live service. Test integration against your actual backend separately.
+The initial base supports HTTP queries and mutations; subscriptions, normalized cache, schema code generation, offline writes and a real hosted backend are intentionally outside this initial release. Tests use a deterministic adapter and a full sample widget journey. Use your actual backend to validate its schema, authorization and deployment before production.
