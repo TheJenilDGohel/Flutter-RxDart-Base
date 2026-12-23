@@ -47,6 +47,14 @@ End-to-end user journeys use Flutter's built-in `integration_test` package inste
 - Flows live in `integration_test/` and run with `flutter test integration_test/`.
 - Guided by `.agents/skills/write-tests/SKILL.md`.
 
+## Upgrade guidance
+
+The current harness ships `verify.dart` and skill files. To upgrade an existing app, compare the generated harness files in a throwaway app with the project's files, preserving your project rules and settings.
+
+### Upgrading from 1.7.0 or older
+
+The historical upgrade script and learning loop are not shipped in the current source tree. Do not assume a previous app can upgrade automatically; follow [compatibility and upgrades](../compatibility.md) and review the diff before replacing files.
+
 ---
 
 See [`CHANGELOG.md`](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/bricks/harness/CHANGELOG.md) for version history.

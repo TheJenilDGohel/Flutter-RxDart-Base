@@ -56,9 +56,7 @@ The analysis server resolves the plugin itself, so `flutter analyze`,
 harness's `scripts/agent/verify.dart` all report the rules. Restart the
 analysis server after changing the block.
 
-- **SDK**: the plugin needs Dart 3.11+. A `git:` source needs Dart 3.13+
-  (Flutter 3.47+); older analysis servers skip it **silently** (no rule runs,
-  no warning). On Dart 3.11–3.12 use a `path:` source.
+- **SDK**: the manifest declares Dart 3.11+, but its analyzer dependency may require a newer SDK. The generated app supports Dart 3.13.7+ / Flutter 3.47.8+, and Git-sourced plugins need Dart 3.13+. Older analysis servers can skip the plugin silently; inspect analyzer output and the harness warning.
 - **Local checkout**: `path: <absolute path>/packages/redux_rxdart_lints`. The
   path must be absolute; a relative one is not picked up.
 - **Updates**: the server pins `ref: main` to a commit the first time it

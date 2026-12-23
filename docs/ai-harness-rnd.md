@@ -1,5 +1,8 @@
 # AI Harness R&D (October 2026)
 
+!!! note "Historical research"
+    This report preserves the research, measurements and proposed features of earlier harness versions. It is not a current installation guide. For the shipped files and tools, see [Harness 3.2.0](bricks/harness.md).
+
 **Question:** the AI layer felt like the weakest part of the bricks. What is actually wrong with it, what do current tools support, and what should we build?
 
 **Short answer:** the harness's *content* was decent, but its *wiring* was weak. The main target, Claude Code, never loaded most of it. It also relied on agents remembering rules instead of running tools. Harness **1.6.0** fixes the wiring and adds feedback loops. The biggest remaining gap is that we cannot yet *measure* whether the harness makes agents better, so an eval suite is the top roadmap item.
