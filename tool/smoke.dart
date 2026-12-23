@@ -202,9 +202,12 @@ Future<void> main(List<String> args) async {
         'temp_smoke_test',
       ],
     );
-    await _run('Formatting GraphQL sample', 'dart', [
-      'format', 'lib/graphql', 'lib/features/graphql_example', 'test/graphql'
-    ], workingDirectory: tempDir.path);
+    await _run(
+      'Formatting GraphQL sample',
+      'dart',
+      ['format', 'lib/graphql', 'lib/features/graphql_example', 'test/graphql'],
+      workingDirectory: tempDir.path,
+    );
 
     await _run('Checking generated code is formatted', 'dart',
         ['format', '--set-exit-if-changed', '.'],

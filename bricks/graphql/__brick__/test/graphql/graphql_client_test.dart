@@ -72,6 +72,39 @@ void main() {
     await expectLater(client.execute(fetchExampleItem('1'), cancelToken: CancelToken()), _failure(GraphqlFailureKind.malformed));
   });
 
+  test('invalid JSON is malformed on success and HTTP on failure', () async {
+    var response = ResponseBody.fromString('{invalid', 200,
+        headers: {Headers.contentTypeHeader: ['application/json']});
+    final adapter = _Adapter((_) async => response);
+    final client = GraphqlClient(endpoint: endpoint, tokenProvider: () async => 'test', adapter: adapter);
+    addTearDown(client.dispose);
+    Future<Object?> execute() => client.execute(fetchExampleItem('1'), cancelToken: CancelToken());
+    await expectLater(execute(), _failure(GraphqlFailureKind.malformed));
+    response = ResponseBody.fromString('{invalid', 503,
+        headers: {Headers.contentTypeHeader: ['application/json']});
+    await expectLater(execute(), _failure(GraphqlFailureKind.http));
+  });
+
+  test('public operations never read or send session tokens', () async {
+    var authReads = 0;
+    final adapter = _Adapter((_) async => _json({'data': {'ping': 'pong'}}));
+    final client = GraphqlClient(endpoint: endpoint, tokenProvider: () async {
+      authReads++;
+      return 'private';
+    }, adapter: adapter);
+    addTearDown(client.dispose);
+    final response = await client.execute(GraphqlOperation<String>(
+      name: 'Ping',
+      document: 'query Ping { ping }',
+      variables: const {},
+      decode: (data) => data['ping'] as String,
+      requiresAuth: false,
+    ), cancelToken: CancelToken());
+    expect(response, 'pong');
+    expect(authReads, 0);
+    expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+  });
+
   test('missing auth, HTTP 401/403 and cancellation are distinct', () async {
     String? bearer;
     var status = 401;

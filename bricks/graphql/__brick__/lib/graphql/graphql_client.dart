@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 enum GraphqlFailureKind {
@@ -73,14 +75,14 @@ final class GraphqlClient {
       throw const GraphqlFailure(GraphqlFailureKind.unauthenticated);
     }
     try {
-      final response = await _dio.postUri<Object?>(
+      final response = await _dio.postUri<String>(
         _endpoint,
         data: <String, Object?>{
           'operationName': operation.name,
           'query': operation.document,
           'variables': operation.variables,
         },
-        options: Options(headers: <String, Object?>{
+        options: Options(responseType: ResponseType.plain, headers: <String, Object?>{
           'Accept': 'application/graphql-response+json, application/json',
           'Content-Type': 'application/json',
           if (token != null) 'Authorization': 'Bearer $token',
@@ -96,7 +98,12 @@ final class GraphqlClient {
       if (status == null || status < 200 || status >= 300) {
         throw GraphqlFailure(GraphqlFailureKind.http, statusCode: status);
       }
-      final body = response.data;
+      final Object? body;
+      try {
+        body = jsonDecode(response.data ?? '');
+      } on FormatException {
+        throw const GraphqlFailure(GraphqlFailureKind.malformed);
+      }
       if (body is! Map<String, Object?>) {
         throw const GraphqlFailure(GraphqlFailureKind.malformed);
       }

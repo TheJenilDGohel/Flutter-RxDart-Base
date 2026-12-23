@@ -26,7 +26,7 @@ final class ExampleError extends ExampleState {
   final GraphqlFailure failure;
 }
 
-/// Ephemeral feature state. Latest read wins; writes are serialized.
+/// Ephemeral feature state. Latest read wins; writes are single-flight.
 final class ExampleBloc {
   ExampleBloc(this._repo);
   final ExampleRepo _repo;
