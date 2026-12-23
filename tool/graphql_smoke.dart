@@ -79,6 +79,13 @@ Future<void> main(List<String> args) async {
         throw StateError('Unexpected legacy networking output: $path');
       }
     }
+    final manifest =
+        File('${app.path}/android/app/src/main/AndroidManifest.xml')
+            .readAsStringSync();
+    if (!manifest.contains('android.permission.INTERNET')) {
+      throw StateError(
+          'GraphQL Android release manifest lacks internet permission.');
+    }
     final pubspec = File('${app.path}/pubspec.yaml').readAsStringSync();
     final env = File('${app.path}/.env').readAsStringSync();
     if (pubspec.contains('dio_smart_retry') ||

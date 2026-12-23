@@ -51,6 +51,7 @@ void main() {
     await tester.tap(find.byKey(const Key('example-fetch')));
     await tester.pumpAndSettle();
     expect(find.text('Item: Original'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('example-label')));
     await tester.enterText(find.byKey(const Key('example-label')), 'Updated');
     await tester.ensureVisible(find.byKey(const Key('example-rename')));
     await tester.tap(find.byKey(const Key('example-rename')));

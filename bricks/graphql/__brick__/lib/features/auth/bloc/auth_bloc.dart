@@ -23,7 +23,7 @@ final class AuthBloc {
     try {
       final session = await _repo.signIn(email, password, token);
       if (_disposed || token.isCancelled) return null;
-      _state.add(GraphqlResponse.completed(true));
+      _state.add(const GraphqlResponse.completed(true));
       return session;
     } on GraphqlFailure catch (error) {
       if (!_disposed && !token.isCancelled) {
