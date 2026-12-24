@@ -33,10 +33,6 @@ void main() {
           designSize: AppBreakpoints.phoneDesign,
           minTextAdapt: true,
           builder: (_, _) => MaterialApp(
-            // Keep this accessibility fixture asset-independent: the harness
-            // can omit the Material 3 ink sparkle shader. InkRipple retains
-            // the real button interaction without changing its semantics.
-            theme: ThemeData(splashFactory: InkRipple.splashFactory),
             home: AppScaffold(
               body: Center(
                 child: ValueListenableBuilder<bool>(

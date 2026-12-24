@@ -71,10 +71,8 @@ accessible component configuration, mobile/tablet layouts at 200% text scaling,
 password reveal/hide semantics, Hindi label translations and intentionally failing
 guideline fixtures. These are focused regression tests, not whole-app WCAG
 certification. The contrast fixture uses an explicit dark background and white
-foreground, not the default palette. The component fixture uses a supported
-non-shader InkRipple splash because the current harness omits test assets;
-asset-inclusive verifier coverage remains a separate follow-up. The actual
-button tap, contrast and semantics assertions remain active. An independent
-Hindi showcase run exposed
+foreground, not the default palette. The verifier builds test assets because
+real taps can activate the Material 3 ink sparkle shader. An independent Hindi
+showcase run exposed
 a missing MaterialLocalizations delegate; whole-screen Hindi accessibility is
 not verified here.
