@@ -61,10 +61,22 @@ void main() {
       expect(find.text('Ready'), findsOneWidget);
       expect(find.text('Continue').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      for (final guideline in [
+        androidTapTargetGuideline,
+        iOSTapTargetGuideline,
+        labeledTapTargetGuideline,
+        textContrastGuideline,
+      ]) {
+        // Keep the actual guideline failure visible in the harness's compact
+        // reporter, including exceptions from screenshot capture.
+        try {
+          final evaluation = await guideline.evaluate(tester);
+          expect(evaluation.passed, isTrue,
+              reason: 'FAIL ${guideline.description}: ${evaluation.reason}');
+        } catch (error) {
+          fail('FAIL ${guideline.description}: $error');
+        }
+      }
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Completed'), findsOneWidget);
