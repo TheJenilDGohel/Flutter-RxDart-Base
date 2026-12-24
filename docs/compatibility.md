@@ -15,9 +15,9 @@ Do not infer that the standalone package SDK minimum is the generated app's mini
 
 | Component | Repository version | Source / distribution |
 | --- | --- | --- |
-| `project` | 2.3.0 | Mason brick from Git |
-| `bloc` | 1.3.1 | Mason brick from Git |
-| `harness` | 3.4.0 | Mason brick from Git |
+| `project` | 2.3.2 | Mason brick from Git |
+| `bloc` | 1.3.2 | Mason brick from Git |
+| `harness` | 3.4.2 | Mason brick from Git |
 | `snap_logger` | 0.0.3 | [Published package](https://pub.dev/packages/snap_logger); template currently uses Git |
 | `adaptive_units` | 0.0.1-beta.1 | Git dependency in template |
 | `redux_rxdart_lints` | 0.7.0 | Analyzer plugin from Git/path; manifest is non-publishable in this checkout |

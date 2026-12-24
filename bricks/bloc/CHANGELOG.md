@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+- Guard superseded fetch completions and errors using the request's captured cancellation token; add deterministic out-of-order regression tests.
+
 ## 1.3.1
 
 - Update `post_gen.dart` next-steps instructions to point directly to `lib/utils/router/routes.dart` and `app_router.dart` (removing `wire_route.dart`).

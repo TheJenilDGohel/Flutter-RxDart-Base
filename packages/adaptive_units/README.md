@@ -68,7 +68,7 @@ Flutter developers traditionally had to combine 2–3 separate packages (`flutte
 
 ## SDK compatibility
 
-The declared runtime minimum is Flutter 3.16 / Dart 3.2. The package-only minimum-SDK CI fixture excludes the example app's separate, newer design-system dependencies. Normal CI uses modern Flutter versions for package and example verification. Dart 4 is not claimed until an actual compatible Flutter toolchain can be tested.
+The declared runtime minimum is Flutter 3.16 / Dart 3.2. The package-only minimum-SDK CI fixture excludes the example app's separate, newer design-system dependencies. The CI matrix covers Flutter 3.16.0, 3.47.8 and 3.50.0; the modern toolchains also cover package publishing preflight and the example. Dart 4 is not claimed until an actual compatible Flutter toolchain can be tested.
 
 ## Scope isolation and responsive composition
 
@@ -155,7 +155,7 @@ Or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  adaptive_units: ^0.0.1-beta.1
+  adaptive_units: ^0.0.1
 ```
 
 ---

@@ -40,12 +40,18 @@ class FakeSignInRepo implements SignInRepo {
 
 class FakeSearchRepo implements ProductSearchRepo {
   final queries = <String>[];
+  final tokens = <CancelToken?>[];
+  final responses = <Respond>[];
+  final starts = <Completer<void>>[];
   @override
   Future<Map<String, dynamic>> search({
     required String query,
     CancelToken? cancelToken,
   }) async {
     queries.add(query);
+    tokens.add(cancelToken);
+    if (starts.isNotEmpty) starts.removeAt(0).complete();
+    if (responses.isNotEmpty) return responses.removeAt(0)();
     return {
       'items': [
         {'id': 1, 'name': query},
@@ -146,6 +152,39 @@ void main() {
     bloc.search('');
     await Future<void>.delayed(const Duration(milliseconds: 350));
     expect(await bloc.results$.first, isA<InitialResponse<Object?>>());
+    bloc.dispose();
+  });
+
+  test('B. a superseded search error cannot replace current results', () async {
+    final older = Completer<Map<String, dynamic>>();
+    final firstStarted = Completer<void>();
+    final secondStarted = Completer<void>();
+    final repo = FakeSearchRepo()
+      ..starts.addAll([firstStarted, secondStarted])
+      ..responses.addAll([
+        () => older.future,
+        () async => {
+              'items': [
+                {'id': 2, 'name': 'current'},
+              ],
+            },
+      ]);
+    final bloc = ProductSearchBloc(repo: repo);
+    bloc.search('older');
+    await firstStarted.future.timeout(const Duration(seconds: 5));
+    bloc.search('current');
+    await secondStarted.future.timeout(const Duration(seconds: 5));
+    await pumpEventQueue();
+
+    expect(repo.tokens.first?.isCancelled, isTrue);
+    expect(repo.tokens.last?.isCancelled, isFalse);
+    expect((await bloc.results$.first).data?.single.name, 'current');
+
+    // An operation that ignores its cancellation can still fail later.
+    older.completeError(const NotFoundException());
+    await pumpEventQueue();
+
+    expect((await bloc.results$.first).data?.single.name, 'current');
     bloc.dispose();
   });
 

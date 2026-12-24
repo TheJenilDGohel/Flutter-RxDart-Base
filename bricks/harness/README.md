@@ -23,7 +23,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 | `.claude/rules/` | Path-scoped rules loaded on-demand: `bloc.md`, `ui.md`, `endpoints.md`, `testing.md`. |
 | `.cursor/rules/` | Cursor path-scoped rules with glob frontmatter: `bloc.mdc`, `ui.mdc`, `endpoints.mdc`, `testing.mdc`. |
 | `specs/README.md` | Lightweight Git-tracked task spec template (`specs/<feature>.md`) for pending acceptance criteria. |
-| `scripts/agent/verify.dart` | The quality gate: `.env` safety → ARB l10n parity → `dart format --set-exit-if-changed` → `flutter analyze --fatal-infos` → `flutter test` (`--fast`, `--coverage`). |
+| `scripts/agent/verify.dart` | The quality gate: `.env` safety → ARB l10n parity → `dart format --set-exit-if-changed` → `flutter analyze --fatal-infos` → `flutter test` (builds test assets by default; `--fast`, `--coverage`). |
 | `scripts/agent/intent.dart` | Optional intent gate: verify approved Git scope and execute approved acceptance tests. See the generated specs README for the reviewer-pinned baseline workflow. |
 | `.agents/skills/add-endpoint/scripts/ingest_contract.dart` | Ingests OpenAPI/Postman JSON contracts to generate models with defensive parsing (Rule 12), mock fixtures, and endpoint constants. |
 | `.mcp.json`, `.cursor/mcp.json` | Dart MCP server (`dart mcp-server`). |
@@ -34,7 +34,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 |---|---|
 | `add-feature` | A new screen or flow: contract → spec → `mason make bloc` → GoRoute → layers → tests → gate |
 | `add-endpoint` | Any API work: transport-only repo, defensive model, BLoC call, tests with real JSON (backed by `repo-recipes.md`) |
-| `manage-state` | Where state lives; BLoC recipes (submit, search, pagination, events, several loads, timers); storage & offline cache recipes; Redux changes |
+| `manage-state` | Where state lives; BLoC recipes (submit, cancellation-safe search, pagination, events, several loads, timers); storage & offline cache recipes; Redux changes |
 | `build-ui` | Page/content split, tokens, `adaptive_units`, l10n, shared widgets, dialogs, accessibility |
 | `write-tests` | BLoC, model, widget, reducer, regression tests, and Flutter `integration_test/` journeys |
 | `fix-bug` | Symptom → layer table, every gate step and lint rule |

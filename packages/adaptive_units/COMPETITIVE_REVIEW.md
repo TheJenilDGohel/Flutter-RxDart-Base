@@ -45,5 +45,8 @@ canonical Linux/Flutter 3.50.0 set from the exact reviewed candidate artifact,
 leaving all legacy goldens unchanged. The CI gate pins Ubuntu 26.04, Flutter
 and engine revisions, resolved dependency graph and PNG SHA-256 values, then
 compares all 24 golden pixels without tolerance. See
-[canonical provenance](example/test/golden/goldens/linux-flutter-3.50.0/README.md). Checks are acceptance gates, not evidence until
-actual runs succeed. Keep publication separate from this draft.
+[canonical provenance](example/test/golden/goldens/linux-flutter-3.50.0/README.md).
+The prerelease candidate passed the [minimum SDK, canonical golden and example gates](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/actions/runs/51507995724)
+and [normal package CI](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/actions/runs/51507995715)
+at commit `a56055fc6e97e12e72b18508a9e13c95575042d6`. These are historical
+candidate results, not a substitute for fresh checks on the release commit.

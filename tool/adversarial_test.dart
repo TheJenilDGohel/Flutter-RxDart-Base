@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'seeded_feature_eval.dart';
+
 final _gitPluginPattern = RegExp(
   r'plugins:\s+redux_rxdart_lints:\s+git:\s+url:\s+https://github\.com/[\w.-]+/Flutter-RxDart-Base\.git\s+path:\s+packages/redux_rxdart_lints\s+ref:\s+\w+',
 );
@@ -361,6 +363,12 @@ Future<void> main() async {
     final fullOut = '${fullVerify.stdout}\n${fullVerify.stderr}';
     check('Full verify.dart passes on app after all adversarial operations',
         fullVerify.exitCode == 0, fullOut.trim());
+
+    await runSeededFeatureEval(
+        tempDir,
+        (executable, args) => _run(
+            'Seeded feature evaluation', executable, args,
+            workingDirectory: tempDir.path, failOnError: false));
 
     print('\n===========================================================');
     if (failures.isEmpty) {

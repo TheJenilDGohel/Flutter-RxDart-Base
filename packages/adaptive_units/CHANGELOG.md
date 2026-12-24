@@ -1,15 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.0.1
+
+First stable release, consolidating the source-only `0.0.1-beta.1` prerelease and the following improvements.
 
 - Fix retained scale clamps when switching root scaling policies; retain manual configure patch semantics with an explicit replace option.
 - Isolate immutable root and nested pane policies; add opt-in independent roots and targeted rebuilds.
 - Add custom width bands, reusable cascading values, height classes and a local-width responsive wrap grid.
 - Preserve the existing context-free APIs for a single legacy root; no new runtime dependencies.
 
-## 0.0.1-beta.1 — Hello, Scaled World!
+## 0.0.1-beta.1 — Hello, Scaled World! (source prerelease)
 
-- **First beta release**: `AdaptiveUnits`, `AdaptiveUnitsApp`, and `AdaptiveUnitsApp.anyScreen`
+- **First beta**: `AdaptiveUnits`, `AdaptiveUnitsApp`, and `AdaptiveUnitsApp.anyScreen`
   with `.w` / `.h` / `.r` / `.sp` / `.dm` / `.dg` / `.sw` / `.sh` / `.spMin` / `.spMax` /
   `.verticalSpace` / `.horizontalSpace` extensions and `context.w` / `context.h` / `context.r` /
   `context.sp` / `context.adaptive` / `context.responsive<T>` helpers.
