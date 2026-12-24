@@ -62,5 +62,9 @@ See [`CHANGELOG.md`](CHANGELOG.md) for version history.
 
 Run `flutter test test/a11y_test.dart` in the generated REST app to exercise
 accessible component configuration, mobile/tablet layouts at 200% text scaling,
-localized password reveal/hide semantics and intentionally failing guideline
-fixtures. These are focused regression tests, not whole-app WCAG certification.
+password reveal/hide semantics, Hindi label translations and intentionally failing
+guideline fixtures. These are focused regression tests, not whole-app WCAG
+certification. The contrast fixture uses an explicit dark background and white
+foreground, not the default palette. An independent Hindi showcase run exposed
+a missing MaterialLocalizations delegate; whole-screen Hindi accessibility is
+not verified here.

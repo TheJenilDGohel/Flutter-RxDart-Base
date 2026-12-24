@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:adaptive_units/adaptive_units.dart';
+import 'package:{{project_name}}/l10n/generated/app_localizations.dart';
 import 'package:{{project_name}}/resources/app_typography.dart';
 import 'package:{{project_name}}/resources/res_colors.dart';
 import 'package:{{project_name}}/utils/widgets/view/app_textformfield/bloc/app_textformfield_bloc.dart';
@@ -102,7 +103,11 @@ class _AppTextFormFieldState extends State<AppTextFormField> {
 
             Widget? effectiveSuffix = widget.suffixIcon;
             if (widget.obscureText) {
+              final l10n = AppLocalizations.of(context);
               effectiveSuffix = IconButton(
+                tooltip: obscured
+                    ? (l10n?.showPassword ?? 'Show password')
+                    : (l10n?.hidePassword ?? 'Hide password'),
                 icon: Icon(
                   obscured
                       ? Icons.visibility_outlined
