@@ -27,6 +27,14 @@ class ApiBaseHelper {
 
   /// Extracts [ApiException] from a [DioException].
   ApiException _extractException(DioException e) {
+    // Injected Dio instances can omit the ErrorMappingInterceptor. Keep
+    // native Dio cancellation distinct from server or transport failures.
+    if (e.error is RequestCancelledException) {
+      return e.error as RequestCancelledException;
+    }
+    if (e.type == DioExceptionType.cancel) {
+      return RequestCancelledException(e.message ?? 'Request cancelled');
+    }
     if (e.error is ApiException) return e.error as ApiException;
     return InternalServerErrorException(
       e.message ?? 'Something went wrong',

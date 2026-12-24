@@ -6,7 +6,7 @@ description: "Read the October 2026 research report on coding agent instruction 
 # AI Harness R&D (October 2026)
 
 !!! note "Historical research"
-    This report preserves the research, measurements and proposed features of earlier harness versions. It is not a current installation guide. For the shipped files and tools, see [Harness 3.2.0](bricks/harness.md).
+    This report preserves the research, measurements and proposed features of earlier harness versions. It is not a current installation guide. For the shipped files and tools, see [Harness 3.2.1](bricks/harness.md).
 
 **Question:** the AI layer felt like the weakest part of the bricks. What is actually wrong with it, what do current tools support, and what should we build?
 

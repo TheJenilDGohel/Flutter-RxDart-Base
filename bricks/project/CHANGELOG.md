@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.2
+
+- Preserve `RequestCancelledException` for raw Dio cancellation, including directly injected clients without the mapping interceptor. Clarify the token owner's current-versus-captured token distinction; actual in-flight loopback HTTP regression covers the fallback.
+
 ## 2.3.1
 
 - Add generated widget accessibility tests for semantics, tap targets, contrast, responsive text scaling and password reveal/hide.

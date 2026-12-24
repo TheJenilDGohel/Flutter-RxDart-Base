@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.2
+
+- Guard live-search error emissions with the captured request token, so superseded searches cannot overwrite current results. Add a deterministic fixture regression.
+
 ## 3.4.1
 
 - Build Flutter test assets by default in the generated verifier so real user actions and shader-dependent widget tests execute with required assets. Keep all quality gates and reporter/coverage options.
