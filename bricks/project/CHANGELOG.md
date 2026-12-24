@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.1
+
+- Add generated widget accessibility tests for semantics, tap targets, contrast, responsive text scaling and password reveal/hide.
+- Add localized Show password / Hide password tooltips to the existing password control.
+
 ## 2.3.0
 
 - Pin redux_rxdart_lints 0.7.0 in generated REST project analysis configuration; no runtime API changes.
