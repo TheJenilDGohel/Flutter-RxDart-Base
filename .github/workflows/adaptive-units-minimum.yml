@@ -91,3 +91,48 @@ jobs:
           path: packages/adaptive_units/example/test/golden/**/failures/*.png
           if-no-files-found: ignore
           retention-days: 3
+
+  baseline-goldens:
+    name: Diagnostic visual control at pinned pre-change main
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/adaptive_units/example
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: d33948abd63b2840cd4a2cb41f5f2da0b1f37f8c
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Apply only font filename case fix to old fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          fixture = Path('test/golden/golden_test.dart')
+          source = fixture.read_text()
+          replacements = {
+              'roboto-regular.ttf': 'Roboto-Regular.ttf',
+              'roboto-medium.ttf': 'Roboto-Medium.ttf',
+              'roboto-bold.ttf': 'Roboto-Bold.ttf',
+              'materialicons-regular.otf': 'MaterialIcons-Regular.otf',
+          }
+          for old, new in replacements.items():
+              assert old in source, old
+              source = source.replace(old, new)
+          fixture.write_text(source)
+          PY
+      - name: Resolve pre-change example dependencies
+        run: flutter pub get
+      - name: Compare pinned baseline goldens on the same toolchain
+        run: flutter test test/golden/golden_test.dart
+      - name: Preserve pre-change control differences for review
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-units-baseline-golden-diffs
+          path: packages/adaptive_units/example/test/golden/**/failures/*.png
+          if-no-files-found: ignore
+          retention-days: 3
