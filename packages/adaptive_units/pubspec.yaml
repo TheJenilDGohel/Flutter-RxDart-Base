@@ -3,7 +3,7 @@ description: >-
   Phone-design sizes (.w, .h, .r, .sp) that scale on compact windows and stay
   1:1 on tablets and desktop. Drop-in for flutter_screenutil, built on
   flutter/widgets.dart only.
-version: 0.0.1-beta.1
+version: 0.0.1
 repository: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/tree/main/packages/adaptive_units
 issue_tracker: https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues
 topics:
@@ -24,4 +24,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  # Authoring-only: 4.x supports Dart 3.2; modern SDKs select 6.x.
+  flutter_lints: '>=4.0.0 <7.0.0'
+

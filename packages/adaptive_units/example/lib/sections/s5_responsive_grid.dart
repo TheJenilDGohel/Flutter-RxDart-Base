@@ -72,36 +72,30 @@ class S5ResponsiveGrid extends StatelessWidget {
 
     return SectionShell(
       title: 'Responsive Grid',
-      subtitle: 'Column count adapts automatically at each breakpoint.',
+      subtitle:
+          'Columns follow available width; minimum tile width prevents crowding.',
       codeSnippet:
           'context.responsive(compact: 1, medium: 2, expanded: 3, large: 4)',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Currently: $cols ${cols == 1 ? "column" : "columns"} · $bpName',
+            'Viewport maximum: $cols ${cols == 1 ? "column" : "columns"} · $bpName',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
           SizedBox(height: context.h(16)),
-          LayoutBuilder(
-            builder: (ctx, constraints) {
-              final spacing = ctx.w(12);
-              final itemWidth =
-                  (constraints.maxWidth - spacing * (cols - 1)) / cols;
-              return Wrap(
-                spacing: spacing,
-                runSpacing: ctx.h(12),
-                children: List.generate(
-                  _features.length,
-                  (i) => _GridFeatureCard(
-                    width: itemWidth,
-                    feature: _features[i],
-                  ),
-                ),
-              );
-            },
+          AdaptiveWrapGrid(
+            columns: const AdaptiveValues(
+                compact: 1, medium: 2, expanded: 3, large: 4),
+            spacing: context.w(12),
+            runSpacing: context.h(12),
+            minItemWidth: 140,
+            children: [
+              for (final feature in _features)
+                _GridFeatureCard(feature: feature),
+            ],
           ),
         ],
       ),
@@ -115,11 +109,9 @@ class S5ResponsiveGrid extends StatelessWidget {
 
 class _GridFeatureCard extends StatelessWidget {
   const _GridFeatureCard({
-    required this.width,
     required this.feature,
   });
 
-  final double width;
   final _Feature feature;
 
   @override
@@ -127,61 +119,58 @@ class _GridFeatureCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return SizedBox(
-      width: width,
-      child: Container(
-        padding: EdgeInsets.all(context.w(12)),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          border: Border.all(color: colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(context.r(12)),
-        ),
-        child: Row(
-          children: [
-            // Icon badge
-            Container(
-              width: context.r(32),
-              height: context.r(32),
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(context.r(10)),
-              ),
-              child: Icon(
-                feature.icon,
-                size: context.r(18),
-                color: colorScheme.onPrimaryContainer,
-              ),
+    return Container(
+      padding: EdgeInsets.all(context.w(12)),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border.all(color: colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(context.r(12)),
+      ),
+      child: Row(
+        children: [
+          // Icon badge
+          Container(
+            width: context.r(32),
+            height: context.r(32),
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(context.r(10)),
             ),
-            SizedBox(width: context.w(10)),
-            // Text
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    feature.title,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: context.sp(13),
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    feature.subtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: context.sp(11),
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+            child: Icon(
+              feature.icon,
+              size: context.r(18),
+              color: colorScheme.onPrimaryContainer,
             ),
-          ],
-        ),
+          ),
+          SizedBox(width: context.w(10)),
+          // Text
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  feature.title,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  feature.subtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: context.sp(11),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

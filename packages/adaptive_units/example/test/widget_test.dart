@@ -1,3 +1,4 @@
+import 'package:adaptive_units/adaptive_units.dart';
 import 'package:adaptive_units_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,19 +27,20 @@ void main() {
     await tester.ensureVisible(gridIcon);
     await tester.tap(gridIcon);
     await tester.pumpAndSettle();
-    expect(find.text('Currently: 1 column · COMPACT'), findsOneWidget);
+    expect(find.text('Viewport maximum: 1 column · COMPACT'), findsOneWidget);
+    expect(find.byType(AdaptiveWrapGrid), findsOneWidget);
 
     // Tablet (768x1024) -> medium, NavigationRail, 2 columns
     tester.view.physicalSize = const Size(768, 1024);
     await tester.pumpAndSettle();
     expect(find.text('MEDIUM'), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.text('Currently: 2 columns · MEDIUM'), findsOneWidget);
+    expect(find.text('Viewport maximum: 2 columns · MEDIUM'), findsOneWidget);
 
     // Desktop (1280x800) -> large, extended NavigationRail, 4 columns
     tester.view.physicalSize = const Size(1280, 800);
     await tester.pumpAndSettle();
     expect(find.text('LARGE'), findsOneWidget);
-    expect(find.text('Currently: 4 columns · LARGE'), findsOneWidget);
+    expect(find.text('Viewport maximum: 4 columns · LARGE'), findsOneWidget);
   });
 }

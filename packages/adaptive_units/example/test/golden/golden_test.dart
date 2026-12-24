@@ -51,25 +51,33 @@ String? _findMaterialFontsDir() {
 
 Future<void> _loadAppFonts() async {
   final fontsDir = _findMaterialFontsDir();
-  if (fontsDir == null) return;
+  if (fontsDir == null) {
+    throw StateError(
+      'Flutter SDK material_fonts directory was not found. '
+      'Run Flutter with its material font artifacts available.',
+    );
+  }
 
   Future<ByteData> readFont(String fileName) async {
-    final bytes =
-        await File('$fontsDir${Platform.pathSeparator}$fileName').readAsBytes();
+    final exactFile = File('$fontsDir${Platform.pathSeparator}$fileName');
+    final file = exactFile.existsSync()
+        ? exactFile
+        : File('$fontsDir${Platform.pathSeparator}${fileName.toLowerCase()}');
+    final bytes = await file.readAsBytes();
     return ByteData.view(bytes.buffer);
   }
 
   final roboto = FontLoader('Roboto')
-    ..addFont(readFont('roboto-regular.ttf'))
-    ..addFont(readFont('roboto-medium.ttf'))
-    ..addFont(readFont('roboto-bold.ttf'));
+    ..addFont(readFont('Roboto-Regular.ttf'))
+    ..addFont(readFont('Roboto-Medium.ttf'))
+    ..addFont(readFont('Roboto-Bold.ttf'));
   await roboto.load();
 
-  final mono = FontLoader('monospace')..addFont(readFont('roboto-regular.ttf'));
+  final mono = FontLoader('monospace')..addFont(readFont('Roboto-Regular.ttf'));
   await mono.load();
 
   final icons = FontLoader('MaterialIcons')
-    ..addFont(readFont('materialicons-regular.otf'));
+    ..addFont(readFont('MaterialIcons-Regular.otf'));
   await icons.load();
 }
 
@@ -96,7 +104,20 @@ Future<void> _navigateTo(WidgetTester tester, IconData icon) async {
   await tester.pumpAndSettle();
 }
 
+String _goldenDirectory() {
+  final goldenSet = Platform.environment['ADAPTIVE_UNITS_GOLDEN_SET'];
+  if (goldenSet == null) return 'goldens';
+  if (goldenSet != 'linux-flutter-3.50.0') {
+    throw StateError('Unknown ADAPTIVE_UNITS_GOLDEN_SET: $goldenSet');
+  }
+  if (!Platform.isLinux) {
+    throw StateError('linux-flutter-3.50.0 golden set requires Linux.');
+  }
+  return 'goldens/linux-flutter-3.50.0';
+}
+
 void main() {
+  final goldenDirectory = _goldenDirectory();
   setUpAll(_loadAppFonts);
 
   for (final (sizeName, size) in _sizes) {
@@ -104,7 +125,7 @@ void main() {
       await _pumpAtSize(tester, size);
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('goldens/composite_$sizeName.png'),
+        matchesGoldenFile('$goldenDirectory/composite_$sizeName.png'),
       );
     });
 
@@ -116,7 +137,7 @@ void main() {
         }
         await expectLater(
           find.byType(MaterialApp),
-          matchesGoldenFile('goldens/${slug}_$sizeName.png'),
+          matchesGoldenFile('$goldenDirectory/${slug}_$sizeName.png'),
         );
       });
     }

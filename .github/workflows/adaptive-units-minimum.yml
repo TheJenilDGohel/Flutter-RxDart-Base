@@ -1,0 +1,170 @@
+name: Adaptive Units Minimum SDK
+
+on:
+  pull_request:
+    paths:
+      - 'packages/adaptive_units/**'
+      - '.github/workflows/adaptive-units-minimum.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/adaptive_units/**'
+      - '.github/workflows/adaptive-units-minimum.yml'
+  workflow_dispatch:
+    inputs:
+      legacy_control:
+        description: 'Reproduce pre-change legacy golden differences (diagnostic only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package-minimum:
+    name: Package-only Flutter 3.16.0 / Dart 3.2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.16.0'
+      - name: Isolate package from newer example dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/adaptive_units"
+          cp -R packages/adaptive_units/lib packages/adaptive_units/test \
+            packages/adaptive_units/pubspec.yaml packages/adaptive_units/analysis_options.yaml \
+            "$RUNNER_TEMP/adaptive_units/"
+      - name: Resolve package, analyze and test at declared minimum
+        working-directory: ${{ runner.temp }}/adaptive_units
+        run: |
+          flutter --version
+          flutter pub get
+          flutter pub deps --style=compact
+          dart analyze --fatal-infos
+          flutter test
+
+  example-modern:
+    name: Actual example widget journey and web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: packages/adaptive_units/example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Resolve example dependencies
+        run: flutter pub get
+      - name: List SDK font assets for golden fixture diagnostics
+        run: |
+          if [ -d "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts" ]; then
+            ls -1 "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts"
+          fi
+      - name: Test the phone, tablet and desktop journey
+        run: flutter test test/widget_test.dart
+      - name: Compile example web release
+        run: flutter build web --release --no-source-maps
+
+  example-goldens:
+    name: Strict Linux Flutter 3.50.0 visual baselines
+    runs-on: ubuntu-26.04
+    env:
+      ADAPTIVE_UNITS_GOLDEN_SET: linux-flutter-3.50.0
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/adaptive_units/example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Resolve example dependencies
+        run: flutter pub get
+      - name: Verify canonical renderer, dependencies and baseline integrity
+        run: |
+          test "$(uname -m)" = x86_64
+          . /etc/os-release
+          test "$VERSION_ID" = 26.04
+          flutter --version --machine > "$RUNNER_TEMP/golden-sdk.json"
+          dart pub deps --json > "$RUNNER_TEMP/golden-deps.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          temp = Path(os.environ['RUNNER_TEMP'])
+          sdk = json.loads((temp / 'golden-sdk.json').read_text())
+          assert sdk['frameworkVersion'] == '3.50.0', sdk
+          assert sdk['frameworkRevision'] == 'ab2912035e160d9cad6306df307576da6128ebdb', sdk
+          assert sdk['engineRevision'] == '371f77202a73e8dff57a8b3bff75bca55c090aee', sdk
+          expected = json.loads(Path('test/golden/goldens/linux-flutter-3.50.0/resolved_versions.json').read_text())
+          dependencies = json.loads((temp / 'golden-deps.json').read_text())
+          actual = {p['name']: p['version'] for p in dependencies['packages']
+                    if p['name'] not in {'adaptive_units', 'adaptive_units_example'}}
+          assert actual == expected, f'Canonical golden dependency graph changed: expected {expected}; resolved {actual}'
+          PY
+          (cd test/golden/goldens/linux-flutter-3.50.0 && sha256sum -c SHA256SUMS)
+          sha256sum "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts/"{Roboto-Regular.ttf,Roboto-Medium.ttf,Roboto-Bold.ttf,MaterialIcons-Regular.otf}
+      - name: Compare canonical goldens without updating baselines
+        run: flutter test --no-pub test/golden/golden_test.dart
+      - name: Preserve golden diffs for review
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-units-golden-diffs
+          path: packages/adaptive_units/example/test/golden/**/failures/*.png
+          if-no-files-found: ignore
+          retention-days: 3
+
+  baseline-goldens:
+    name: Manual diagnostic visual control at pinned pre-change main
+    if: github.event_name == 'workflow_dispatch' && inputs.legacy_control
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/adaptive_units/example
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: d33948abd63b2840cd4a2cb41f5f2da0b1f37f8c
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Apply only font filename case fix to old fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          fixture = Path('test/golden/golden_test.dart')
+          source = fixture.read_text()
+          replacements = {
+              'roboto-regular.ttf': 'Roboto-Regular.ttf',
+              'roboto-medium.ttf': 'Roboto-Medium.ttf',
+              'roboto-bold.ttf': 'Roboto-Bold.ttf',
+              'materialicons-regular.otf': 'MaterialIcons-Regular.otf',
+          }
+          for old, new in replacements.items():
+              assert old in source, old
+              source = source.replace(old, new)
+          fixture.write_text(source)
+          PY
+      - name: Resolve pre-change example dependencies
+        run: flutter pub get
+      - name: Compare pinned baseline goldens on the same toolchain
+        run: flutter test test/golden/golden_test.dart
+      - name: Preserve pre-change control differences for review
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-units-baseline-golden-diffs
+          path: packages/adaptive_units/example/test/golden/**/failures/*.png
+          if-no-files-found: ignore
+          retention-days: 3
+

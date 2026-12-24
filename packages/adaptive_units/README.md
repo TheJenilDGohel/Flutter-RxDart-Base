@@ -66,6 +66,67 @@ Flutter developers traditionally had to combine 2–3 separate packages (`flutte
 
 ---
 
+## SDK compatibility
+
+The declared runtime minimum is Flutter 3.16 / Dart 3.2. The package-only minimum-SDK CI fixture excludes the example app's separate, newer design-system dependencies. The CI matrix covers Flutter 3.16.0, 3.47.8 and 3.50.0; the modern toolchains also cover package publishing preflight and the example. Dart 4 is not claimed until an actual compatible Flutter toolchain can be tested.
+
+## Scope isolation and responsive composition
+
+Use context-scoped sizing for nested panes and multi-window apps. Each root
+owns an immutable `AdaptiveScalePolicy`; descendant panes inherit the closest
+policy, not values from the last root that happened to build. Existing
+`16.w` / `16.sp` calls remain available for a single legacy root. When multiple
+roots coexist, configure independent roots with `legacyGlobal: false` and use
+`context.w(16)` / `context.sp(16)` rather than context-free extensions.
+
+```dart
+AdaptiveUnitsApp.anyScreen(
+  legacyGlobal: false,
+  breakpoints: const AdaptiveBreakpoints(
+    medium: 480,
+    expanded: 800,
+    large: 1200,
+    extraLarge: 1600,
+  ),
+  builder: (context, child) {
+    final inset = context.adaptiveValue(
+      const AdaptiveValues(compact: 12.0, expanded: 24.0),
+    );
+    return Padding(padding: EdgeInsets.all(inset), child: child);
+  },
+  child: const SizedBox.shrink(),
+)
+```
+
+- `autoRebuild: false` opts a legacy root into targeted inherited dependencies;
+  widgets using context-free numeric extensions are no longer force-refreshed.
+- `AdaptivePane(clearMinScale: true, clearMaxScale: true)` can remove inherited
+  scale clamps. Unbounded axes fall back to the nearest parent scope.
+- `context.adaptive.heightClass` distinguishes compact (<480dp), medium
+  (480–899dp), and expanded (≥900dp) heights independently of width.
+- `AdaptiveBreakpoints` configures ordered width bands; the default remains
+  Material 3. It is separate from the artboard scaling cutoff `compactWidth`.
+- `AdaptiveWrapGrid` uses the available container width even if the viewport
+  is much larger. Its optional minimum tile width reduces columns as needed;
+  it preserves natural tile heights. Use a sliver grid for long collections.
+
+```dart
+AdaptiveWrapGrid(
+  columns: const AdaptiveValues(compact: 1, medium: 2, expanded: 3),
+  minItemWidth: 140,
+  children: const [
+    SizedBox(height: 80),
+    SizedBox(height: 100),
+    SizedBox(height: 60),
+  ],
+)
+```
+
+The `sp` scale adjusts design sizes, not accessibility settings. Flutter still
+applies its own text scaler. Do not disable system text scaling to avoid layout
+overflow. The package does not calculate display hinge geometry automatically:
+use Flutter's display-feature APIs and wrap each usable pane.
+
 ## 🧠 Architecture & How It Works
 
 `adaptive_units` is organized into four clean layers:
@@ -94,7 +155,7 @@ Or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  adaptive_units: ^0.0.1-beta.1
+  adaptive_units: ^0.0.1
 ```
 
 ---

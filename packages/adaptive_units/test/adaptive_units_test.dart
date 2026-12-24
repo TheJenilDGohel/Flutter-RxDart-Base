@@ -312,11 +312,11 @@ void main() {
               child: Builder(
                 builder: (ctx) {
                   cols = ctx.responsive(compact: 1, medium: 2, expanded: 4);
-                  return AdaptiveMaxWidth(
+                  return const AdaptiveMaxWidth(
                     maxWidth: 840,
                     child: AdaptiveRowColumn(
                       spacing: 12,
-                      children: const [Text('A'), Text('B')],
+                      children: [Text('A'), Text('B')],
                     ),
                   );
                 },
