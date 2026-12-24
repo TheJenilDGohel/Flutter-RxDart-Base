@@ -21,11 +21,112 @@ enum AdaptiveBreakpoint {
 
   /// Resolves the breakpoint for [width] in logical pixels (dp).
   static AdaptiveBreakpoint fromWidth(double width) {
-    if (width < 600) return compact;
-    if (width < 840) return medium;
-    if (width < 1200) return expanded;
-    if (width < 1600) return large;
-    return extraLarge;
+    return const AdaptiveBreakpoints().resolve(width);
+  }
+}
+
+/// Width thresholds in logical pixels. Defaults follow Material 3.
+@immutable
+final class AdaptiveBreakpoints {
+  /// Creates a strictly increasing set of width thresholds.
+  const AdaptiveBreakpoints({
+    this.medium = 600,
+    this.expanded = 840,
+    this.large = 1200,
+    this.extraLarge = 1600,
+  })  : assert(medium > 0),
+        assert(expanded > medium),
+        assert(large > expanded),
+        assert(extraLarge > large),
+        assert(extraLarge < double.infinity);
+
+  /// Start of the medium band.
+  final double medium;
+
+  /// Start of the expanded band.
+  final double expanded;
+
+  /// Start of the large band.
+  final double large;
+
+  /// Start of the extra-large band.
+  final double extraLarge;
+
+  /// Resolves the band at [width].
+  AdaptiveBreakpoint resolve(double width) {
+    if (width < medium) return AdaptiveBreakpoint.compact;
+    if (width < expanded) return AdaptiveBreakpoint.medium;
+    if (width < large) return AdaptiveBreakpoint.expanded;
+    if (width < extraLarge) return AdaptiveBreakpoint.large;
+    return AdaptiveBreakpoint.extraLarge;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AdaptiveBreakpoints &&
+      medium == other.medium &&
+      expanded == other.expanded &&
+      large == other.large &&
+      extraLarge == other.extraLarge;
+
+  @override
+  int get hashCode => Object.hash(medium, expanded, large, extraLarge);
+}
+
+/// Reusable breakpoint values, cascading to the nearest smaller band.
+@immutable
+final class AdaptiveValues<T> {
+  /// Creates values for the five width bands.
+  const AdaptiveValues({
+    required this.compact,
+    this.medium,
+    this.expanded,
+    this.large,
+    this.extraLarge,
+  });
+
+  /// Required fallback for the compact band.
+  final T compact;
+
+  /// Value for the medium band, if specified.
+  final T? medium;
+
+  /// Value for the expanded band, if specified.
+  final T? expanded;
+
+  /// Value for the large band, if specified.
+  final T? large;
+
+  /// Value for the extra-large band, if specified.
+  final T? extraLarge;
+
+  /// Resolves the nearest available value for [breakpoint].
+  T resolve(AdaptiveBreakpoint breakpoint) => switch (breakpoint) {
+        AdaptiveBreakpoint.compact => compact,
+        AdaptiveBreakpoint.medium => medium ?? compact,
+        AdaptiveBreakpoint.expanded => expanded ?? medium ?? compact,
+        AdaptiveBreakpoint.large => large ?? expanded ?? medium ?? compact,
+        AdaptiveBreakpoint.extraLarge =>
+          extraLarge ?? large ?? expanded ?? medium ?? compact,
+      };
+}
+
+/// Material window height classes (independent of the width band).
+enum AdaptiveHeightClass {
+  /// Limited vertical space, under 480 logical pixels.
+  compact,
+
+  /// Between 480 and 899 logical pixels.
+  medium,
+
+  /// At least 900 logical pixels.
+  expanded;
+
+  /// Resolves the height class for [height].
+  static AdaptiveHeightClass fromHeight(double height) {
+    if (height < 480) return compact;
+    if (height < 900) return medium;
+    return expanded;
   }
 }
 
@@ -40,6 +141,7 @@ final class AdaptiveMetrics {
     required this.scaleHeight,
     required this.scaleText,
     required this.scales,
+    this.breakpoints = const AdaptiveBreakpoints(),
   });
 
   /// Unscaled 1:1 fallback metrics.
@@ -66,6 +168,9 @@ final class AdaptiveMetrics {
   /// Whether scaling is active in this scope.
   final bool scales;
 
+  /// Width bands used by this scope.
+  final AdaptiveBreakpoints breakpoints;
+
   /// Active width in logical pixels.
   double get screenWidth => screenSize.width;
 
@@ -88,18 +193,21 @@ final class AdaptiveMetrics {
   /// True when [orientation] is [Orientation.portrait].
   bool get isPortrait => orientation == Orientation.portrait;
 
-  /// Material 3 breakpoint for [screenWidth].
-  AdaptiveBreakpoint get breakpoint =>
-      AdaptiveBreakpoint.fromWidth(screenWidth);
+  /// Height class for this window or container.
+  AdaptiveHeightClass get heightClass => AdaptiveHeightClass.fromHeight(screenHeight);
 
-  /// True when [screenWidth] < 600dp.
+  /// Width breakpoint for [screenWidth].
+  AdaptiveBreakpoint get breakpoint =>
+      breakpoints.resolve(screenWidth);
+
+  /// True when the active width band is compact.
   bool get isCompact => breakpoint == AdaptiveBreakpoint.compact;
 
-  /// True when [screenWidth] is 600–839dp.
+  /// True when the active width band is medium.
   bool get isMedium => breakpoint == AdaptiveBreakpoint.medium;
 
-  /// True when [screenWidth] >= 840dp (expanded, large, or extraLarge).
-  bool get isExpanded => screenWidth >= 840;
+  /// True for the expanded, large, and extra-large width bands.
+  bool get isExpanded => breakpoint.index >= AdaptiveBreakpoint.expanded.index;
 
   /// [width] scaled by [scaleWidth].
   double setWidth(num width) => width * scaleWidth;
@@ -127,9 +235,10 @@ final class AdaptiveMetrics {
           scaleWidth == other.scaleWidth &&
           scaleHeight == other.scaleHeight &&
           scaleText == other.scaleText &&
-          scales == other.scales;
+          scales == other.scales &&
+          breakpoints == other.breakpoints;
 
   @override
   int get hashCode =>
-      Object.hash(screenSize, scaleWidth, scaleHeight, scaleText, scales);
+      Object.hash(screenSize, scaleWidth, scaleHeight, scaleText, scales, breakpoints);
 }

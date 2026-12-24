@@ -8,4 +8,5 @@ export 'src/adaptive_metrics.dart';
 export 'src/adaptive_pane.dart';
 export 'src/adaptive_units_app.dart';
 export 'src/adaptive_units_core.dart';
+export 'src/adaptive_wrap_grid.dart';
 export 'src/legacy_aliases.dart';

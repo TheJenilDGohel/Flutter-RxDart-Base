@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix retained scale clamps when switching root scaling policies; retain manual configure patch semantics with an explicit replace option.
+- Isolate immutable root and nested pane policies; add opt-in independent roots and targeted rebuilds.
+- Add custom width bands, reusable cascading values, height classes and a local-width responsive wrap grid.
+- Preserve the existing context-free APIs for a single legacy root; no new runtime dependencies.
+
 ## 0.0.1-beta.1 — Hello, Scaled World!
 
 - **First beta release**: `AdaptiveUnits`, `AdaptiveUnitsApp`, and `AdaptiveUnitsApp.anyScreen`

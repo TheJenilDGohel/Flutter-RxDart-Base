@@ -28,13 +28,11 @@ final class AdaptiveUnits {
   static const double defaultCompactWidth = 600;
 
   MediaQueryData? _data;
-  Size _designSize = defaultSize;
-  bool _minTextAdapt = false;
-  bool _splitScreenMode = false;
-  double _compactWidth = defaultCompactWidth;
-  bool _adaptOrientation = false;
-  double? _minScale;
-  double? _maxScale;
+  AdaptiveScalePolicy _policy = const AdaptiveScalePolicy();
+
+  /// Current legacy global configuration. Scoped widgets do not inherit this
+  /// when a nearer [AdaptiveScope] supplies its own policy.
+  AdaptiveScalePolicy get policy => _policy;
 
   /// Resolves [AdaptiveMetrics] from the nearest [AdaptiveUnitsApp] or
   /// [AdaptivePane] above [context], falling back to the global
@@ -63,10 +61,14 @@ final class AdaptiveUnits {
       adaptOrientation: adaptOrientation,
       minScale: minScale,
       maxScale: maxScale,
+      replacePolicy: true,
     );
   }
 
   /// Applies [data] and options. Returns `true` when a scale factor changed.
+  ///
+  /// Omitted options retain legacy values unless [replacePolicy] is true,
+  /// which starts from defaults (including clearing omitted scale clamps).
   static bool configure({
     required MediaQueryData data,
     Size? designSize,
@@ -76,17 +78,36 @@ final class AdaptiveUnits {
     bool? adaptOrientation,
     double? minScale,
     double? maxScale,
+    AdaptiveBreakpoints? breakpoints,
+    bool replacePolicy = false,
   }) {
+    final policy = (replacePolicy
+            ? const AdaptiveScalePolicy()
+            : _instance._policy)
+        .derive(
+      designSize: designSize,
+      splitScreenMode: splitScreenMode,
+      minTextAdapt: minTextAdapt,
+      compactWidth: compactWidth,
+      adaptOrientation: adaptOrientation,
+      minScale: minScale,
+      maxScale: maxScale,
+      breakpoints: breakpoints,
+    );
+    return configurePolicy(data: data, policy: policy);
+  }
+
+  /// Replaces the entire legacy global configuration.
+  static bool configurePolicy({
+    required MediaQueryData data,
+    required AdaptiveScalePolicy policy,
+  }) {
+    // Validate before mutating the global state.
+    policy.metrics(data.size);
     final before = _instance._factors;
     _instance
       .._data = data
-      .._designSize = designSize ?? _instance._designSize
-      .._splitScreenMode = splitScreenMode ?? _instance._splitScreenMode
-      .._minTextAdapt = minTextAdapt ?? _instance._minTextAdapt
-      .._compactWidth = compactWidth ?? _instance._compactWidth
-      .._adaptOrientation = adaptOrientation ?? _instance._adaptOrientation
-      .._minScale = minScale ?? _instance._minScale
-      .._maxScale = maxScale ?? _instance._maxScale;
+      .._policy = policy;
     return _instance._factors != before;
   }
 
@@ -96,13 +117,7 @@ final class AdaptiveUnits {
   static void reset() {
     _instance
       .._data = null
-      .._designSize = defaultSize
-      .._splitScreenMode = false
-      .._minTextAdapt = false
-      .._compactWidth = defaultCompactWidth
-      .._adaptOrientation = false
-      .._minScale = null
-      .._maxScale = null;
+      .._policy = const AdaptiveScalePolicy();
   }
 
   /// Computes [AdaptiveMetrics] for an arbitrary [size] using the given
@@ -117,51 +132,17 @@ final class AdaptiveUnits {
     double? minScale,
     double? maxScale,
   }) {
-    final targetDesign = designSize ?? _designSize;
-    final useSplit = splitScreenMode ?? _splitScreenMode;
-    final useMinText = minTextAdapt ?? _minTextAdapt;
-    final limit = compactWidth ?? _compactWidth;
-    final orient = adaptOrientation ?? _adaptOrientation;
-    final lo = minScale ?? _minScale ?? 0.0;
-    final hi = maxScale ?? _maxScale ?? double.infinity;
-
-    final activeWidth = size.width;
-    final activeHeight = size.height;
-    final checkWidth =
-        orient ? math.min(activeWidth, activeHeight) : activeWidth;
-    final isScaling = checkWidth < limit;
-
-    if (!isScaling) {
-      return AdaptiveMetrics(
-        screenSize: size,
-        scaleWidth: 1,
-        scaleHeight: 1,
-        scaleText: 1,
-        scales: false,
-      );
-    }
-
-    final isLandscape = activeWidth > activeHeight;
-    final designIsLandscape = targetDesign.width > targetDesign.height;
-    final effectiveDesign = orient && (isLandscape != designIsLandscape)
-        ? Size(targetDesign.height, targetDesign.width)
-        : targetDesign;
-
-    final rawW = activeWidth / effectiveDesign.width;
-    final hSource = useSplit ? math.max(activeHeight, 700.0) : activeHeight;
-    final rawH = hSource / effectiveDesign.height;
-
-    final sw = rawW.clamp(lo, hi).toDouble();
-    final sh = rawH.clamp(lo, hi).toDouble();
-    final st = useMinText ? math.min(sw, sh) : sw;
-
-    return AdaptiveMetrics(
-      screenSize: size,
-      scaleWidth: sw,
-      scaleHeight: sh,
-      scaleText: st,
-      scales: true,
-    );
+    return _policy
+        .derive(
+          designSize: designSize,
+          splitScreenMode: splitScreenMode,
+          minTextAdapt: minTextAdapt,
+          compactWidth: compactWidth,
+          adaptOrientation: adaptOrientation,
+          minScale: minScale,
+          maxScale: maxScale,
+        )
+        .metrics(size);
   }
 
   (double, double, double) get _factors => (scaleWidth, scaleHeight, scaleText);
@@ -174,35 +155,30 @@ final class AdaptiveUnits {
   }
 
   /// Design size sizes are written against.
-  Size get designSize => _designSize;
+  Size get designSize => _policy.designSize;
 
   /// Window width below which sizes scale (`double.infinity`: always).
-  double get compactWidth => _compactWidth;
+  double get compactWidth => _policy.compactWidth;
 
   /// Whether [designSize] swaps width/height when orientation changes.
-  bool get adaptOrientation => _adaptOrientation;
+  bool get adaptOrientation => _policy.adaptOrientation;
 
   /// Minimum scale factor clamp, if any.
-  double? get minScale => _minScale;
+  double? get minScale => _policy.minScale;
 
   /// Maximum scale factor clamp, if any.
-  double? get maxScale => _maxScale;
+  double? get maxScale => _policy.maxScale;
 
   /// True when scaling is active.
   bool get scales {
-    final data = _data;
-    if (data == null) return false;
-    final checkWidth = _adaptOrientation
-        ? math.min(data.size.width, data.size.height)
-        : data.size.width;
-    return checkWidth < _compactWidth;
+    return _data != null && metrics.scales;
   }
 
   /// Window width in logical pixels.
-  double get screenWidth => _data?.size.width ?? _designSize.width;
+  double get screenWidth => _data?.size.width ?? _policy.designSize.width;
 
   /// Window height in logical pixels.
-  double get screenHeight => _data?.size.height ?? _designSize.height;
+  double get screenHeight => _data?.size.height ?? _policy.designSize.height;
 
   /// Physical pixels per logical pixel.
   double get pixelRatio => _data?.devicePixelRatio ?? 1;
@@ -248,6 +224,154 @@ final class AdaptiveUnits {
   double setSp(num fontSize) => metrics.setSp(fontSize);
 }
 
+/// Immutable scaling policy, inherited by nested panes instead of mutating a
+/// process-wide singleton. A new policy can be created for each Flutter view.
+@immutable
+final class AdaptiveScalePolicy {
+  /// Creates an immutable scale policy.
+  const AdaptiveScalePolicy({
+    this.designSize = AdaptiveUnits.defaultSize,
+    this.splitScreenMode = false,
+    this.minTextAdapt = false,
+    this.compactWidth = AdaptiveUnits.defaultCompactWidth,
+    this.adaptOrientation = false,
+    this.minScale,
+    this.maxScale,
+    this.breakpoints = const AdaptiveBreakpoints(),
+  });
+
+  /// Design artboard dimensions.
+  final Size designSize;
+
+  /// Apply the legacy minimum height of 700 logical pixels.
+  final bool splitScreenMode;
+
+  /// Use the smaller width/height factor for typography.
+  final bool minTextAdapt;
+
+  /// Width at which scaling stops (infinity scales all widths).
+  final double compactWidth;
+
+  /// Swap artboard orientation on landscape/portrait changes.
+  final bool adaptOrientation;
+
+  /// Optional lower bound on the scale factors.
+  final double? minScale;
+
+  /// Optional upper bound on the scale factors.
+  final double? maxScale;
+
+  /// Width bands inherited by descendant panes.
+  final AdaptiveBreakpoints breakpoints;
+
+  /// Derives a child policy with only the supplied overrides. Clear inherited
+  /// clamps explicitly when creating a pane with an unrestricted scale.
+  AdaptiveScalePolicy derive({
+    Size? designSize,
+    bool? splitScreenMode,
+    bool? minTextAdapt,
+    double? compactWidth,
+    bool? adaptOrientation,
+    double? minScale,
+    double? maxScale,
+    bool clearMinScale = false,
+    bool clearMaxScale = false,
+    AdaptiveBreakpoints? breakpoints,
+  }) =>
+      AdaptiveScalePolicy(
+        designSize: designSize ?? this.designSize,
+        splitScreenMode: splitScreenMode ?? this.splitScreenMode,
+        minTextAdapt: minTextAdapt ?? this.minTextAdapt,
+        compactWidth: compactWidth ?? this.compactWidth,
+        adaptOrientation: adaptOrientation ?? this.adaptOrientation,
+        minScale: clearMinScale ? minScale : minScale ?? this.minScale,
+        maxScale: clearMaxScale ? maxScale : maxScale ?? this.maxScale,
+        breakpoints: breakpoints ?? this.breakpoints,
+      );
+
+  /// Resolves finite, nonnegative layout constraints independently of
+  /// the legacy singleton.
+  AdaptiveMetrics metrics(Size size) {
+    final lo = minScale ?? 0.0;
+    final hi = maxScale ?? double.infinity;
+    if (!designSize.width.isFinite ||
+        !designSize.height.isFinite ||
+        designSize.width <= 0 ||
+        designSize.height <= 0 ||
+        compactWidth.isNaN ||
+        compactWidth < 0 ||
+        !lo.isFinite ||
+        lo < 0 ||
+        hi.isNaN ||
+        hi < lo ||
+        !size.width.isFinite ||
+        !size.height.isFinite ||
+        size.width < 0 ||
+        size.height < 0 ||
+        !breakpoints.medium.isFinite ||
+        !breakpoints.expanded.isFinite ||
+        !breakpoints.large.isFinite ||
+        !breakpoints.extraLarge.isFinite ||
+        breakpoints.medium <= 0 ||
+        breakpoints.expanded <= breakpoints.medium ||
+        breakpoints.large <= breakpoints.expanded ||
+        breakpoints.extraLarge <= breakpoints.large) {
+      throw ArgumentError('Invalid adaptive size, scale or breakpoint policy');
+    }
+    final width = size.width;
+    final height = size.height;
+    final checkWidth = adaptOrientation ? math.min(width, height) : width;
+    if (checkWidth >= compactWidth) {
+      return AdaptiveMetrics(
+        screenSize: size,
+        scaleWidth: 1,
+        scaleHeight: 1,
+        scaleText: 1,
+        scales: false,
+        breakpoints: breakpoints,
+      );
+    }
+
+    final swap = adaptOrientation &&
+        ((width > height) != (designSize.width > designSize.height));
+    final effectiveDesign =
+        swap ? Size(designSize.height, designSize.width) : designSize;
+    final rawW = width / effectiveDesign.width;
+    final rawH =
+        (splitScreenMode ? math.max(height, 700.0) : height) /
+            effectiveDesign.height;
+    if (!rawW.isFinite || !rawH.isFinite) {
+      throw ArgumentError('Adaptive scale overflow');
+    }
+    final sw = rawW.clamp(lo, hi).toDouble();
+    final sh = rawH.clamp(lo, hi).toDouble();
+    return AdaptiveMetrics(
+      screenSize: size,
+      scaleWidth: sw,
+      scaleHeight: sh,
+      scaleText: minTextAdapt ? math.min(sw, sh) : sw,
+      scales: true,
+      breakpoints: breakpoints,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AdaptiveScalePolicy &&
+      designSize == other.designSize &&
+      splitScreenMode == other.splitScreenMode &&
+      minTextAdapt == other.minTextAdapt &&
+      compactWidth == other.compactWidth &&
+      adaptOrientation == other.adaptOrientation &&
+      minScale == other.minScale &&
+      maxScale == other.maxScale &&
+      breakpoints == other.breakpoints;
+
+  @override
+  int get hashCode => Object.hash(designSize, splitScreenMode, minTextAdapt,
+      compactWidth, adaptOrientation, minScale, maxScale, breakpoints);
+}
+
 /// InheritedWidget providing [AdaptiveMetrics] to [AdaptiveUnits.of] and
 /// `context.w` / `context.h` / `context.r` / `context.sp`.
 class AdaptiveScope extends InheritedWidget {
@@ -255,11 +379,21 @@ class AdaptiveScope extends InheritedWidget {
   const AdaptiveScope({
     super.key,
     required this.metrics,
+    this.policy,
     required super.child,
   });
 
   /// Metrics active in this subtree.
   final AdaptiveMetrics metrics;
+
+  /// Scope-local policy, if provided. Custom scopes that only supply metrics
+  /// continue to work and fall back to the legacy global policy for panes.
+  final AdaptiveScalePolicy? policy;
+
+  /// Nearest policy, or the legacy fallback outside an adaptive app.
+  static AdaptiveScalePolicy policyOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AdaptiveScope>()?.policy ??
+      AdaptiveUnits().policy;
 
   /// Returns the nearest [AdaptiveMetrics] above [context], if any.
   static AdaptiveMetrics? maybeOf(BuildContext context) =>
@@ -267,5 +401,5 @@ class AdaptiveScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AdaptiveScope oldWidget) =>
-      metrics != oldWidget.metrics;
+      metrics != oldWidget.metrics || policy != oldWidget.policy;
 }

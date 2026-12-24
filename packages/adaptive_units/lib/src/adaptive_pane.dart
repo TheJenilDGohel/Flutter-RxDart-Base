@@ -22,6 +22,9 @@ class AdaptivePane extends StatelessWidget {
     this.adaptOrientation,
     this.minScale,
     this.maxScale,
+    this.clearMinScale = false,
+    this.clearMaxScale = false,
+    this.breakpoints,
   }) : assert(builder != null || child != null, 'Give builder or child.');
 
   /// Builds the subtree with a [BuildContext] scoped to this container's size.
@@ -51,31 +54,48 @@ class AdaptivePane extends StatelessWidget {
   /// Optional override for `maxScale`.
   final double? maxScale;
 
+  /// Clear the inherited lower clamp when no [minScale] is specified.
+  final bool clearMinScale;
+
+  /// Clear the inherited upper clamp when no [maxScale] is specified.
+  final bool clearMaxScale;
+
+  /// Optional replacement width bands for this pane and its descendants.
+  final AdaptiveBreakpoints? breakpoints;
+
   @override
   Widget build(BuildContext context) {
+    final inherited = AdaptiveScope.policyOf(context);
+    final parentMetrics = AdaptiveScope.maybeOf(context);
+    final policy = inherited.derive(
+      designSize: designSize,
+      splitScreenMode: splitScreenMode,
+      minTextAdapt: minTextAdapt,
+      compactWidth: compactWidth,
+      adaptOrientation: adaptOrientation,
+      minScale: minScale,
+      maxScale: maxScale,
+      clearMinScale: clearMinScale,
+      clearMaxScale: clearMaxScale,
+      breakpoints: breakpoints,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final fallback =
-            MediaQuery.maybeSizeOf(context) ?? AdaptiveUnits.defaultSize;
+            parentMetrics?.screenSize ??
+                MediaQuery.maybeSizeOf(context) ??
+                AdaptiveUnits.defaultSize;
         final width =
             constraints.hasBoundedWidth ? constraints.maxWidth : fallback.width;
         final height = constraints.hasBoundedHeight
             ? constraints.maxHeight
             : fallback.height;
 
-        final metrics = AdaptiveUnits().computeMetrics(
-          Size(width, height),
-          designSize: designSize,
-          splitScreenMode: splitScreenMode,
-          minTextAdapt: minTextAdapt,
-          compactWidth: compactWidth,
-          adaptOrientation: adaptOrientation,
-          minScale: minScale,
-          maxScale: maxScale,
-        );
+        final metrics = policy.metrics(Size(width, height));
 
         return AdaptiveScope(
           metrics: metrics,
+          policy: policy,
           child: builder == null
               ? child!
               : Builder(builder: (inner) => builder!(inner, child)),

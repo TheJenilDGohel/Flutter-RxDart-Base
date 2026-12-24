@@ -1,0 +1,33 @@
+# Adaptive units market and regression review
+
+Reviewed public package documentation and the current package source. The goal
+is responsive sizing and layout primitives, not a Material app framework.
+
+| Package | Public capabilities reviewed | Decision |
+|---|---|---|
+| [flutter_screenutil](https://pub.dev/packages/flutter_screenutil) | Artboard units, orientation/scale control, selected widget rebuilds | Keep numeric migration API; use independent contexts and targeted rebuild option; verify accessibility and clamp switching. |
+| [flutter_screenutil_plus](https://pub.dev/packages/flutter_screenutil_plus) | Nested LayoutScope, breakpoints, size classes, autoRebuild, adaptive grid | Match core container inheritance, reusable values, custom width bands, height classes, and grid via widgets-only primitives; no Material dependency. |
+| [responsive_framework](https://pub.dev/packages/responsive_framework) | Responsive breakpoints, adaptive row/column and scaled box layouts | Existing row/column and max-width wrappers remain; custom thresholds make them useful beyond default M3 bands. |
+| [sizer](https://pub.dev/packages/sizer) | Device/orientation and percentage sizing, safe-area sizing conventions | Keep existing fraction semantics and context-scoped orientation; don't reassign existing .sw/.sh meanings. Use Flutter SafeArea for insets. |
+| [flutter_adaptive_scaffold](https://pub.dev/packages/flutter_adaptive_scaffold) | Navigation and slot-based adaptive shell | Leave navigation orchestration to application/Material libraries; preserve widgets-only focus. |
+
+[Flutter's adaptive design guidance](https://docs.flutter.dev/ui/adaptive-responsive)
+motivates measuring actual local constraints and leaving usable navigation,
+input, and display-feature decisions to the app. This package does not claim
+automatic hinge obstruction handling or replace native accessibility support.
+
+Regression priorities: policy switches (including null clamping), nested and
+sibling scopes, independent roots, unbounded axes, custom threshold boundaries,
+small grid widths, context-only rebuilds, previous const-widget behavior, keyboard
+and OS text scaling. Concurrent roots cannot share context-free numeric values:
+the single legacy global remains for compatibility; independent roots use
+`legacyGlobal: false` and context APIs.
+
+Dart 4: do not change the upper SDK constraint or claim compatibility before an
+official compatible Flutter/Dart 4 toolchain is released and tested. This
+proposal uses existing Dart 3 language features, no deprecated JS interop and
+no new runtime dependencies.
+
+The minimum declared SDK and example requirements must be checked on actual
+supported toolchains, not inferred from source. Keep release and publishing
+gates separate from this draft.

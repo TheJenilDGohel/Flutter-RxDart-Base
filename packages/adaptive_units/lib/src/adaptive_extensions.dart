@@ -91,12 +91,15 @@ extension AdaptiveContextExtension on BuildContext {
     T? large,
     T? extraLarge,
   }) =>
-      switch (adaptive.breakpoint) {
-        AdaptiveBreakpoint.compact => compact,
-        AdaptiveBreakpoint.medium => medium ?? compact,
-        AdaptiveBreakpoint.expanded => expanded ?? medium ?? compact,
-        AdaptiveBreakpoint.large => large ?? expanded ?? medium ?? compact,
-        AdaptiveBreakpoint.extraLarge =>
-          extraLarge ?? large ?? expanded ?? medium ?? compact,
-      };
+      AdaptiveValues<T>(
+        compact: compact,
+        medium: medium,
+        expanded: expanded,
+        large: large,
+        extraLarge: extraLarge,
+      ).resolve(adaptive.breakpoint);
+
+  /// Resolve reusable breakpoint [values] against the nearest scope.
+  T adaptiveValue<T>(AdaptiveValues<T> values) =>
+      values.resolve(adaptive.breakpoint);
 }
