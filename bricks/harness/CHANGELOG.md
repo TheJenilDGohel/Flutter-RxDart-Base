@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.0
+
+- Add analyzer-enforced Golden Rule 16: direct feature layer dependency boundaries, with real generated-app bad-import and valid-scope checks.
+
 ## 3.3.0
 
 - Add opt-in intent verification: a reviewer-pinned baseline contains scope and acceptance tests; check committed, staged, worktree and untracked paths, reject changed approval files, and execute exact named acceptance tests. Keep the ordinary verification gate unchanged.

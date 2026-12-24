@@ -8,7 +8,7 @@ description: Builds a new screen or user flow end to end on this Flutter Redux +
 Spec, scaffold, fill in from the network up, green gate. Rules: `AGENTS.md` §2. Don't skip steps for a small request: the shortcuts are where agent-written features break.
 
 ## 0. Check existing features
-Check `lib/features/` and `lib/utils/router/app_router.dart` for related features and routes: extend one instead of creating a near-duplicate.
+Check `lib/features/` and `lib/utils/router/app_router.dart` for related features and routes: extend one instead of creating a near-duplicate. Direct dependencies must follow Golden Rule 16; share capabilities outside feature directories rather than importing another feature.
 
 ## 1. Contract and spec
 No contract (`AGENTS.md` §3) → stop and ask for a sample response; an invented shape passes the generated tests and fails on the first real request. Then write `specs/<feature>.md`, under ~30 lines:

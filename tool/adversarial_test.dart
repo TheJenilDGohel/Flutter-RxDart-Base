@@ -174,6 +174,48 @@ Future<void> main() async {
         workingDirectory: tempDir.path);
     check('Initial scaffold passes verify --fast', initialFast.exitCode == 0);
 
+    // Validate the actual generated Git pin, not just the workspace override.
+    // The probe is valid Dart; only the new architecture rule should reject it.
+    final pin = RegExp(r'ref:\s*([a-f0-9]{40})').firstMatch(optionsContent);
+    if (pin == null) {
+      throw StateError('Generated plugin pin must be immutable.');
+    }
+    print('Testing generated analyzer plugin pin: ${pin.group(1)}');
+    final localOptions = generatedOptions.readAsStringSync();
+    final boundaryProbe = File(p.join(tempDir.path,
+        'lib/features/adversarial_feature/boundary_probe_page.dart'));
+    try {
+      generatedOptions.writeAsStringSync(optionsContent);
+      final cleanPin = await _run(
+          'analyze valid feature with generated Git pin',
+          'flutter',
+          ['analyze', '--fatal-infos'],
+          workingDirectory: tempDir.path,
+          failOnError: false);
+      check('Generated Git pin accepts valid feature', cleanPin.exitCode == 0,
+          '${cleanPin.stdout}\n${cleanPin.stderr}');
+      boundaryProbe
+          .writeAsStringSync("import 'repo/adversarial_feature_repo.dart';\n"
+              'Object boundaryProbe() => AdversarialFeatureRepo();\n');
+      final rejected = await _run(
+          'analyze forbidden UI-to-repository edge with generated Git pin',
+          'flutter',
+          ['analyze', '--fatal-infos'],
+          workingDirectory: tempDir.path,
+          failOnError: false);
+      final output = '${rejected.stdout}\n${rejected.stderr}';
+      check(
+          'Generated Git pin rejects the forbidden import at its source line',
+          rejected.exitCode != 0 &&
+              output.split('\n').any((line) =>
+                  line.contains('boundary_probe_page.dart') &&
+                  line.contains('feature_layer_boundaries')),
+          output.trim());
+    } finally {
+      if (boundaryProbe.existsSync()) boundaryProbe.deleteSync();
+      generatedOptions.writeAsStringSync(localOptions);
+    }
+
     // ── ADVERSARIAL CHECK 1: Cursor Rules Portability ───────────
     print(
         '\n[Adversarial 1] Checking Cursor path-scoped rules in generated app...');
