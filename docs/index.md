@@ -1,125 +1,119 @@
+---
+seo_title: "Flutter RxDart Base | Flutter architecture starter"
+description: "Generate a Flutter app with Redux session state, RxDart BLoCs, Dio networking, Mason scaffolding and analyzer guardrails. Explore the showcase and build a feature."
+---
+
+<div class="rx-hero" markdown="1">
+<div class="rx-eyebrow">Framework · architecture starter · open source</div>
+
 # Flutter RxDart Base
 
-Generate a Flutter app with one fixed architecture (Redux for the session, one RxDart BLoC per screen, Dio for networking), lint rules that enforce it, and an AI agent harness that teaches coding agents to follow it.
+**One way to build a Flutter feature, from state to network to tests.**
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.8%2B-02569B?logo=flutter)](https://flutter.dev)
-[![Mason](https://img.shields.io/badge/Mason-bricks-blue)](https://pub.dev/packages/mason_cli)
-[![Lints](https://img.shields.io/badge/architecture-analyzer_enforced-green)](packages/redux_rxdart_lints.md)
+Generate an app with Redux for persisted session data, RxDart BLoCs for screen state, Dio for transport, Mason scaffolding and Dart analyzer guardrails. Start with the showcase app, then scaffold your first real screen.
 
----
+<div class="rx-status" aria-label="Repository versions"><span>Project 2.2.1</span><span>BLoC 1.3.2</span><span>Harness 3.2.1</span><span>Flutter ≥ 3.47.8</span></div>
+
+[Get started](getting-started.md){ .md-button .md-button--primary }
+[Explore architecture](architecture.md){ .md-button }
+</div>
 
 ## Quick start
 
+Use Flutter **3.47.8 or newer** (Dart 3.13.7 minimum). The repository pins Flutter 3.50.0 in FVM and tests both versions in CI. Start in a new app, not an existing production app.
+
 ```bash
-# 0. Prerequisites: Flutter >= 3.47.8 (Dart >= 3.13.7) and Mason CLI
 dart pub global activate mason_cli
-
-# 1. Install the bricks (once per machine)
 mason add -g project --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/project
-mason add -g bloc    --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
+mason add -g bloc --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/bloc
 mason add -g harness --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/harness
-
-# 2. Create an app and apply the architecture
-flutter create my_app && cd my_app
-mason make project      # asks for the project name, app ids, harness (Y) and secure storage (N)
-
-# 3. Add a screen: scaffolds the feature (then add its GoRoute in app_router.dart)
-mason make bloc --feature_name profile
-
-# 4. Check everything: format, analyze, architecture lints, tests
-dart scripts/agent/verify.dart
+flutter create my_app
+cd my_app
+mason make project
+flutter run
 ```
 
-`flutter run` works straight away and opens a showcase screen. Without the harness, use `mason make bloc` and add the route by hand.
+The showcase screen is your first checkpoint. Follow the [complete getting started guide](getting-started.md) to scaffold a feature, add its route and verify it.
 
----
+<div class="rx-cards" markdown="1">
+<div class="rx-card" markdown="1">
+**First feature**
+
+Build, wire and test a generated profile screen. [Walk through a real scaffold →](guides/first-feature.md)
+</div>
+<div class="rx-card" markdown="1">
+**Choose the right state**
+
+Understand Redux vs BLoC vs a shared stream. [State ownership →](guides/state.md)
+</div>
+<div class="rx-card" markdown="1">
+**Networking without surprises**
+
+Follow the actual Dio chain, cancellation and typed errors. [Networking guide →](guides/networking.md)
+</div>
+<div class="rx-card" markdown="1">
+**Debug and ship**
+
+Find fixes for generator, analyzer and test failures. [Troubleshooting →](guides/troubleshooting.md)
+</div>
+</div>
 
 ## What's in the box
 
-| | Version | How you use it | What it gives you |
-|---|---|---|---|
-| [`project`](bricks/project.md) | `2.2.1` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed errors, go_router, design tokens and window size classes, UI kit, l10n (en, hi), showcase screen, Day-1 README, starter CI |
-| [`bloc`](bricks/bloc.md) | `1.3.2` | `mason make bloc`, once per screen | BLoC, repo, model, page, content widget and 10 BLoC tests |
-| [`harness`](bricks/harness.md) | `3.2.1` | installed by `project` | `AGENTS.md`, 7 progressive-disclosure skills, opt-in `ai_tool`, `.claude/settings.json` guardrails, `specs/`, `verify.dart` |
-| [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) | `0.6.1` | wired in by `project` | Turns eight golden rules into analyzer diagnostics |
-| [`adaptive_units`](packages/adaptive_units.md) | `0.0.1-beta.1` | dependency of `project` | Any-screen responsive sizing, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth` |
-| [`snap_logger`](packages/snap_logger.md) | `1.0.0` | dependency of `project` | Snappy console logs, Dio network interceptor with cURL, safe Android printing |
+Versions below are the current repository manifests, not a promise that every package has a pub.dev release.
 
----
+| Component | Version | Purpose |
+| --- | --- | --- |
+| [Project brick](bricks/project.md) | 2.2.1 | App setup, Redux, Dio, routing, localization, UI kit and showcase |
+| [BLoC brick](bricks/bloc.md) | 1.3.2 | Feature folders, BLoC, repository, model, page and 10 test cases |
+| [Harness brick](bricks/harness.md) | 3.2.1 | Agent contract, skills, specs, MCP config and verification gate |
+| [Snap Logger](packages/snap_logger.md) | 0.0.3 | Structured logs and Dio inspection; [pub.dev](https://pub.dev/packages/snap_logger) |
+| [Adaptive Units](packages/adaptive_units.md) | 0.0.1-beta.1 | Responsive sizing, adaptive panes and layout |
+| [Redux RxDart Lints](packages/redux_rxdart_lints.md) | 0.6.3 | Eight analyzer rules; Git/path plugin, not a pub.dev release in this checkout |
 
 ## The architecture in one minute
 
-- **Redux holds only the session**: auth token, user data, locale. It's persisted and survives restarts. Nothing else goes there.
-- **Each screen has one RxDart BLoC** for everything it shows: fetching, forms, search, paging. The page creates it and disposes it.
-- **Dio does the networking** behind `ApiBaseHelper`, through a fixed chain: auth → platform → retry → error mapping. Every failure is a typed `ApiException`, and screens receive a sealed `ApiResponse<T>` (initial, loading, success, or error with retry).
+<div class="rx-flow" aria-label="Widget renders BLoC stream; BLoC calls a repository; repository calls ApiBaseHelper; Dio performs HTTP">
+  <span>Widget</span><b>→</b><span>RxDart BLoC</span><b>→</b><span>Repo</span><b>→</b><span>ApiBaseHelper</span><b>→</b><span>Dio</span>
+</div>
 
-```
-Page ──stream──▶ BLoC ──await──▶ Repo ──▶ ApiBaseHelper ──▶ Dio + interceptors
-                 parses JSON     returns the raw Map
-Page dispatches to Redux only when the session changes (sign-in, profile, logout)
-```
+- **Redux:** only the persisted token, user data and locale.
+- **Domain service:** a shared in-memory stream when multiple screens need the same reactive value.
+- **BLoC:** a screen's transient fetching, form, paging and search state.
+- **Repository:** transport only; returns a raw map. BLoC parses the model and exposes a stream that widgets render through `AppResponseBuilder`.
 
-A feature is one folder:
+[Architecture reference](architecture.md) · [State ownership guide](guides/state.md) · [Network contract](guides/networking.md)
 
-```
-lib/features/profile/
-├── bloc/profile_bloc.dart              # state and logic; public streams end in $
-├── repo/profile_repo.dart              # HTTP only, returns the raw Map
-├── model/profile_model.dart            # defensive fromJson
-├── widgets/profile_content_widget.dart # draws the parsed model
-└── profile_page.dart                   # owns the BLoC, renders with AppResponseBuilder
-```
+## AI agent harness { #the-opinionated-ai-agent-setup-harness-v310 }
 
-The architecture lints (in the IDE and in `verify.dart`) reject parsing in repos, `setState` in feature widgets, RxDart in widgets, and ScreenUtil sizes in private widgets. All 15 golden rules are in the generated `AGENTS.md`, and the design is explained in [Architecture](architecture.md).
+The optional harness is a set of files generated into your app, not a separate subscription or hosted agent.
 
----
+### 1. Progressive-disclosure skills & path-scoped rules { #1-progressive-disclosure-skills-path-scoped-rules }
 
-## The Opinionated AI Agent Setup (Harness v3.1.0)
+Seven task skills in `.agents/skills/`, editor entry points and path-specific rules teach the architecture. Only the relevant skill needs loading.
 
-This repository couples architecture with a lean **AI Agent Harness** built around **one generalist agent + progressive-disclosure skills** (no subagent spawning tax, no TypeScript hook plugins, no external test binaries):
+### 2. Flutter-native testing { #2-flutter-native-testing-test-integration_test }
 
-### 1. 🎯 Progressive-Disclosure Skills & Path-Scoped Rules
-- **Skills (`.agents/skills/`)**: Portable `agentskills.io` skills (`add-feature`, `add-endpoint`, `manage-state`, `build-ui`, `write-tests`, `fix-bug`, `evolve-harness`, `flutter-senior-dev`) load only when matching tasks run.
-- **Path-Scoped Rules (`.claude/rules/`, `.cursor/rules/`)**: Layer standards (`bloc`, `ui`, `endpoints`, `testing`) cost **0 baseline tokens** and load only when matching paths are edited.
+Use `flutter test` for unit, BLoC and widget tests; author integration journeys in `integration_test/`. The generated `verify.dart` runs the local quality gate.
 
-### 2. 🧪 Flutter-Native Testing (`test/` + `integration_test/`)
-Replaces external device-test binaries with standard `flutter test` for unit/BLoC/widget tests and Flutter's `integration_test/` package for end-to-end user journeys.
+### 3. Production repository recipes { #3-production-repository-recipes }
 
-### 3. 📚 Production Repository Recipes
-Codifies production-grade patterns in `.agents/skills/add-endpoint/repo-recipes.md`:
-- Standard CRUD with defensive query filtering (`_sanitizeFilters`).
-- Capability mixins (`SoftDeletableRepoMixin`, `ActiveToggleRepoMixin`).
-- Multipart file and media uploads (`UploadMediaRepoMixin`).
-- Bulk and unpaginated fetches (`all=true` with batching fallback).
-- Binary streaming and PDF document downloads.
-- Cache-aside repositories with in-memory TTL.
+The harness includes recipes for API contracts, CRUD, pagination, uploads, cancellation and opt-in network behavior. [Recipes and testing](guides/recipes.md) points to their actual source.
 
-### 4. 📋 Git-Tracked Task Specs (`specs/`)
-Replaces markdown memory files with `specs/<feature>.md` acceptance criteria (see `specs/README.md`) and `git log` for history — zero merge conflicts and zero bookkeeping tax.
+### 4. Git-tracked task specs { #4-git-tracked-task-specs-specs }
 
-Try: *"Add a profile screen for `GET /me`; the Postman collection is in `docs/`."* More in [the harness docs](bricks/harness.md).
-
----
+Define acceptance criteria in `specs/<feature>.md`, scaffold with Mason, wire the route, and verify. [Harness reference](bricks/harness.md) explains the generated paths.
 
 ## Upgrading the harness in an app
 
-```bash
-dart scripts/agent/upgrade.dart
-```
-
-It renders the latest release, updates only harness files, and keeps your memory, lessons, own scripts and project rules. On 1.7.0 or older, install the new `upgrade.dart` first; see [Upgrading from 1.7.0 or older](bricks/harness.md#upgrading-from-170-or-older).
-
----
+Current harness 3.2.1 ships `scripts/agent/verify.dart`, not the older automatic `upgrade.dart` or `wire_route.dart` utilities. Compare generated changes in a new Git branch and merge selectively. See [Compatibility & upgrades](compatibility.md).
 
 ## Documentation
 
-- [Architecture](architecture.md): layers, the state rule, networking, trade-offs
-- Bricks: [`project`](bricks/project.md) · [`bloc`](bricks/bloc.md) · [`harness`](bricks/harness.md) · lints: [`redux_rxdart_lints`](packages/redux_rxdart_lints.md)
-- [AI harness research](ai-harness-rnd.md): why the harness works the way it does
-- [Roadmap](roadmap.md) · [Contributing](contributing.md)
+Browse the tabs above, or use the [getting started guide](getting-started.md), [architecture reference](architecture.md), [package docs](packages/snap_logger.md) and [troubleshooting](guides/troubleshooting.md).
 
 ## Contributing
 
-Every template change bumps its brick's version and CHANGELOG, and CI generates a real app to test it: see [Contributing](contributing.md). AI agents working on this repository should use the `base-maintainer` skill in `.agents/skills/base-maintainer/`.
+Read [maintainer rules](contributing.md). Repository changes are tested through CI; app-specific changes belong in the app generated from the base.
 
-Released under the [MIT License](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/LICENSE).
+[MIT License](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/LICENSE)

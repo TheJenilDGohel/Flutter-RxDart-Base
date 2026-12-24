@@ -1,3 +1,8 @@
+---
+seo_title: "Mason project brick for Flutter apps"
+description: "Scaffold the Flutter RxDart Base architecture onto an existing Flutter project using Mason, including configuration, generated files and verification."
+---
+
 # `project` Brick
 
 Scaffolds a complete, production-grade Flutter architecture onto an **already-created** Flutter project.
@@ -22,6 +27,7 @@ mason make project
 | `android_package_name` | String | Android reverse-domain package identifier | `com.example.myapp` |
 | `ios_bundle_id` | String | iOS bundle identifier (defaults to `android_package_name` if blank) | `com.example.myapp` |
 | `include_harness` | Boolean | Scaffold the [AI Agent Harness](harness.md) (`AGENTS.md`, `CLAUDE.md`, `scripts/agent/`, analyzer-enforced golden rules) | `true` (default) |
+| `include_secure_storage` | Boolean | Generate platform-protected credential storage | `false` (default) |
 
 ---
 
@@ -37,20 +43,20 @@ mason make project
 - **`lib/features/`**: The home for your actual app features (generated via `mason make bloc`).
 - **`lib/services/`**: Notification and device info stubs.
 - **`lib/l10n/`**: Localization setup (`app_en.arb`, `app_hi.arb`, `l10n.yaml`).
-- **`lib/main.dart`**: Complete entry point with Redux hydration, `MaterialApp.router` on `AppRouter.router` (go_router), `adaptive_units`' `ScreenUtilInit` (phone design below 600dp, 1:1 above, rebuilds on resize), and Toastification. Material widgets come from `material_ui` (`package:material_ui/material_ui.dart`), the package Flutter is moving them into.
+- **`lib/main.dart`**: Complete entry point with Redux hydration, `MaterialApp.router` on `AppRouter.router` (go_router), `adaptive_units`' `AdaptiveUnitsApp` (phone design below 600dp, 1:1 above, rebuilds on resize), and Toastification. Material widgets come from `material_ui` (`package:material_ui/material_ui.dart`), the package Flutter is moving them into.
 
 ---
 
 ## ⚙️ Hook Execution Summary
 
-All dependencies (`dio`, `redux`, `rxdart`, `flutter_localizations`, `generate: true`,
-dev-deps like `change_app_package_name`, etc.) ship pre-declared in `__brick__/pubspec.yaml` —
-no dependency injection happens at generation time.
+Dependencies such as `dio`, `redux`, `rxdart`, `flutter_localizations`, and the one-shot package rename dev-dependency ship pre-declared in `__brick__/pubspec.yaml`.
+The hook can insert local package overrides for workspace development when sibling package directories exist; otherwise the declared Git dependencies are used.
 
 ### `post_gen.dart`
 - Runs `flutter pub get`.
 - Runs `flutter gen-l10n` to generate localization classes from the scaffolded ARB files.
 - When `android/` exists, runs package rename via `change_app_package_name` using `android_package_name`.
+- Attempts to remove the one-shot `change_app_package_name` development dependency after use.
 - When `ios/` exists, updates `PRODUCT_BUNDLE_IDENTIFIER` in `ios/Runner.xcodeproj/project.pbxproj` (or warns if missing). Web/desktop-only projects skip mobile-only steps cleanly.
 - If `include_harness` is true (default), runs `mason make harness --project_name <name>` to
   scaffold the AI Agent Harness. Non-fatal if it fails — prints a note that it can be installed

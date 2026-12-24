@@ -1,4 +1,12 @@
+---
+seo_title: "Historical Flutter RxDart Base roadmap"
+description: "Review the October 2026 improvement roadmap and planned architecture work as a historical snapshot, with links to current compatibility and implementation guidance."
+---
+
 # Improvement Roadmap
+
+!!! note "Historical roadmap snapshot"
+    The dated roadmap below preserves project history and intentions, not a statement that every listed utility or feature is still shipped. Use the [current compatibility notes](compatibility.md) and [architecture](architecture.md) for source-backed behavior.
 
 Status (2026-10-03): **Phases 0–6 done; Phase 7 mostly done** (open: `PATCH`, Windows path hardening). Phases 8–11 are tracked below. AI-harness work has its own roadmap in [AI Harness R&D](ai-harness-rnd.md).
 

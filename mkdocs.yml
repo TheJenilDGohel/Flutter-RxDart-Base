@@ -1,34 +1,62 @@
-﻿site_name: Flutter-RxDart-Base
-site_description: A production-grade Mason Workspace for bootstrapping robust Flutter applications using a high-performance Hybrid State Management Architecture.
+site_name: Flutter RxDart Base
+site_description: A Flutter architecture starter with Redux session state, RxDart BLoCs, Dio, Mason bricks and analyzer guardrails.
 site_author: Jenil D Gohel
+site_url: https://thejenildgohel.github.io/Flutter-RxDart-Base/
 repo_name: TheJenilDGohel/Flutter-RxDart-Base
 repo_url: https://github.com/TheJenilDGohel/Flutter-RxDart-Base
-edit_uri: edit/main/
+edit_uri: edit/main/docs/
+use_directory_urls: true
+strict: true
 
 theme:
   name: material
+  custom_dir: docs_theme
+  logo: assets/brand-icon.png
+  favicon: assets/brand-icon.png
+  font: false
+  icon:
+    repo: fontawesome/brands/github
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
+    - navigation.footer
     - navigation.top
     - navigation.tracking
+    - toc.follow
     - search.suggest
     - search.highlight
     - search.share
     - content.code.copy
+    - content.action.edit
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: black
+      accent: cyan
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: black
+      accent: cyan
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
 
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.highlight:
@@ -39,16 +67,36 @@ markdown_extensions:
   - pymdownx.snippets
   - tables
 
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
 nav:
-  - Home: index.md
-  - Architecture Guide: architecture.md
+  - Overview:
+      - Home: index.md
+      - Get started: getting-started.md
+      - Compatibility & upgrades: compatibility.md
+  - Architecture:
+      - Design reference: architecture.md
+      - State ownership: guides/state.md
+      - Networking & errors: guides/networking.md
+      - Build a feature: guides/first-feature.md
   - Bricks:
       - Project: bricks/project.md
       - BLoC: bricks/bloc.md
-      - Harness: bricks/harness.md
+      - AI agent harness: bricks/harness.md
   - Packages:
-      - Redux RxDart Lints: packages/redux_rxdart_lints.md
+      - Snap Logger: packages/snap_logger.md
       - Adaptive Units: packages/adaptive_units.md
-  - AI Harness R&D: ai-harness-rnd.md
-  - Roadmap: roadmap.md
-  - Contributing: contributing.md
+      - Redux RxDart Lints: packages/redux_rxdart_lints.md
+  - Guides:
+      - Recipes & testing: guides/recipes.md
+      - Troubleshooting: guides/troubleshooting.md
+  - Project:
+      - Contributing: contributing.md
+      - Research history: ai-harness-rnd.md
+      - Roadmap: roadmap.md

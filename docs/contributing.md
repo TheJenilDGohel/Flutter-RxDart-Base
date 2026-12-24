@@ -1,3 +1,8 @@
+---
+seo_title: "Contributing to Flutter RxDart Base"
+description: "Follow the repository's maintenance rules for brick versions, changelogs, package checks, documentation and verification before contributing changes."
+---
+
 # Maintainer Rules
 
 Rules for changing this workspace: `bricks/project`, `bricks/bloc`, `bricks/harness`,
@@ -56,27 +61,19 @@ analyzer-enforced.
 
 ## 5. Verify before committing
 
+For a documentation-only change, run `dart run tool/docs_check.dart` and the MkDocs site build (`mkdocs build --strict`). The CI change filter runs the relevant checks; app generation, package and harness behavior changes have deeper gates.
+
 - **Docs & Link Integrity**: Run `dart run tool/docs_check.dart` from the repository root. Validates that all relative links and cross-references in `README.md`, `docs/`, and brick documentation resolve to real files.
 - **Full E2E Smoke Test**: Run `dart run tool/smoke.dart` from the repository root. Exercises the full end-to-end flow: `flutter create` -> `mason make project` -> `mason make bloc` -> `dart format` -> `flutter analyze` -> `flutter test`.
 - **Linter Package Analysis**: Run `dart analyze --fatal-infos` inside `packages/redux_rxdart_lints/`.
 - **Formatting & Analysis**: Run `dart format --set-exit-if-changed .` and `dart analyze` across all touched packages and hook directories (`bricks/*/hooks/`).
-- **Harness checks**: `dart run tool/harness_check.dart` (docs name only generated paths, types
-  and lint rules; skills are consistent), `dart run tool/eval.dart` (budget, mods wired and
-  enabled, the root marketplace serves the brick's mods), `dart run tool/test_harness_upgrade.dart`,
-  `dart run tool/test_harness_learn.dart` and `dart run tool/test_harness_budget.dart` (the real
-  scripts, end to end), and `dart run tool/adversarial_test.dart` (a generated app survives
-  hostile edits and passes `verify.dart`).
-- **Claude Code mods**: `claude plugin test` and `claude plugin validate --strict .` in each
-  `bricks/harness/__brick__/.claude/plugins/<mod>/`, and `claude plugin validate --strict .` for
-  the root and brick marketplaces (CI job `claude-mods` runs them too; run them locally before pushing a mod change).
-  The root `.claude-plugin/marketplace.json` points at the brick's folders: never copy a mod.
-- If you change `wire_route.dart` or a hook's file-injection logic, dry-run it against the real
-  templates in a scratch copy before trusting the regex — don't assume it's correct from reading
-  it. (Silent no-ops in generated/injected files are the failure mode to watch for.)
+- **Harness checks**: `dart run tool/harness_check.dart`, `dart run tool/eval.dart`, `dart run tool/adversarial_test.dart` and `dart run tool/version_gate.dart origin/main` when relevant. Run full smoke generation for changed templates.
+- For hook or file-injection changes, dry-run the actual templates in a scratch app. Never assume that a successful string substitution guarantees correct generated files.
+- The current harness contains seven skills and the lean verification gate. Earlier harness-upgrade/lesson scripts and Claude mod tooling mentioned in history are not in the current source tree.
 
 ### Harness skills
 
-The harness ships eight [Agent Skills](https://agentskills.io) in
+The harness ships seven [Agent Skills](https://agentskills.io) in
 `bricks/harness/__brick__/.agents/skills/`, each with a Claude Code entry point in `.claude/skills/`.
 Agents follow them literally, so:
 
@@ -92,14 +89,8 @@ Agents follow them literally, so:
 - **Frontmatter.** `name` equals the folder, lowercase-hyphenated, at most 64 characters;
   `description` at most 1024 characters and says what the skill does *and when to use it*. The
   `.claude/skills/<name>/SKILL.md` entry point copies both verbatim.
-- **Adding, renaming or removing a skill** changes `managed_skills` in
-  `bricks/harness/__brick__/.harness/version.json`, which `upgrade.dart` uses to replace shipped skills
-  and remove ones no longer shipped. Never touch project-owned files: `.harness/` and everything
-  below the `harness:project-rules` marker.
-- **Lessons from apps.** Projects promote harness-level lessons with the `upstream` target, and
-  `learn.dart upstream` prints them. Verify each against the bricks, fix it where it belongs (skill
-  text, recipe, template, lint rule), and bump the harness like any other change. The
-  `base-maintainer` skill (`.agents/skills/base-maintainer/`) walks through it.
+- **Adding, renaming or removing a skill**: update its corresponding entry point and contract, run harness checks and smoke tests, and preserve project-owned files below the `harness:project-rules` marker.
+- **Lessons from apps**: describe a reproducible gap and verify it against the current bricks. Fix the narrowest durable source (skill, template, recipe or lint), then follow the maintainer versioning and verification rules.
 
 ## 6. URLs point at one canonical org
 

@@ -1,3 +1,8 @@
+---
+seo_title: "Mason BLoC brick for Flutter features"
+description: "Generate a feature folder, RxDart BLoC, transport repository, model, page and unit tests using the current BLoC Mason brick."
+---
+
 # `bloc` Brick
 
 Generates a feature folder under `lib/features/` that already follows the Golden Rules: an RxDart BLoC with `fetch({bool refresh})`, a transport-only repository, a defensively parsed model, a page bound through `AppResponseBuilder`, and unit tests for every state transition.
@@ -52,13 +57,7 @@ All generated files are formatted by the `post_gen` hook, so the harness quality
 
 ## 🔌 Wiring the Route
 
-If the [`harness` brick](harness.md) is installed, skip `mason make bloc` entirely and
-run one command instead — it scaffolds the feature (if missing) *and* wires the route:
-
-```bash
-dart scripts/agent/wire_route.dart <feature_name> [route_path]
-```
-
+Run `mason make bloc` first, then register the path constant and `GoRoute` in the existing router. The current harness does not ship the older `wire_route.dart` helper; follow the [manual route example](../guides/first-feature.md#2-register-the-route). Adapt the generated endpoint and model to your backend contract.
 ---
 
 See [`CHANGELOG.md`](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/bricks/bloc/CHANGELOG.md) for version history.

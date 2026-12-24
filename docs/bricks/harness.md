@@ -1,3 +1,8 @@
+---
+seo_title: "AI coding agent harness for Flutter"
+description: "Install the Mason harness, inspect its agent skills and architecture rules, use verification tooling and upgrade the harness in an existing Flutter app."
+---
+
 # `harness` Brick
 
 Makes AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI, ...) build your app the way this architecture expects without token bloat or meta-framework ceremony. Installed by `project` when `include_harness` is on (the default), or on its own:
@@ -46,6 +51,14 @@ Codex, Gemini CLI and OpenCode read `.agents/skills/`. Claude Code reads `.claud
 End-to-end user journeys use Flutter's built-in `integration_test` package instead of external device-test binaries:
 - Flows live in `integration_test/` and run with `flutter test integration_test/`.
 - Guided by `.agents/skills/write-tests/SKILL.md`.
+
+## Upgrade guidance
+
+The current harness ships `verify.dart` and skill files. To upgrade an existing app, compare the generated harness files in a throwaway app with the project's files, preserving your project rules and settings.
+
+### Upgrading from 1.7.0 or older
+
+The historical upgrade script and learning loop are not shipped in the current source tree. Do not assume a previous app can upgrade automatically; follow [compatibility and upgrades](../compatibility.md) and review the diff before replacing files.
 
 ---
 

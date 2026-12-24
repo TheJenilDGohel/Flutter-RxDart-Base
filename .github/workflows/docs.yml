@@ -7,14 +7,20 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'docs_theme/**'
       - '.github/workflows/docs.yml'
+      - '.github/scripts/check-docs-site.py'
+      - '.github/scripts/check-docs-browser.py'
   pull_request:
     branches:
       - main
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'docs_theme/**'
       - '.github/workflows/docs.yml'
+      - '.github/scripts/check-docs-site.py'
+      - '.github/scripts/check-docs-browser.py'
   workflow_dispatch:
 
 permissions:
@@ -36,13 +42,19 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
-          python-version: 3.x
+          python-version: '3.12'
           
       - name: Install MkDocs Material
-        run: pip install mkdocs-material
+        run: python -m pip install mkdocs==1.6.1 mkdocs-material==9.8.3 playwright==1.62.0
         
       - name: Build site
-        run: mkdocs build
+        run: mkdocs build --strict
+
+      - name: Check built links, legacy routes and search
+        run: python .github/scripts/check-docs-site.py site
+
+      - name: Browser smoke (search, navigation, theme, copy)
+        run: python .github/scripts/check-docs-browser.py site
         
       - name: Upload artifact
         if: github.ref == 'refs/heads/main'
