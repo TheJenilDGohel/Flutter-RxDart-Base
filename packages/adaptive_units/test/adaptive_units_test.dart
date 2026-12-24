@@ -316,7 +316,7 @@ void main() {
                     maxWidth: 840,
                     child: AdaptiveRowColumn(
                       spacing: 12,
-                      children: const [Text('A'), Text('B')],
+                      children: [Text('A'), Text('B')],
                     ),
                   );
                 },
@@ -347,3 +347,4 @@ void main() {
     });
   });
 }
+

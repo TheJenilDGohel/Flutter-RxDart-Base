@@ -34,5 +34,7 @@ The consumer SDK floor remains Flutter 3.16 / Dart 3.2. The development-only
 those SDK floors. The separate package-only CI workflow copies library, tests,
 analysis settings and manifest without the newer design-system demo. It tests
 Flutter 3.16.0 directly, while normal CI tests 3.47.8 and 3.50.0 including the
-example and publish dry-run. Checks are acceptance gates, not evidence until
+example analysis and publish dry-run. The dedicated workflow also runs the actual
+example widget journey and compiles a web release on Flutter 3.50.0, without
+deploying it. Checks are acceptance gates, not evidence until
 actual runs succeed. Keep publication separate from this draft.

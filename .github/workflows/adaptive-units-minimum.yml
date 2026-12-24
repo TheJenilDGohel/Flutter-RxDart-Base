@@ -40,3 +40,23 @@ jobs:
           flutter pub deps --style=compact
           dart analyze --fatal-infos
           flutter test
+
+  example-modern:
+    name: Actual example widget journey and web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: packages/adaptive_units/example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Resolve example dependencies
+        run: flutter pub get
+      - name: Test the phone, tablet and desktop journey
+        run: flutter test
+      - name: Compile example web release
+        run: flutter build web --release --no-source-maps
