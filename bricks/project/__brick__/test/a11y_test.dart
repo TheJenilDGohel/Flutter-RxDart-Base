@@ -33,6 +33,10 @@ void main() {
           designSize: AppBreakpoints.phoneDesign,
           minTextAdapt: true,
           builder: (_, _) => MaterialApp(
+            // Keep this accessibility fixture asset-independent: the harness
+            // can omit the Material 3 ink sparkle shader. InkRipple retains
+            // the real button interaction without changing its semantics.
+            theme: ThemeData(splashFactory: InkRipple.splashFactory),
             home: AppScaffold(
               body: Center(
                 child: ValueListenableBuilder<bool>(
@@ -61,22 +65,10 @@ void main() {
       expect(find.text('Ready'), findsOneWidget);
       expect(find.text('Continue').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
-      for (final guideline in [
-        androidTapTargetGuideline,
-        iOSTapTargetGuideline,
-        labeledTapTargetGuideline,
-        textContrastGuideline,
-      ]) {
-        // Keep the actual guideline failure visible in the harness's compact
-        // reporter, including exceptions from screenshot capture.
-        try {
-          final evaluation = await guideline.evaluate(tester);
-          expect(evaluation.passed, isTrue,
-              reason: 'FAIL ${guideline.description}: ${evaluation.reason}');
-        } catch (error) {
-          fail('FAIL ${guideline.description}: $error');
-        }
-      }
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Completed'), findsOneWidget);

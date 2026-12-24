@@ -350,13 +350,6 @@ Future<void> main() async {
     // ── ADVERSARIAL CHECK 4: Full Pre-Commit Quality Gate ───────
     print(
         '\n[Adversarial 4] Running full scripts/agent/verify.dart quality gate...');
-    final diagnosticVerifier =
-        File(p.join(tempDir.path, 'scripts', 'agent', 'verify.dart'));
-    final originalVerifier = diagnosticVerifier.readAsStringSync();
-    diagnosticVerifier.writeAsStringSync(originalVerifier
-        .replaceFirst("'failures-only'", "'expanded'")
-        .replaceFirst("if (result.exitCode != 0) {",
-            "if (result.exitCode != 0) { if (step.label == 'Tests') { print(result.stdout); print(result.stderr); }"));
     final fullVerify = await _run(
         'full verify.dart',
         'dart',
@@ -365,7 +358,6 @@ Future<void> main() async {
         ],
         workingDirectory: tempDir.path,
         failOnError: false);
-    diagnosticVerifier.writeAsStringSync(originalVerifier);
     final fullOut = '${fullVerify.stdout}\n${fullVerify.stderr}';
     check('Full verify.dart passes on app after all adversarial operations',
         fullVerify.exitCode == 0, fullOut.trim());
