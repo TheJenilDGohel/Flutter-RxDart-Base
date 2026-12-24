@@ -1,6 +1,7 @@
 import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
+import 'src/rules/feature_layer_boundaries.dart';
 import 'src/rules/no_exception_tostring.dart';
 import 'src/rules/no_fetch_without_token.dart';
 import 'src/rules/no_rxdart_in_ui.dart';
@@ -29,6 +30,7 @@ class ReduxRxdartPlugin extends Plugin {
       ..registerWarningRule(NoExceptionToString())
       ..registerWarningRule(NoWithOpacity())
       ..registerWarningRule(NoUnclosedSubject())
-      ..registerWarningRule(NoFetchWithoutToken());
+      ..registerWarningRule(NoFetchWithoutToken())
+      ..registerWarningRule(FeatureLayerBoundaries());
   }
 }

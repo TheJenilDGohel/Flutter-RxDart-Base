@@ -12,7 +12,7 @@ description: "Generate a Flutter app with Redux session state, RxDart BLoCs, Dio
 
 Generate an app with Redux for persisted session data, RxDart BLoCs for screen state, Dio for transport, Mason scaffolding and Dart analyzer guardrails. Start with the showcase app, then scaffold your first real screen.
 
-<div class="rx-status" aria-label="Repository versions"><span>Project 2.2.0</span><span>BLoC 1.3.1</span><span>Harness 3.2.0</span><span>Flutter ≥ 3.47.8</span></div>
+<div class="rx-status" aria-label="Repository versions"><span>Project 2.3.0</span><span>BLoC 1.3.1</span><span>Harness 3.4.0</span><span>Flutter ≥ 3.47.8</span></div>
 
 [Get started](getting-started.md){ .md-button .md-button--primary }
 [Explore architecture](architecture.md){ .md-button }
@@ -64,12 +64,12 @@ Versions below are the current repository manifests, not a promise that every pa
 
 | Component | Version | Purpose |
 | --- | --- | --- |
-| [Project brick](bricks/project.md) | 2.2.0 | App setup, Redux, Dio, routing, localization, UI kit and showcase |
+| [Project brick](bricks/project.md) | 2.3.0 | App setup, Redux, Dio, routing, localization, UI kit and showcase |
 | [BLoC brick](bricks/bloc.md) | 1.3.1 | Feature folders, BLoC, repository, model, page and 7 test cases |
-| [Harness brick](bricks/harness.md) | 3.2.0 | Agent contract, skills, specs, MCP config and verification gate |
+| [Harness brick](bricks/harness.md) | 3.4.0 | Agent contract, skills, specs, MCP config and verification gate |
 | [Snap Logger](packages/snap_logger.md) | 0.0.3 | Structured logs and Dio inspection; [pub.dev](https://pub.dev/packages/snap_logger) |
 | [Adaptive Units](packages/adaptive_units.md) | 0.0.1-beta.1 | Responsive sizing, adaptive panes and layout |
-| [Redux RxDart Lints](packages/redux_rxdart_lints.md) | 0.6.3 | Eight analyzer rules; Git/path plugin, not a pub.dev release in this checkout |
+| [Redux RxDart Lints](packages/redux_rxdart_lints.md) | 0.7.0 | Nine analyzer rules; Git/path plugin, not a pub.dev release in this checkout |
 
 ## The architecture in one minute
 
@@ -106,7 +106,7 @@ Define acceptance criteria in `specs/<feature>.md`, scaffold with Mason, wire th
 
 ## Upgrading the harness in an app
 
-Current harness 3.2.0 ships `scripts/agent/verify.dart`, not the older automatic `upgrade.dart` or `wire_route.dart` utilities. Compare generated changes in a new Git branch and merge selectively. See [Compatibility & upgrades](compatibility.md).
+Current harness 3.4.0 ships `scripts/agent/verify.dart` and `scripts/agent/intent.dart`, not the older automatic `upgrade.dart` or `wire_route.dart` utilities. Compare generated changes in a new Git branch and merge selectively. See [Compatibility & upgrades](compatibility.md).
 
 ## Documentation
 

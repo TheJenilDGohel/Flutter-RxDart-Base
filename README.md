@@ -53,16 +53,16 @@ dart scripts/agent/verify.dart
 ### Mason Bricks
 | Brick | Version | Usage | What It Gives You |
 |---|---|---|---|
-| [`project`](docs/bricks/project.md) | `2.2.0` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen, Day-1 README, starter CI |
+| [`project`](docs/bricks/project.md) | `2.3.0` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen, Day-1 README, starter CI |
 | [`bloc`](docs/bricks/bloc.md) | `1.3.1` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
-| [`harness`](docs/bricks/harness.md) | `3.2.0` | installed by `project` | `AGENTS.md`, 7 progressive-disclosure skills, opt-in `ai_tool` choice, `.claude/settings.json` guardrails, `specs/`, `verify.dart` (env + l10n + coverage) |
+| [`harness`](docs/bricks/harness.md) | `3.4.0` | installed by `project` | `AGENTS.md`, 7 progressive-disclosure skills, opt-in `ai_tool` choice, `.claude/settings.json` guardrails, `specs/`, `verify.dart` (env + l10n + coverage), opt-in intent gate |
 
 ### First-Party Packages (with Native `skills@` AI Skills)
 | Package | Version | Purpose | Highlights |
 |---|---|---|---|
 | [`adaptive_units`](packages/adaptive_units/README.md) | `0.0.1-beta.1` | Any-screen responsive sizing & layout | Zero external deps (`widgets.dart` only), `AdaptiveUnitsApp.anyScreen`, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth`, `.w`/`.h`/`.r`/`.sp` + `context.*` |
 | [`snap_logger`](packages/snap_logger/README.md) | `0.0.2` ([pub.dev](https://pub.dev/packages/snap_logger)) | Console logging & Dio HTTP inspector | Colorized emoji logs, boxed stack traces, instant `curl` generation, Android logcat truncation protection |
-| [`redux_rxdart_lints`](packages/redux_rxdart_lints/README.md) | `0.6.3` | Custom Dart Analyzer plugin | Enforces 8 architectural Golden Rules at `dart analyze` / IDE time |
+| [`redux_rxdart_lints`](packages/redux_rxdart_lints/README.md) | `0.7.0` | Custom Dart Analyzer plugin | Enforces 9 architectural Golden Rules at `dart analyze` / IDE time |
 
 Install agent skills for all packages in one command (Dart 3.14+ / Flutter 3.50+):
 
@@ -100,7 +100,7 @@ lib/features/profile/
 └── profile_page.dart                   # owns the BLoC, renders with AppResponseBuilder
 ```
 
-The architecture lints reject JSON parsing in repos, `setState` in feature widgets, RxDart in UI widgets, and unclosed subjects. All 15 golden rules live in the generated `AGENTS.md` and are explained in [Architecture](docs/architecture.md).
+The architecture lints reject JSON parsing in repos, `setState` in feature widgets, RxDart in UI widgets, unclosed subjects, and direct feature-layer dependency violations. All 16 golden rules live in the generated `AGENTS.md` and are explained in [Architecture](docs/architecture.md).
 
 ---
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- Add feature_layer_boundaries for direct resolved import/export and part edges. Reject UI-to-repository/transport, BLoC-to-UI, reverse model dependencies and cross-feature imports; keep shared interfaces, response/error types and repository cancellation tokens valid.
+
 ## 0.6.3
 
 - Remove `runInShell: true` from `tool/check_fixture.dart` so `dart analyze --format=machine` receives its arguments on POSIX runners, and remove the hardcoded `plugins:` path from `example/analysis_options.yaml`.

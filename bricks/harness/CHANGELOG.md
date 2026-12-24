@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.0
+
+- Add analyzer-enforced Golden Rule 16: direct feature layer dependency boundaries, with real generated-app bad-import and valid-scope checks.
+
+## 3.3.0
+
+- Add opt-in intent verification: a reviewer-pinned baseline contains scope and acceptance tests; check committed, staged, worktree and untracked paths, reject changed approval files, and execute exact named acceptance tests. Keep the ordinary verification gate unchanged.
+
 ## 3.2.0
 
 - **Opt-In AI Tool Selection (`ai_tool`)**: Added `ai_tool` enum var (`all` [default], `universal`, `claude`, `cursor`) and a tiny `hooks/post_gen.dart` that prunes unused editor dotfiles while keeping `AGENTS.md`, `.agents/skills/`, `specs/`, and `verify.dart` as the single source of truth, plus prints Day-1 next steps.
