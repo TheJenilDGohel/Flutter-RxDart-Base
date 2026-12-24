@@ -356,6 +356,17 @@ Future<void> main() async {
       lintFail.exitCode != 0 && lintOut.contains('no_setstate_in_widget'),
       lintOut.trim(),
     );
+    final lintEvidence = _readEvidence(lintFail.stdout.toString());
+    check(
+      'Dart CLI refuses an ordinary lint even when the canary is detected',
+      lintEvidence['outcome'] == 'FAIL' &&
+          _stepStatus(lintEvidence, 'Golden-rule lint canary') == 'FAIL' &&
+          _stepStatus(lintEvidence, 'Analyzer') == 'SKIP' &&
+          lintOut.contains('probe detected: true') &&
+          lintOut.contains(
+              'no_setstate_in_widget in adversarial_feature_page.dart:'),
+      lintOut.trim(),
+    );
     pageFile.writeAsStringSync(originalPage);
 
     // ── ADVERSARIAL CHECK 2c: ARB Localization Parity Check ─────

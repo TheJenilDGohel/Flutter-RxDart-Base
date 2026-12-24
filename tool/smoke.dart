@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -31,14 +32,15 @@ class _SmokeFailure implements Exception {
   String toString() => message;
 }
 
-/// Runs a command and throws [_SmokeFailure] (never `exit`) on a non-zero
-/// exit code, so the `finally` cleanup in [main] always runs.
+/// Runs a command and throws [_SmokeFailure] (never `exit`) on an unexpected
+/// non-zero exit, so the `finally` cleanup in [main] always runs.
 Future<ProcessResult> _run(
   String description,
   String executable,
   List<String> args, {
   String? workingDirectory,
   Duration timeout = const Duration(minutes: 15),
+  bool failOnError = true,
 }) async {
   print('$description...');
   final useFvm = _useFvm();
@@ -67,11 +69,30 @@ Future<ProcessResult> _run(
   ).timeout(timeout, onTimeout: () {
     throw _SmokeFailure('$description timed out after $timeout');
   });
-  if (result.exitCode != 0) {
+  if (failOnError && result.exitCode != 0) {
     throw _SmokeFailure(
         '$description failed (exit ${result.exitCode}).\n${result.stdout}\n${result.stderr}');
   }
   return result;
+}
+
+String? _evidenceStatus(String output, String name) {
+  const prefix = 'VERIFY_EVIDENCE_JSON=';
+  final records = output
+      .split('\n')
+      .where((line) => line.startsWith(prefix))
+      .toList();
+  if (records.length != 1) return null;
+  final decoded = jsonDecode(records.single.substring(prefix.length));
+  if (decoded is! Map<String, Object?>) return null;
+  final steps = decoded['steps'];
+  if (steps is! List<Object?>) return null;
+  for (final step in steps) {
+    if (step is Map<String, Object?> && step['step'] == name) {
+      return step['status'] as String?;
+    }
+  }
+  return null;
 }
 
 /// `--build apk` / `--build ios` also builds the generated app (CI runs them
@@ -217,9 +238,48 @@ Future<void> main(List<String> args) async {
     final testLines = (testRes.stdout as String).trim().split('\n');
     print('  ${testLines.last.trim()}');
 
-    await _run(
+    final verified = await _run(
         'Running harness verify.dart', 'dart', ['scripts/agent/verify.dart'],
         workingDirectory: tempDir.path);
+    final verifyOutput = verified.stdout.toString();
+    if (_evidenceStatus(verifyOutput, 'Golden-rule lint canary') != 'PASS' ||
+        _evidenceStatus(verifyOutput, 'Analyzer') != 'PASS' ||
+        _evidenceStatus(verifyOutput, 'Tests') != 'PASS') {
+      throw _SmokeFailure('Verifier did not execute all expected checks.');
+    }
+    print('  Verified real lint canary, Flutter analyzer and tests.');
+
+    if (build == null) {
+      // Every supported SDK must reject a real source violation, not merely
+      // detect the verifier's intentionally invalid probe.
+      final page = File(p.join(tempDir.path,
+          'lib/features/dummy_feature/dummy_feature_page.dart'));
+      final original = page.readAsStringSync();
+      final modified = original.replaceFirst(
+          'super.dispose();', 'setState(() {});\n    super.dispose();');
+      if (original == modified) {
+        throw _SmokeFailure('Could not inject ordinary lint violation.');
+      }
+      try {
+        page.writeAsStringSync(modified);
+        final rejected = await _run(
+            'Rejecting ordinary source with the Dart CLI canary', 'dart',
+            ['scripts/agent/verify.dart', '--fast'],
+            workingDirectory: tempDir.path, failOnError: false);
+        final output = rejected.stdout.toString();
+        if (rejected.exitCode == 0 ||
+            _evidenceStatus(output, 'Golden-rule lint canary') != 'FAIL' ||
+            !output.contains('probe detected: true') ||
+            !output.contains(
+                'no_setstate_in_widget in dummy_feature_page.dart:')) {
+          throw _SmokeFailure(
+              'Verifier failed to reject ordinary lint with evidence:\n$output');
+        }
+        print('  Ordinary source lint correctly refused despite its live probe.');
+      } finally {
+        page.writeAsStringSync(original);
+      }
+    }
 
     if (build == 'apk') {
       await _run('Building a debug APK', 'flutter', ['build', 'apk', '--debug'],

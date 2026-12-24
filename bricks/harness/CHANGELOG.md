@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.4
+
+- Use the direct Dart CLI's machine diagnostics for the live lint probe and real project diagnostics before retaining the Flutter analyzer gate. Fail closed if the probe is missing, another diagnostic exists, or the analyzer crashes; avoid the Flutter/LSP plugin completion race on the minimum SDK. Both supported SDK smoke tests prove ordinary-source lint rejection.
+
 ## 3.4.3
 
 - Make verifier evidence explicit with PASS/SKIP/FAIL, a machine-readable outcome, non-mutating format checks, Git worktree safety, and a disposable analyzer lint canary. `--fast` reports skipped tests as a partial result rather than a full pass.
