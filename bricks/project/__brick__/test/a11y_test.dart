@@ -159,8 +159,6 @@ void main() {
                     child: ColoredBox(color: Colors.black),
                   ),
                 ),
-                const Text('Low contrast',
-                    style: TextStyle(color: Color(0xFFF5F5F5))),
               ],
             ),
           ),
@@ -174,11 +172,44 @@ void main() {
       (androidTapTargetGuideline, 'expected tap target size'),
       (iOSTapTargetGuideline, 'expected tap target size'),
       (labeledTapTargetGuideline, 'expected tappable node to have semantic label'),
-      (textContrastGuideline, 'Expected contrast ratio'),
     ]) {
       final result = await guideline.evaluate(tester);
       expect(result.passed, isFalse, reason: guideline.description);
       expect(result.reason, contains(expectedReason));
     }
+  });
+
+  testWidgets('Rendered white text on white fails contrast guideline',
+      (tester) async {
+    _configure(tester, const Size(412, 915), 1);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Container(
+              width: 200,
+              height: 300,
+              color: Colors.white,
+              child: const Column(
+                children: [
+                  Text('Low contrast',
+                      style: TextStyle(color: Colors.white, fontSize: 14)),
+                  SizedBox(height: 50),
+                  Text('Contrast control',
+                      style: TextStyle(color: Colors.black, fontSize: 14)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Low contrast').hitTestable(), findsOneWidget);
+    expect(tester.getSemantics(find.text('Low contrast')).getSemanticsData().label,
+        'Low contrast');
+    final result = await textContrastGuideline.evaluate(tester);
+    expect(result.passed, isFalse);
+    expect(result.reason, contains('Expected contrast ratio'));
   });
 }
