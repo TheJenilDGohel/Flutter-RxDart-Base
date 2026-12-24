@@ -78,3 +78,10 @@ lib/
 ├── utils/        # Router (go_router), UI primitives, helpers
 └── main.dart     # App entry point (AdaptiveUnitsApp)
 ```
+
+### Accessibility regression tests
+
+Run `flutter test test/a11y_test.dart` in the generated REST app to exercise
+accessible component configuration, mobile/tablet layouts at 200% text scaling,
+localized password reveal/hide semantics and intentionally failing guideline
+fixtures. These are focused regression tests, not whole-app WCAG certification.

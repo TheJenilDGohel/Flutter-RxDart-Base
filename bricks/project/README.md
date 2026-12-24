@@ -57,3 +57,10 @@ no dependency injection happens at generation time.
   anytime via `mason make harness`.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for version history.
+
+### Accessibility regression tests
+
+Run `flutter test test/a11y_test.dart` in the generated REST app to exercise
+accessible component configuration, mobile/tablet layouts at 200% text scaling,
+localized password reveal/hide semantics and intentionally failing guideline
+fixtures. These are focused regression tests, not whole-app WCAG certification.

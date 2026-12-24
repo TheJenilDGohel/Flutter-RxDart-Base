@@ -63,3 +63,10 @@ The hook can insert local package overrides for workspace development when sibli
   anytime via `mason make harness`.
 
 See [`CHANGELOG.md`](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/main/bricks/project/CHANGELOG.md) for version history.
+
+### Accessibility regression tests
+
+Run `flutter test test/a11y_test.dart` in the generated REST app to exercise
+accessible component configuration, mobile/tablet layouts at 200% text scaling,
+localized password reveal/hide semantics and intentionally failing guideline
+fixtures. These are focused regression tests, not whole-app WCAG certification.
