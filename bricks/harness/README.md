@@ -8,7 +8,7 @@ mason make harness --project_name my_app \
   --ai_tool all   # all | universal | claude | cursor
 ```
 
-Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`, and `scripts/agent/verify.dart` with zero editor dotfiles. The tiny `hooks/post_gen.dart` prunes unused tool directories and prints Day-1 next steps; it does not edit `pubspec.yaml`. `project` adds the `redux_rxdart_lints` analyzer plugin in `analysis_options.yaml`; on an existing project, add it yourself (see [`redux_rxdart_lints`](../../packages/redux_rxdart_lints/README.md)).
+Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`, and the scripts in `scripts/agent/` with zero editor dotfiles. The tiny `hooks/post_gen.dart` prunes unused tool directories and prints Day-1 next steps; it does not edit `pubspec.yaml`. `project` adds the `redux_rxdart_lints` analyzer plugin in `analysis_options.yaml`; on an existing project, add it yourself (see [`redux_rxdart_lints`](../../packages/redux_rxdart_lints/README.md)).
 
 ---
 
@@ -16,7 +16,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 
 | Path | What it does |
 |---|---|
-| `AGENTS.md` | The lean contract every agent reads: architecture, 15 golden rules (🔒 = enforced by lints), skill index, tooling, and `specs/` workflow. |
+| `AGENTS.md` | The lean contract every agent reads: architecture, 16 golden rules (🔒 = enforced by lints), skill index, tooling, and `specs/` workflow. |
 | `CLAUDE.md` | Claude Code's entry: imports `AGENTS.md` and adds the app IDs. |
 | `.claude/settings.json` | Zero-token permissions protecting `.env`, `*.g.dart`, `*.freezed.dart`, `build/`, and pre-allowing safe test/verify commands. |
 | `.agents/skills/` | Seven portable `agentskills.io` skills (table below). Claude Code reads the entry points in `.claude/skills/`. |
@@ -24,6 +24,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 | `.cursor/rules/` | Cursor path-scoped rules with glob frontmatter: `bloc.mdc`, `ui.mdc`, `endpoints.mdc`, `testing.mdc`. |
 | `specs/README.md` | Lightweight Git-tracked task spec template (`specs/<feature>.md`) for pending acceptance criteria. |
 | `scripts/agent/verify.dart` | The quality gate: `.env` safety → ARB l10n parity → `dart format --set-exit-if-changed` → `flutter analyze --fatal-infos` → `flutter test` (`--fast`, `--coverage`). |
+| `scripts/agent/intent.dart` | Optional intent gate: verify approved Git scope and execute approved acceptance tests. See the generated specs README for the reviewer-pinned baseline workflow. |
 | `.agents/skills/add-endpoint/scripts/ingest_contract.dart` | Ingests OpenAPI/Postman JSON contracts to generate models with defensive parsing (Rule 12), mock fixtures, and endpoint constants. |
 | `.mcp.json`, `.cursor/mcp.json` | Dart MCP server (`dart mcp-server`). |
 

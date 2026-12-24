@@ -49,7 +49,8 @@ void main() {
           }
         }
 
-        final rule = RegExp(r'^(no_[a-z_]+|repo_transport_only)$')
+        final rule = RegExp(
+                r'^(no_[a-z_]+|repo_transport_only|feature_layer_boundaries)$')
             .firstMatch(token)
             ?.group(1);
         if (rule != null && !lintRules.contains(rule)) {
