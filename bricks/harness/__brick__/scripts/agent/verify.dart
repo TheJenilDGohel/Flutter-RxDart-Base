@@ -51,7 +51,6 @@ Future<void> main(List<String> args) async {
     if (!fast && Directory('test').existsSync())
       _Step.cmd('Tests', 'flutter', [
         'test',
-        '--no-test-assets',
         if (coverage) '--coverage',
         '--reporter',
         'failures-only',

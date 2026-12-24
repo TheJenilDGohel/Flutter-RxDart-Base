@@ -8,7 +8,7 @@ description: Builds a new screen or user flow end to end on this Flutter Redux +
 Spec, scaffold, fill in from the network up, green gate. Rules: `AGENTS.md` §2. Don't skip steps for a small request: the shortcuts are where agent-written features break.
 
 ## 0. Check existing features
-Check `lib/features/` and `lib/utils/router/app_router.dart` for related features and routes: extend one instead of creating a near-duplicate.
+Check `lib/features/` and `lib/utils/router/app_router.dart` for related features and routes: extend one instead of creating a near-duplicate. Direct dependencies must follow Golden Rule 16; share capabilities outside feature directories rather than importing another feature.
 
 ## 1. Contract and spec
 No contract (`AGENTS.md` §3) → stop and ask for a sample response; an invented shape passes the generated tests and fails on the first real request. Then write `specs/<feature>.md`, under ~30 lines:
@@ -22,7 +22,7 @@ Acceptance criteria:
 - [ ] AC1: Given ..., when ..., then ...
 Out of scope / Open questions: ...
 ```
-Each criterion becomes a test in step 5. A vague request (no states, no data source, unclear role) → confirm the spec with the user first; otherwise write your assumptions into it and carry on.
+Each criterion becomes a test in step 5. For a reviewer-pinned intent contract (see specs README), write and approve the acceptance tests before implementation instead. A vague request (no states, no data source, unclear role) → confirm the spec with the user first; otherwise write your assumptions into it and carry on.
 
 ## 2. Scaffold and route
 Run `mason make bloc --feature_name <feature_name>` when `lib/features/<feature_name>/` is missing, then add the `Routes` constant in `lib/utils/router/routes.dart` and the `GoRoute` in `lib/utils/router/app_router.dart`. Then `dart scripts/agent/verify.dart --fast`: a green start makes every later failure yours.
@@ -42,5 +42,6 @@ Keep the 7 generated BLoC tests green, adapted to the real model, and add one te
 
 ## 6. Done means
 - `dart scripts/agent/verify.dart` passes (not `--fast` alone); failures → `.agents/skills/fix-bug/SKILL.md`.
+- If using the intent gate, run the approved baseline command as well; a scope-only check is not completion.
 - No placeholder path, `TODO(<feature>)`, sample field or hardcoded string left from the scaffold.
 - Every criterion ticked or moved to Open questions; delete the spec once the feature ships (`AGENTS.md` §5).

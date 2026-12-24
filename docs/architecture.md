@@ -245,7 +245,7 @@ Under the Omakase design philosophy, alternative patterns were evaluated and rej
 
 ### 🟢 Advantages
 1. **Zero Bikeshedding:** Architecture is fixed, complete, and automated. Developers focus 100% of their effort on business logic and UI.
-2. **Analyzer-Enforced Guardrails:** The [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) package turns architectural rules into IDE errors (no `setState` in features, no RxDart in widgets, no JSON parsing in repos).
+2. **Analyzer-Enforced Guardrails:** The [`redux_rxdart_lints`](packages/redux_rxdart_lints.md) package turns architectural rules into IDE errors (no `setState` in features, no RxDart in widgets, no JSON parsing in repos, and no direct dependency across feature or layer boundaries).
 3. **Deterministic AI Agent Pairing:** Mason generates a consistent feature and starter tests; agents still wire the route, implement the real behavior and verify the result.
 4. **Lifecycle-Safe Networking:** Generated BLoC fetches are tied to a `CancelToken` and cancelled by their lifecycle owner.
 

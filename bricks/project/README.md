@@ -2,7 +2,7 @@
 
 Scaffolds a complete, production-grade Flutter architecture onto an **already-created** Flutter project.
 
-**Supported toolchain:** Flutter ≥ 3.47.8 (Dart ≥ 3.13.7): older SDKs ship the `dart:io` eMudhra TLS issue ([GHSA-frr6-h895-5pxp](https://github.com/dart-lang/sdk/security/advisories/GHSA-frr6-h895-5pxp)) and skip the golden-rule lints. On a machine with another Flutter, pin it per project with FVM (`fvm use 3.50.0`). CI tests the minimum (3.47.8) and the latest stable (3.50.0).
+**Supported toolchain:** Flutter ≥ 3.47.8 (Dart ≥ 3.13.7): older SDKs ship the `dart:io` eMudhra TLS issue ([GHSA-frr6-h895-5pxp](https://github.com/dart-lang/sdk/security/advisories/GHSA-frr6-h895-5pxp)) and skip the golden-rule lints. On a machine with another Flutter, pin it per project with FVM (`fvm use 3.50.0`). CI tests the minimum (3.47.8) and the latest stable (3.50.0). With the harness enabled, generated REST projects pin the 0.7.0 analyzer plugin, which checks feature dependency direction as well as the existing eight rules.
 
 ---
 
@@ -57,3 +57,16 @@ no dependency injection happens at generation time.
   anytime via `mason make harness`.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for version history.
+
+### Accessibility regression tests
+
+Run `flutter test test/a11y_test.dart` in the generated REST app to exercise
+accessible component configuration, mobile/tablet layouts at 200% text scaling,
+password reveal/hide semantics, Hindi label translations and intentionally failing
+guideline fixtures. These are focused regression tests, not whole-app WCAG
+certification. The contrast fixture uses an explicit dark background and white
+foreground, not the default palette. The verifier builds test assets because
+real taps can activate the Material 3 ink sparkle shader. An independent Hindi
+showcase run exposed
+a missing MaterialLocalizations delegate; whole-screen Hindi accessibility is
+not verified here.

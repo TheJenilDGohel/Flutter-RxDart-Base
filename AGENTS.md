@@ -7,15 +7,17 @@ This repository is the Mason Workspace source repository providing templates, br
 ```
 .
 ├── bricks/
-│   ├── project/                  # Scaffolds initial Flutter app architecture (v2.2.1)
+│   ├── project/                  # Scaffolds initial Flutter app architecture (v2.3.2)
 │   ├── bloc/                     # Scaffolds feature modules with BLoC and tests (v1.3.2)
-│   └── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.2.1)
+│   ├── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.4.2)
+│   └── graphql/                  # Standalone GraphQL Base generator (v0.1.0)
 ├── packages/
-│   ├── redux_rxdart_lints/       # Custom lint package enforcing golden rules (v0.6.3)
+│   ├── redux_rxdart_lints/       # Custom lint package enforcing golden rules (v0.7.0)
 │   ├── adaptive_units/           # ScreenUtil-compatible sizes: scale below 600dp, 1:1 above (v0.0.1-beta.1)
 │   └── snap_logger/              # Console logging & Dio HTTP inspector (v0.0.2)
 ├── tool/
 │   ├── smoke.dart                # E2E: create -> project -> bloc -> strict format -> recipes -> analyze -> test -> lint
+│   ├── graphql_smoke.dart        # Standalone GraphQL generation and verification
 │   ├── harness_recipes.dart      # Pastes the harness BLoC recipes (verbatim) into the smoke app; fixture in recipe_fixture/
 │   ├── docs_check.dart           # Validates markdown links
 │   ├── harness_check.dart        # Harness docs may only reference generated paths/types/lint rules
@@ -85,7 +87,7 @@ Branch `agent/antigravity/fix-readme-images-and-cd` has the following ready to m
 
 1. **`snap_logger` (`0.0.2`)**: `README.md` images updated to `raw.githubusercontent.com` URLs so they render on `pub.dev` (0.0.1 is already live on `pub.dev` under `dev.jenildgohel@gmail.com`). Merge to `main` and publish `0.0.2` (or tag `snap_logger-v0.0.2`).
 2. **`adaptive_units` (`0.0.1-beta.1`)**: `README.md` images updated to `raw.githubusercontent.com` URLs and `.pubignore` added; ready for final review and launch next.
-3. **`redux_rxdart_lints` (`0.6.3`)**: Before publishing to `pub.dev`, remove `publish_to: 'none'`, update `environment.sdk` from `^3.11.0` to `>=3.13.0 <4.0.0` (required by `analyzer: ^14.7.0`), and align `README.md` / `SKILL.md` notes.
+3. **`redux_rxdart_lints` (`0.7.0`)**: Before publishing to `pub.dev`, remove `publish_to: 'none'`, update `environment.sdk` from `^3.11.0` to `>=3.13.0 <4.0.0` (required by `analyzer: ^14.7.0`), and align `README.md` / `SKILL.md` notes.
 4. **CD Workflow**: [`.github/workflows/publish-packages.yml`](.github/workflows/publish-packages.yml) is configured for pub.dev OIDC publishing on `<pkg>-v*` tags or `workflow_dispatch` — enable GitHub Actions publishing in each package's `pub.dev` Admin settings before tagging.
 
 *(Remove this section once all three packages are launched.)*

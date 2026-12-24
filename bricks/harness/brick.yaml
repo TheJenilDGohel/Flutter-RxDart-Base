@@ -3,8 +3,8 @@ description: >-
   Scaffolds a lean, zero-bloat AI agent harness onto a Flutter project:
   AGENTS.md single-source contract, 7 progressive-disclosure Agent Skills,
   path-scoped editor rules, specs/ task contracts, Dart MCP config,
-  .claude/settings.json guardrails, and scripts/agent/verify.dart.
-version: 3.2.1
+  .claude/settings.json guardrails, and scripts/agent/verify.dart and intent.dart.
+version: 3.4.2
 
 environment:
   mason: ">=0.1.0-dev.52 <0.2.0"

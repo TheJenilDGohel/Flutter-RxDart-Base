@@ -1,8 +1,20 @@
 # Changelog
 
-## 3.2.1
+## 3.4.2
 
 - Guard live-search error emissions with the captured request token, so superseded searches cannot overwrite current results. Add a deterministic fixture regression.
+
+## 3.4.1
+
+- Build Flutter test assets by default in the generated verifier so real user actions and shader-dependent widget tests execute with required assets. Keep all quality gates and reporter/coverage options.
+
+## 3.4.0
+
+- Add analyzer-enforced Golden Rule 16: direct feature layer dependency boundaries, with real generated-app bad-import and valid-scope checks.
+
+## 3.3.0
+
+- Add opt-in intent verification: a reviewer-pinned baseline contains scope and acceptance tests; check committed, staged, worktree and untracked paths, reject changed approval files, and execute exact named acceptance tests. Keep the ordinary verification gate unchanged.
 
 ## 3.2.0
 
