@@ -39,7 +39,13 @@ void main() {
       ),
     );
     try {
-      final body = {'password': 'fixture-password', 'visible': 'public'};
+      final body = {
+        'password': 'fixture-password',
+        'items': [
+          {'token': 'fixture-nested-secret', 'name': 'public'},
+        ],
+      };
+      final original = jsonDecode(jsonEncode(body));
       await expectLater(
         dio.post<dynamic>(
           '/login',
@@ -58,12 +64,17 @@ void main() {
       expect(await received.future.timeout(const Duration(seconds: 5)), {
         'authorization': 'Bearer fixture-auth',
         'token': 'fixture-query-secret',
-        'body': body,
+        'body': original,
       });
+      expect(body, original);
+      expect(logs, hasLength(2));
+      expect(logs.first, contains('[http-request] [POST]'));
+      expect(logs.last, contains('[http-error] [POST] [Status: 401]'));
       final output = logs.join('\n');
       for (final value in [
         'fixture-auth',
         'fixture-password',
+        'fixture-nested-secret',
         'fixture-query-secret',
         'fixture-cookie-secret',
         'fixture-response-secret',
