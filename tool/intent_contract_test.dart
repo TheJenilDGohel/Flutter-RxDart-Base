@@ -5,9 +5,8 @@ import '../bricks/harness/__brick__/scripts/agent/intent.dart' as intent;
 
 void main(List<String> args) {
   final withFlutter = args.contains('--flutter');
-  final script = File('bricks/harness/__brick__/scripts/agent/intent.dart')
-      .absolute
-      .path;
+  final script =
+      File('bricks/harness/__brick__/scripts/agent/intent.dart').absolute.path;
   final temp = Directory.systemTemp.createTempSync('intent-contract-');
   var count = 0;
 
@@ -43,15 +42,17 @@ void main(List<String> args) {
     return (git(['rev-parse', 'HEAD']).stdout as String).trim();
   }
 
-  ProcessResult gate(String base, {bool scopeOnly = true}) =>
-      Process.runSync(Platform.executable, [
+  ProcessResult gate(String base, {bool scopeOnly = true}) => Process.runSync(
+      Platform.executable,
+      [
         script,
         '--base',
         base,
         '--contract',
         contract,
         if (scopeOnly) '--scope-only',
-      ], workingDirectory: temp.path);
+      ],
+      workingDirectory: temp.path);
   bool okay(ProcessResult result, String label) {
     if (result.exitCode != 0) {
       throw StateError('$label: ${result.stdout}\n${result.stderr}');
