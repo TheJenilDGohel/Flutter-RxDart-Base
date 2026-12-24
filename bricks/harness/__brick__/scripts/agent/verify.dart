@@ -31,12 +31,13 @@ Future<void> main(List<String> args) async {
   final evidence = <Map<String, Object>>[];
   var failed = false;
   void record(String name, String status, int elapsed, [String? reason]) {
-    evidence.add({
+    final entry = <String, Object>{
       'step': name,
       'status': status,
       'elapsed_ms': elapsed,
-      if (reason != null) 'reason': reason,
-    });
+    };
+    if (reason != null) entry['reason'] = reason;
+    evidence.add(entry);
     print('$status: $name (${elapsed}ms)${reason == null ? '' : ' — $reason'}');
     if (status == 'FAIL') failed = true;
   }
