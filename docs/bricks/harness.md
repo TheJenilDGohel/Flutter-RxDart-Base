@@ -21,7 +21,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 
 | Path | What it does |
 |---|---|
-| `AGENTS.md` | The lean contract every agent reads: architecture, 15 golden rules (🔒 = enforced by lints), skill index, tooling, and `specs/` workflow. |
+| `AGENTS.md` | The lean contract every agent reads: architecture, 16 golden rules (🔒 = enforced by lints), skill index, tooling, and `specs/` workflow. |
 | `CLAUDE.md` | Claude Code's entry: imports `AGENTS.md` and adds the app IDs. |
 | `.claude/settings.json` | Zero-token permissions protecting `.env`, `*.g.dart`, `*.freezed.dart`, `build/`, and pre-allowing safe test/verify commands. |
 | `.agents/skills/` | Seven portable `agentskills.io` skills (table below). Claude Code reads the entry points in `.claude/skills/`. |

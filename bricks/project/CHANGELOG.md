@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0
+
+- Pin redux_rxdart_lints 0.7.0 in generated REST project analysis configuration; no runtime API changes.
+
 ## 2.2.0
 
 - **Day-1 Onboarding `README.md`**: Rewrote generated app `README.md` with clear setup steps (`.env`, `gen-l10n`, `verify.dart`), AI & manual workflows, `ai_tool` customization, and testing commands.
