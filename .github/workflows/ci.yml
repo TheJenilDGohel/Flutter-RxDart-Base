@@ -306,7 +306,8 @@ jobs:
           done
 
       - name: Format
-        run: dart format --set-exit-if-changed tool bricks/project/hooks bricks/bloc/hooks bricks/harness/hooks bricks/harness/__brick__/scripts/agent
+        run: |
+          dart format --set-exit-if-changed tool bricks/project/hooks bricks/bloc/hooks bricks/harness/hooks bricks/harness/__brick__/scripts/agent || { git diff -- tool/adversarial_test.dart tool/seeded_feature_eval.dart; exit 1; }
 
       - name: Analyze
         run: dart analyze --fatal-infos tool bricks/project/hooks bricks/bloc/hooks bricks/harness/hooks bricks/harness/__brick__/scripts/agent
