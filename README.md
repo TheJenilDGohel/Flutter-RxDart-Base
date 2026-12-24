@@ -18,11 +18,13 @@
 
 ---
 
-Generate a production Flutter app with one fixed, **Omakase** architecture — **Redux** for session persistence, one **RxDart BLoC** per screen, **Domain Services** for cross-screen reactive state, **Dio** for networking, **custom analyzer lints** that enforce the rules at compile time, and an **AI Agent Harness** that teaches coding agents to follow them.
+Choose one of two independent Flutter project generators — **REST** or **GraphQL** — with the same opinionated **Redux** session, per-screen **RxDart BLoC**, shared reactive services, responsive UI, and analyzer-enforced architecture. Each base owns its own networking stack and setup; do not combine them.
 
 ---
 
-## ⚡ Quick Start
+## ⚡ Quick Start: choose one base
+
+### REST base (existing project brick)
 
 ```bash
 # 0. Prerequisites: Flutter >= 3.47.8 (Dart >= 3.13.7) and Mason CLI
@@ -46,6 +48,21 @@ dart scripts/agent/verify.dart
 
 `flutter run` works straight away and opens a showcase screen. Without the harness, use `mason make bloc` and add the route by hand.
 
+### GraphQL base (independent full project)
+
+For a GraphQL server, choose the standalone [GraphQL Base brick](docs/bricks/graphql.md) instead of the REST generator. Start in an empty folder; do not run the project, bloc or harness brick first.
+
+```bash
+dart pub global activate mason_cli
+mason add -g graphql --git-url https://github.com/TheJenilDGohel/Flutter-RxDart-Base.git --git-path bricks/graphql
+mkdir my_graphql_app && cd my_graphql_app
+mason make graphql --project_name my_graphql_app --android_package_name com.example.mygraphqlapp --ios_bundle_id com.example.mygraphqlapp --include_secure_storage true --on-conflict overwrite
+dart scripts/agent/verify.dart
+flutter run
+```
+
+The GraphQL base independently scaffolds the complete Flutter app, uses the same Redux/RxDart conventions, and replaces the networking and data path with typed GraphQL auth, queries and mutations.
+
 ---
 
 ## 📦 What's in the Box
@@ -56,6 +73,7 @@ dart scripts/agent/verify.dart
 | [`project`](docs/bricks/project.md) | `2.3.1` | `mason make project`, once | Redux session store, Dio client with 4 interceptors, typed `ApiException`, `go_router`, design tokens & `WindowSize`, UI kit, l10n (`en`, `hi`), showcase screen, Day-1 README, starter CI |
 | [`bloc`](docs/bricks/bloc.md) | `1.3.1` | `mason make bloc`, per screen | RxDart BLoC, transport-only repo, defensive model, page, content widget, and 7 passing BLoC tests |
 | [`harness`](docs/bricks/harness.md) | `3.4.1` | installed by `project` | `AGENTS.md`, 7 progressive-disclosure skills, opt-in `ai_tool` choice, `.claude/settings.json` guardrails, `specs/`, `verify.dart` (env + l10n + coverage), opt-in intent gate |
+| [`graphql`](docs/bricks/graphql.md) | `0.1.0` | standalone `mason make graphql` in empty folder | Complete GraphQL-first project, Redux, RxDart, auth/query/mutation, adaptive UI, tests and agent contract |
 
 ### First-Party Packages (with Native `skills@` AI Skills)
 | Package | Version | Purpose | Highlights |
@@ -72,9 +90,9 @@ dart run skills@ get --all
 
 ---
 
-## 🏗️ The Architecture in One Minute (The Omakase Menu)
+## 🏗️ REST architecture in one minute (existing project brick)
 
-Instead of debating state libraries per feature, this repository serves one cohesive architecture:
+Both bases follow the same state ownership and UI conventions. The original REST base uses the following networking chain; the independent GraphQL flow is documented in [GraphQL Base](docs/bricks/graphql.md).
 
 - **Redux holds only the session**: auth token, user data, locale, theme mode — persisted to disk across cold restarts.
 - **Domain Services hold cross-screen reactive state**: live badge counts, multi-step wizard state, and real-time feeds live in `lib/services/` exposing `StreamController.broadcast()`.
@@ -129,7 +147,7 @@ Renders the latest release, updates only harness-owned files, and preserves your
 ## 📚 Documentation
 
 - [Architecture](docs/architecture.md) — layers, state rules, networking, trade-offs
-- Bricks: [`project`](docs/bricks/project.md) · [`bloc`](docs/bricks/bloc.md) · [`harness`](docs/bricks/harness.md)
+- Bricks: [`project`](docs/bricks/project.md) · [`bloc`](docs/bricks/bloc.md) · [`harness`](docs/bricks/harness.md) · [`graphql`](docs/bricks/graphql.md)
 - Packages: [`adaptive_units`](docs/packages/adaptive_units.md) · [`snap_logger`](docs/packages/snap_logger.md) · [`redux_rxdart_lints`](docs/packages/redux_rxdart_lints.md)
 - [AI Harness Research](docs/ai-harness-rnd.md) · [Roadmap](docs/roadmap.md) · [Contributing](docs/contributing.md)
 

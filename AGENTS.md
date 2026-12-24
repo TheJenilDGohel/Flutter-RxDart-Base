@@ -9,13 +9,15 @@ This repository is the Mason Workspace source repository providing templates, br
 ├── bricks/
 │   ├── project/                  # Scaffolds initial Flutter app architecture (v2.3.1)
 │   ├── bloc/                     # Scaffolds feature modules with BLoC and tests (v1.3.1)
-│   └── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.4.1)
+│   ├── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.4.1)
+│   └── graphql/                  # Standalone GraphQL Base generator (v0.1.0)
 ├── packages/
 │   ├── redux_rxdart_lints/       # Custom lint package enforcing golden rules (v0.7.0)
 │   ├── adaptive_units/           # ScreenUtil-compatible sizes: scale below 600dp, 1:1 above (v0.0.1-beta.1)
 │   └── snap_logger/              # Console logging & Dio HTTP inspector (v0.0.2)
 ├── tool/
 │   ├── smoke.dart                # E2E: create -> project -> bloc -> strict format -> recipes -> analyze -> test -> lint
+│   ├── graphql_smoke.dart        # Standalone GraphQL generation and verification
 │   ├── harness_recipes.dart      # Pastes the harness BLoC recipes (verbatim) into the smoke app; fixture in recipe_fixture/
 │   ├── docs_check.dart           # Validates markdown links
 │   ├── harness_check.dart        # Harness docs may only reference generated paths/types/lint rules

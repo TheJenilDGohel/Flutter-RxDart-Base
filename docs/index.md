@@ -1,6 +1,6 @@
 ---
 seo_title: "Flutter RxDart Base | Flutter architecture starter"
-description: "Generate a Flutter app with Redux session state, RxDart BLoCs, Dio networking, Mason scaffolding and analyzer guardrails. Explore the showcase and build a feature."
+description: "Generate an independent REST or GraphQL Flutter app with Redux session, RxDart BLoCs, Mason scaffolding and analyzer guardrails."
 ---
 
 <div class="rx-hero" markdown="1">
@@ -10,7 +10,7 @@ description: "Generate a Flutter app with Redux session state, RxDart BLoCs, Dio
 
 **One way to build a Flutter feature, from state to network to tests.**
 
-Generate an app with Redux for persisted session data, RxDart BLoCs for screen state, Dio for transport, Mason scaffolding and Dart analyzer guardrails. Start with the showcase app, then scaffold your first real screen.
+Choose an independent REST or GraphQL base. Both generate a Flutter app with Redux session state, RxDart screen BLoCs, Mason scaffolding, responsive UI and analyzer guardrails. Start with the matching showcase and networking contract.
 
 <div class="rx-status" aria-label="Repository versions"><span>Project 2.3.1</span><span>BLoC 1.3.1</span><span>Harness 3.4.1</span><span>Flutter ≥ 3.47.8</span></div>
 
@@ -18,7 +18,9 @@ Generate an app with Redux for persisted session data, RxDart BLoCs for screen s
 [Explore architecture](architecture.md){ .md-button }
 </div>
 
-## Quick start
+## Quick start: two independent bases { #quick-start }
+
+### REST base
 
 Use Flutter **3.47.8 or newer** (Dart 3.13.7 minimum). The repository pins Flutter 3.50.0 in FVM and tests both versions in CI. Start in a new app, not an existing production app.
 
@@ -34,6 +36,10 @@ flutter run
 ```
 
 The showcase screen is your first checkpoint. Follow the [complete getting started guide](getting-started.md) to scaffold a feature, add its route and verify it.
+
+### GraphQL base
+
+Use the independent [GraphQL Base brick](bricks/graphql.md) (0.1.0) for a complete GraphQL-first Flutter project instead of the REST generator. Begin in an empty directory with `mason make graphql`; no existing project or extra brick is required.
 
 <div class="rx-cards" markdown="1">
 <div class="rx-card" markdown="1">
@@ -65,13 +71,14 @@ Versions below are the current repository manifests, not a promise that every pa
 | Component | Version | Purpose |
 | --- | --- | --- |
 | [Project brick](bricks/project.md) | 2.3.1 | App setup, Redux, Dio, routing, localization, UI kit and showcase |
+| [GraphQL Base brick](bricks/graphql.md) | 0.1.0 | Independent complete Flutter project with typed GraphQL auth, queries and mutations |
 | [BLoC brick](bricks/bloc.md) | 1.3.1 | Feature folders, BLoC, repository, model, page and 7 test cases |
 | [Harness brick](bricks/harness.md) | 3.4.1 | Agent contract, skills, specs, MCP config and verification gate |
 | [Snap Logger](packages/snap_logger.md) | 0.0.3 | Structured logs and Dio inspection; [pub.dev](https://pub.dev/packages/snap_logger) |
 | [Adaptive Units](packages/adaptive_units.md) | 0.0.1-beta.1 | Responsive sizing, adaptive panes and layout |
 | [Redux RxDart Lints](packages/redux_rxdart_lints.md) | 0.7.0 | Nine analyzer rules; Git/path plugin, not a pub.dev release in this checkout |
 
-## The architecture in one minute
+## REST architecture in one minute { #the-architecture-in-one-minute }
 
 <div class="rx-flow" aria-label="Widget renders BLoC stream; BLoC calls a repository; repository calls ApiBaseHelper; Dio performs HTTP">
   <span>Widget</span><b>→</b><span>RxDart BLoC</span><b>→</b><span>Repo</span><b>→</b><span>ApiBaseHelper</span><b>→</b><span>Dio</span>
