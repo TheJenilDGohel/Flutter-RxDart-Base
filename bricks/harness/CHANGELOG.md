@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.3
+
+- Make verifier evidence explicit with PASS/SKIP/FAIL, a machine-readable outcome, non-mutating format checks, Git worktree safety, and a disposable analyzer lint canary. `--fast` reports skipped tests as a partial result rather than a full pass.
+
 ## 3.4.2
 
 - Guard live-search error emissions with the captured request token, so superseded searches cannot overwrite current results. Add a deterministic fixture regression.

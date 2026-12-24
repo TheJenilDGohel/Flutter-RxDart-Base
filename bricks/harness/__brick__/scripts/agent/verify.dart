@@ -18,37 +18,68 @@ Future<void> main(List<String> args) async {
   final fast = args.contains('--fast');
   final coverage = args.contains('--coverage');
   final fvm = _useFvm();
-  if (fvm) print('FVM detected — using `fvm dart` / `fvm flutter`.\n');
+  if (fvm) print('FVM detected — using fvm tools.\n');
   final lintGap = _lintPluginGap();
-  if (lintGap != null) {
-    print(
-      'WARNING: golden-rule lints are NOT running: $lintGap.\n'
-      'The 🔒 rules in AGENTS.md are unchecked until this is fixed: pin a '
-      'newer SDK for this project with FVM (`fvm use 3.50.0`) or upgrade '
-      'Flutter.\n',
-    );
-  }
   if (_belowTlsFix()) {
     print(
-      'WARNING: Dart ${Platform.version.split(' ').first} (Flutter < 3.47.8) '
-      'builds Android, Windows and Linux apps whose dart:io TLS trusts the '
-      'compromised eMudhra intermediate CAs (GHSA-frr6-h895-5pxp). Ship '
-      'release builds from Flutter 3.47.8+: `fvm use 3.50.0`.\n',
+      'WARNING: Dart ${Platform.version.split(' ').first} '
+      'needs Flutter 3.47.8+ for the TLS fix (GHSA-frr6-h895-5pxp).',
     );
   }
 
-  final sources = ['lib', 'test'].where((d) => Directory(d).existsSync());
+  final before = await _worktreeSnapshot();
+  final evidence = <Map<String, Object>>[];
+  var failed = false;
+  void record(String name, String status, int elapsed, [String? reason]) {
+    evidence.add({
+      'step': name,
+      'status': status,
+      'elapsed_ms': elapsed,
+      if (reason != null) 'reason': reason,
+    });
+    print('$status: $name (${elapsed}ms)${reason == null ? '' : ' — $reason'}');
+    if (status == 'FAIL') failed = true;
+  }
+
+  if (before.error != null) {
+    record('Worktree baseline', 'FAIL', 0, before.error);
+  }
+  final sources = [
+    'lib',
+    'test',
+  ].where((d) => Directory(d).existsSync()).toList();
+  final enPresent = File('lib/l10n/app_en.arb').existsSync();
+  final hiPresent = File('lib/l10n/app_hi.arb').existsSync();
   final steps = <_Step>[
-    const _Step.builtin('Env safety', _checkEnvNotTracked),
-    const _Step.builtin('Localization parity', _checkArbParity),
-    _Step.cmd('Formatting', 'dart', [
-      'format',
-      '--set-exit-if-changed',
-      ...sources,
-    ]),
-    // Also runs the redux_rxdart_lints analyzer plugin (analysis_options.yaml).
+    if (before.snapshot == null)
+      _Step.skip('Env safety', before.skip ?? 'Worktree baseline unavailable')
+    else
+      const _Step.builtin('Env safety', _checkEnvNotTracked),
+    if (!enPresent && !hiPresent)
+      const _Step.skip('Localization parity', 'No ARB pair configured')
+    else
+      const _Step.builtin('Localization parity', _checkArbParity),
+    if (sources.isEmpty)
+      const _Step.skip('Formatting', 'No lib or test directory')
+    else
+      _Step.cmd('Formatting', 'dart', [
+        'format',
+        '--output=none',
+        '--set-exit-if-changed',
+        ...sources,
+      ]),
     const _Step.cmd('Analyzer', 'flutter', ['analyze', '--fatal-infos']),
-    if (!fast && Directory('test').existsSync())
+    if (lintGap != null)
+      _Step.skip('Golden-rule lint canary', lintGap)
+    else if (!Directory('lib').existsSync())
+      const _Step.skip('Golden-rule lint canary', 'No lib directory')
+    else
+      _Step.builtin('Golden-rule lint canary', () => _checkLintCanary(fvm)),
+    if (fast)
+      const _Step.skip('Tests', '--fast requested; tests not executed')
+    else if (!Directory('test').existsSync())
+      const _Step.skip('Tests', 'No test directory')
+    else
       _Step.cmd('Tests', 'flutter', [
         'test',
         if (coverage) '--coverage',
@@ -57,49 +88,193 @@ Future<void> main(List<String> args) async {
       ]),
   ];
 
-  for (var i = 0; i < steps.length; i++) {
-    final step = steps[i];
-    stdout.write('[${i + 1}/${steps.length}] ${step.label}... ');
-    final sw = Stopwatch()..start();
-    final builtin = step.check;
-    if (builtin != null) {
-      final error = await builtin();
-      if (error != null) {
-        print('FAILED');
-        print(error);
-        exitCode = 1;
-        return;
-      }
-      print('ok (${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s)');
+  for (final step in steps) {
+    if (failed) {
+      record(step.label, 'SKIP', 0, 'Previous gate failed');
       continue;
     }
-
-    final result = await _run(fvm, step.exe!, step.args);
-    if (result.exitCode != 0) {
-      print('FAILED');
-      final cmd = fvm ? 'fvm ${step.exe}' : step.exe;
-      print('\$ $cmd ${step.args.join(' ')}');
-      _printCompactFailure(
-        step.label,
-        result.stdout.toString(),
-        result.stderr.toString(),
-      );
-      exitCode = 1;
-      return;
+    final sw = Stopwatch()..start();
+    if (step.skipReason != null) {
+      record(step.label, 'SKIP', sw.elapsedMilliseconds, step.skipReason);
+      continue;
     }
-    final extra = step.label == 'Tests' && coverage ? _coverageSummary() : '';
-    print('ok (${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s)$extra');
+    try {
+      final builtin = step.check;
+      if (builtin != null) {
+        final error = await builtin();
+        if (error != null) {
+          record(step.label, 'FAIL', sw.elapsedMilliseconds, 'Check failed');
+          print(error);
+        } else {
+          record(step.label, 'PASS', sw.elapsedMilliseconds);
+        }
+        continue;
+      }
+      final result = await _run(fvm, step.exe!, step.args);
+      if (result.exitCode != 0) {
+        record(
+          step.label,
+          'FAIL',
+          sw.elapsedMilliseconds,
+          'Process exit code ${result.exitCode}',
+        );
+        final cmd = fvm ? 'fvm ${step.exe}' : step.exe;
+        print('\$ $cmd ${step.args.join(' ')}');
+        _printCompactFailure(
+          step.label,
+          result.stdout.toString(),
+          result.stderr.toString(),
+        );
+        continue;
+      }
+      record(step.label, 'PASS', sw.elapsedMilliseconds);
+      if (step.label == 'Tests' && coverage) print(_coverageSummary());
+    } catch (error) {
+      record(
+        step.label,
+        'FAIL',
+        sw.elapsedMilliseconds,
+        'Could not execute check (${error.runtimeType})',
+      );
+    }
   }
+
+  if (before.snapshot != null) {
+    final sw = Stopwatch()..start();
+    final after = await _worktreeSnapshot();
+    if (after.snapshot == before.snapshot) {
+      record('Worktree unchanged', 'PASS', sw.elapsedMilliseconds);
+    } else {
+      record(
+        'Worktree unchanged',
+        'FAIL',
+        sw.elapsedMilliseconds,
+        after.error ?? 'Scoped Git status or diff changed',
+      );
+    }
+  } else {
+    record(
+      'Worktree unchanged',
+      'SKIP',
+      0,
+      before.skip ?? 'Worktree baseline unavailable',
+    );
+  }
+
+  final skipped = evidence.any((step) => step['status'] == 'SKIP');
+  final outcome = failed ? 'FAIL' : (skipped ? 'PARTIAL' : 'PASS');
+  print('Quality gate outcome: $outcome');
   print(
-    lintGap == null
-        ? 'All quality gates passed.'
-        : 'Quality gates passed WITHOUT the golden-rule lints ($lintGap).',
+    'VERIFY_EVIDENCE_JSON=${jsonEncode({'schema_version': 1, 'mode': fast ? 'fast' : 'full', 'outcome': outcome, 'steps': evidence})}',
   );
+  if (failed) exitCode = 1;
+}
+
+class _Worktree {
+  const _Worktree({this.snapshot, this.skip, this.error});
+
+  final String? snapshot;
+  final String? skip;
+  final String? error;
+}
+
+/// Inspect the project-scoped Git worktree, including linked worktrees.
+/// Keep diff contents in memory only; evidence never prints source or secrets.
+Future<_Worktree> _worktreeSnapshot() async {
+  try {
+    final prefix = await Process.run('git', [
+      'rev-parse',
+      '--show-prefix',
+    ], runInShell: true);
+    if (prefix.exitCode != 0) {
+      if (prefix.stderr.toString().contains('not a git repository')) {
+        return const _Worktree(skip: 'No Git worktree');
+      }
+      return const _Worktree(error: 'Git worktree detection failed');
+    }
+    if (prefix.stdout.toString().trim().isNotEmpty) {
+      final tracked = await Process.run('git', [
+        'ls-files',
+        '--',
+        '.',
+      ], runInShell: true);
+      if (tracked.exitCode != 0) {
+        return const _Worktree(error: 'Git tracked-file check failed');
+      }
+      if (tracked.stdout.toString().trim().isEmpty) {
+        return const _Worktree(
+          skip: 'Project is not tracked in containing Git worktree',
+        );
+      }
+    }
+    final commands = [
+      ['status', '--porcelain=v1', '--untracked-files=all', '--', '.'],
+      ['diff', '--no-ext-diff', '--no-textconv', '--binary', '--', '.'],
+      [
+        'diff',
+        '--cached',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--binary',
+        '--',
+        '.',
+      ],
+    ];
+    final parts = <String>[];
+    for (final args in commands) {
+      final result = await Process.run('git', args, runInShell: true);
+      if (result.exitCode != 0) {
+        return const _Worktree(error: 'Git worktree snapshot failed');
+      }
+      parts.add(result.stdout.toString());
+    }
+    return _Worktree(snapshot: jsonEncode(parts));
+  } on ProcessException {
+    return const _Worktree(error: 'Git unavailable');
+  }
+}
+
+/// A valid Flutter widget whose forbidden setState proves the plugin ran.
+/// No pre-existing source is overwritten; always remove this owned probe.
+Future<String?> _checkLintCanary(bool fvm) async {
+  final dir = Directory('lib').createTempSync('verify_canary_');
+  try {
+    final probe = File('${dir.path}/verifier_lint_canary.dart');
+    probe.writeAsStringSync("""
+import 'package:flutter/widgets.dart';
+
+class AgentVerifierCanary extends StatefulWidget {
+  const AgentVerifierCanary({super.key});
+
+  @override
+  State<AgentVerifierCanary> createState() => _AgentVerifierCanaryState();
+}
+
+class _AgentVerifierCanaryState extends State<AgentVerifierCanary> {
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+
+  void trigger() => setState(() {});
+}
+""");
+    final result = await _run(fvm, 'flutter', ['analyze', '--fatal-infos']);
+    final output = '${result.stdout}\n${result.stderr}';
+    final detected = output
+        .split('\n')
+        .any(
+          (line) =>
+              line.contains('verifier_lint_canary.dart') &&
+              line.contains('no_setstate_in_widget'),
+        );
+    if (result.exitCode != 0 && detected) return null;
+    return '  Analyzer did not report no_setstate_in_widget on its canary.';
+  } finally {
+    dir.deleteSync(recursive: true);
+  }
 }
 
 /// Fails if `.env` is tracked in git (secrets must stay untracked).
 Future<String?> _checkEnvNotTracked() async {
-  if (!Directory('.git').existsSync()) return null;
   final result = await Process.run('git', [
     'ls-files',
     '--error-unmatch',
@@ -109,6 +284,7 @@ Future<String?> _checkEnvNotTracked() async {
     return '  .env is tracked by git.\n'
         '  Run `git rm --cached .env` and ensure `.env` is in .gitignore.';
   }
+  if (result.exitCode != 1) return '  Git env check failed.';
   return null;
 }
 
@@ -116,7 +292,9 @@ Future<String?> _checkEnvNotTracked() async {
 Future<String?> _checkArbParity() async {
   final enFile = File('lib/l10n/app_en.arb');
   final hiFile = File('lib/l10n/app_hi.arb');
-  if (!enFile.existsSync() || !hiFile.existsSync()) return null;
+  if (!enFile.existsSync() || !hiFile.existsSync()) {
+    return '  Localization requires both app_en.arb and app_hi.arb.';
+  }
   final Object? enDecoded;
   final Object? hiDecoded;
   try {
@@ -313,11 +491,21 @@ Future<ProcessResult> _run(bool fvm, String exe, List<String> args) {
 }
 
 class _Step {
-  const _Step.cmd(this.label, this.exe, this.args) : check = null;
-  const _Step.builtin(this.label, this.check) : exe = null, args = const [];
+  const _Step.cmd(this.label, this.exe, this.args)
+    : check = null,
+      skipReason = null;
+  const _Step.builtin(this.label, this.check)
+    : exe = null,
+      args = const [],
+      skipReason = null;
+  const _Step.skip(this.label, this.skipReason)
+    : exe = null,
+      args = const [],
+      check = null;
 
   final String label;
   final String? exe;
   final List<String> args;
   final Future<String?> Function()? check;
+  final String? skipReason;
 }
