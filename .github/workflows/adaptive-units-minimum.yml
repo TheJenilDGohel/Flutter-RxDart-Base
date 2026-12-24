@@ -65,3 +65,29 @@ jobs:
         run: flutter test test/widget_test.dart
       - name: Compile example web release
         run: flutter build web --release --no-source-maps
+
+  example-goldens:
+    name: Compare existing example visual baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/adaptive_units/example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Resolve example dependencies
+        run: flutter pub get
+      - name: Compare goldens without updating baselines
+        run: flutter test test/golden/golden_test.dart
+      - name: Preserve golden diffs for review
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-units-golden-diffs
+          path: packages/adaptive_units/example/test/golden/**/failures/*.png
+          if-no-files-found: ignore
+          retention-days: 3

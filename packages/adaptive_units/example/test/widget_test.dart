@@ -44,4 +44,3 @@ void main() {
     expect(find.text('Viewport maximum: 4 columns · LARGE'), findsOneWidget);
   });
 }
-
