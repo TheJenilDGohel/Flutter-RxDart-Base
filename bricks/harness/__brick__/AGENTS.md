@@ -44,6 +44,7 @@ Look for `*.postman_collection.json`, then OpenAPI/Swagger, then docs. Ingest co
 - Never commit or push unless asked. Run `dart scripts/agent/verify.dart` first.
 - Conventional Commits: `feat(<feature>): ...`, `fix(...)`, `refactor(...)`, `chore(...)`.
 - **Project awareness**: Use `git log` for what was done and `specs/<feature>.md` (see `specs/README.md`) for pending acceptance criteria. Delete completed specs once merged; Git keeps history.
+- For tasks with a reviewer-approved intent JSON and acceptance tests committed before implementation, run `dart scripts/agent/intent.dart --base <approved-sha> --contract specs/<task>.intent.json` as well. Do not choose a replacement baseline or edit the approved tests without review.
 
 <!-- harness:project-rules — Everything below this line is yours. -->
 ## 6. Project-Specific Rules
