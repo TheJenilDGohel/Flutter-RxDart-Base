@@ -268,7 +268,11 @@ class _AgentVerifierCanaryState extends State<AgentVerifierCanary> {
               line.contains('no_setstate_in_widget'),
         );
     if (result.exitCode != 0 && detected) return null;
-    return '  Analyzer did not report no_setstate_in_widget on its canary.';
+    final pathSeen = output.contains('verifier_lint_canary.dart');
+    final ruleSeen = output.contains('no_setstate_in_widget');
+    return '  Analyzer did not report no_setstate_in_widget on its canary '
+        '(exit ${result.exitCode}, probe path seen: $pathSeen, '
+        'rule code seen: $ruleSeen, Dart ${Platform.version.split(' ').first}).';
   } finally {
     dir.deleteSync(recursive: true);
   }
