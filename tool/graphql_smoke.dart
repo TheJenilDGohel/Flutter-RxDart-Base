@@ -66,6 +66,7 @@ Future<void> main(List<String> args) async {
       'ios',
       'web',
       'lib/main.dart',
+      'lib/app/showcase_home_page.dart',
       'lib/networking/graphql_client.dart',
       'lib/features/auth/repo/auth_repo.dart',
       'lib/features/graphql_example/repo/example_repo.dart',
@@ -80,6 +81,7 @@ Future<void> main(List<String> args) async {
     }
 
     final forbidden = [
+      'lib/features/showcase/showcase_home_page.dart',
       'lib/networking/api_base_helper.dart',
       'lib/networking/api_constants.dart',
       'lib/networking/dio_client.dart',
@@ -90,7 +92,7 @@ Future<void> main(List<String> args) async {
     for (final path in forbidden) {
       if (FileSystemEntity.typeSync('${app.path}/$path') !=
           FileSystemEntityType.notFound) {
-        throw StateError('Unexpected legacy networking output: $path');
+        throw StateError('Unexpected standalone output: $path');
       }
     }
     final manifest =

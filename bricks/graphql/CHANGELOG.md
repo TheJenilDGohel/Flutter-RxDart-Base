@@ -3,3 +3,4 @@
 - Complete independent Flutter GraphQL Base generator from an empty directory (Android, iOS, web), not an add-on to the existing app generator.
 - GraphQL-only auth, query and mutation with typed operations/variables, injected token, categorical errors, cancellation and no automatic write retries.
 - Redux session, RxDart screen state, adaptive UI, routing, localization, standalone GraphQL agent contract, generated test journey and independent CI.
+- Compose the independent auth and example panels in the app layer, preserving strict feature-boundary analyzer rules.

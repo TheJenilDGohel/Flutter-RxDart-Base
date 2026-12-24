@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:{{project_name}}/features/showcase/showcase_home_page.dart';
+import 'package:{{project_name}}/app/showcase_home_page.dart';
 import 'package:{{project_name}}/utils/router/routes.dart';
 
 /// App navigation: one [GoRouter], so deep links, Android App Links, iOS

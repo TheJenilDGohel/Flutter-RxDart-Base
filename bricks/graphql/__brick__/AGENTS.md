@@ -20,6 +20,8 @@ Use this contract for this generated application only.
 
 ## UI & layout
 
+App-level composition of independent features belongs in lib/app (e.g. showcase_home_page.dart). Feature screens must not import other features directly; retain their owning BLoCs and repositories.
+
 Use centralized go_router routes, resources/design tokens, adaptive units and AppScaffold. Use public responsive widgets, immutable models and typed state. Match the existing analyzer rules. The original network-specific generator is not compatible with this project.
 
 ## Quality gate
