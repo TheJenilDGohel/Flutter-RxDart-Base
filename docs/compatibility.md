@@ -17,7 +17,7 @@ Do not infer that the standalone package SDK minimum is the generated app's mini
 | --- | --- | --- |
 | `project` | 2.2.0 | Mason brick from Git |
 | `bloc` | 1.3.1 | Mason brick from Git |
-| `harness` | 3.2.0 | Mason brick from Git |
+| `harness` | 3.3.0 | Mason brick from Git |
 | `snap_logger` | 0.0.3 | [Published package](https://pub.dev/packages/snap_logger); template currently uses Git |
 | `adaptive_units` | 0.0.1-beta.1 | Git dependency in template |
 | `redux_rxdart_lints` | 0.6.3 | Analyzer plugin from Git/path; manifest is non-publishable in this checkout |
@@ -36,6 +36,6 @@ Treat generation as scaffolding, not an application upgrade engine.
 
 ## Earlier harness releases
 
-Old research and app templates may mention `wire_route.dart`, `upgrade.dart`, or a learning loop. The harness in this source tree currently ships only `scripts/agent/verify.dart` under that folder. Do not run an absent utility. Use [manual routing](bricks/bloc.md#wiring-the-route) and compare generated harness files on a scratch project.
+Old research and app templates may mention `wire_route.dart`, `upgrade.dart`, or a learning loop. The harness in this source tree currently ships `scripts/agent/verify.dart` and `scripts/agent/intent.dart` under that folder. Do not run an absent utility. Use [manual routing](bricks/bloc.md#wiring-the-route) and compare generated harness files on a scratch project.
 
 For older SDKs, see the [lint plugin usage notes](packages/redux_rxdart_lints.md#usage). Changing plugin versions or SDK constraints is a separate task from generating a feature.

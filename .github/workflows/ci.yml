@@ -317,6 +317,9 @@ jobs:
       - name: Harness evaluation gates
         run: dart run tool/eval.dart
 
+      - name: Intent contract fixtures and executable acceptance
+        run: dart run tool/intent_contract_test.dart --flutter
+
       - name: Harness adversarial end-to-end
         run: |
           dart pub global activate mason_cli
