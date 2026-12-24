@@ -78,10 +78,8 @@ Future<ProcessResult> _run(
 
 String? _evidenceStatus(String output, String name) {
   const prefix = 'VERIFY_EVIDENCE_JSON=';
-  final records = output
-      .split('\n')
-      .where((line) => line.startsWith(prefix))
-      .toList();
+  final records =
+      output.split('\n').where((line) => line.startsWith(prefix)).toList();
   if (records.length != 1) return null;
   final decoded = jsonDecode(records.single.substring(prefix.length));
   if (decoded is! Map<String, Object?>) return null;
@@ -252,8 +250,8 @@ Future<void> main(List<String> args) async {
     if (build == null) {
       // Every supported SDK must reject a real source violation, not merely
       // detect the verifier's intentionally invalid probe.
-      final page = File(p.join(tempDir.path,
-          'lib/features/dummy_feature/dummy_feature_page.dart'));
+      final page = File(p.join(
+          tempDir.path, 'lib/features/dummy_feature/dummy_feature_page.dart'));
       final original = page.readAsStringSync();
       final modified = original.replaceFirst(
           'super.dispose();', 'setState(() {});\n    super.dispose();');
@@ -263,9 +261,11 @@ Future<void> main(List<String> args) async {
       try {
         page.writeAsStringSync(modified);
         final rejected = await _run(
-            'Rejecting ordinary source with the Dart CLI canary', 'dart',
+            'Rejecting ordinary source with the Dart CLI canary',
+            'dart',
             ['scripts/agent/verify.dart', '--fast'],
-            workingDirectory: tempDir.path, failOnError: false);
+            workingDirectory: tempDir.path,
+            failOnError: false);
         final output = rejected.stdout.toString();
         if (rejected.exitCode == 0 ||
             _evidenceStatus(output, 'Golden-rule lint canary') != 'FAIL' ||
@@ -275,7 +275,8 @@ Future<void> main(List<String> args) async {
           throw _SmokeFailure(
               'Verifier failed to reject ordinary lint with evidence:\n$output');
         }
-        print('  Ordinary source lint correctly refused despite its live probe.');
+        print(
+            '  Ordinary source lint correctly refused despite its live probe.');
       } finally {
         page.writeAsStringSync(original);
       }
