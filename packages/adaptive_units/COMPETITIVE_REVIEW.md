@@ -39,7 +39,11 @@ example widget journey and compiles a web release on Flutter 3.50.0, without
 deploying it. The existing golden fixture previously used lower-case filenames and failed
 on Linux. The SDK asset listing confirmed the official capitalized Roboto and
 MaterialIcons filenames; the fixture now loads those names with a lowercase
-fallback and fails explicitly if no material fonts directory exists. A dedicated
-CI job compares the existing golden PNGs without updating them. The widget
-journey and web compilation are not visual regression verification. Checks are acceptance gates, not evidence until
+fallback and fails explicitly if no material fonts directory exists. The controlled pinned pre-change Linux render proved 21 of 24 actual images
+byte-identical; only the three reviewed grid screens changed. Store a separate
+canonical Linux/Flutter 3.50.0 set from the exact reviewed candidate artifact,
+leaving all legacy goldens unchanged. The CI gate pins Ubuntu 26.04, Flutter
+and engine revisions, resolved dependency graph and PNG SHA-256 values, then
+compares all 24 golden pixels without tolerance. See
+[canonical provenance](example/test/golden/goldens/linux-flutter-3.50.0/README.md). Checks are acceptance gates, not evidence until
 actual runs succeed. Keep publication separate from this draft.

@@ -104,7 +104,20 @@ Future<void> _navigateTo(WidgetTester tester, IconData icon) async {
   await tester.pumpAndSettle();
 }
 
+String _goldenDirectory() {
+  final goldenSet = Platform.environment['ADAPTIVE_UNITS_GOLDEN_SET'];
+  if (goldenSet == null) return 'goldens';
+  if (goldenSet != 'linux-flutter-3.50.0') {
+    throw StateError('Unknown ADAPTIVE_UNITS_GOLDEN_SET: $goldenSet');
+  }
+  if (!Platform.isLinux) {
+    throw StateError('linux-flutter-3.50.0 golden set requires Linux.');
+  }
+  return 'goldens/linux-flutter-3.50.0';
+}
+
 void main() {
+  final goldenDirectory = _goldenDirectory();
   setUpAll(_loadAppFonts);
 
   for (final (sizeName, size) in _sizes) {
@@ -112,7 +125,7 @@ void main() {
       await _pumpAtSize(tester, size);
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('goldens/composite_$sizeName.png'),
+        matchesGoldenFile('$goldenDirectory/composite_$sizeName.png'),
       );
     });
 
@@ -124,7 +137,7 @@ void main() {
         }
         await expectLater(
           find.byType(MaterialApp),
-          matchesGoldenFile('goldens/${slug}_$sizeName.png'),
+          matchesGoldenFile('$goldenDirectory/${slug}_$sizeName.png'),
         );
       });
     }

@@ -11,6 +11,11 @@ on:
       - 'packages/adaptive_units/**'
       - '.github/workflows/adaptive-units-minimum.yml'
   workflow_dispatch:
+    inputs:
+      legacy_control:
+        description: 'Reproduce pre-change legacy golden differences (diagnostic only)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -67,8 +72,10 @@ jobs:
         run: flutter build web --release --no-source-maps
 
   example-goldens:
-    name: Compare existing example visual baselines
-    runs-on: ubuntu-latest
+    name: Strict Linux Flutter 3.50.0 visual baselines
+    runs-on: ubuntu-26.04
+    env:
+      ADAPTIVE_UNITS_GOLDEN_SET: linux-flutter-3.50.0
     timeout-minutes: 20
     defaults:
       run:
@@ -81,8 +88,31 @@ jobs:
           flutter-version: '3.50.0'
       - name: Resolve example dependencies
         run: flutter pub get
-      - name: Compare goldens without updating baselines
-        run: flutter test test/golden/golden_test.dart
+      - name: Verify canonical renderer, dependencies and baseline integrity
+        run: |
+          test "$(uname -m)" = x86_64
+          . /etc/os-release
+          test "$VERSION_ID" = 26.04
+          flutter --version --machine > "$RUNNER_TEMP/golden-sdk.json"
+          dart pub deps --json > "$RUNNER_TEMP/golden-deps.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          temp = Path(os.environ['RUNNER_TEMP'])
+          sdk = json.loads((temp / 'golden-sdk.json').read_text())
+          assert sdk['frameworkVersion'] == '3.50.0', sdk
+          assert sdk['frameworkRevision'] == 'ab2912035e160d9cad6306df307576da6128ebdb', sdk
+          assert sdk['engineRevision'] == '371f77202a73e8dff57a8b3bff75bca55c090aee', sdk
+          expected = json.loads(Path('test/golden/goldens/linux-flutter-3.50.0/resolved_versions.json').read_text())
+          dependencies = json.loads((temp / 'golden-deps.json').read_text())
+          actual = {p['name']: p['version'] for p in dependencies['packages']
+                    if p['name'] not in {'adaptive_units', 'adaptive_units_example'}}
+          assert actual == expected, f'Canonical golden dependency graph changed: expected {expected}; resolved {actual}'
+          PY
+          (cd test/golden/goldens/linux-flutter-3.50.0 && sha256sum -c SHA256SUMS)
+          sha256sum "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts/"{Roboto-Regular.ttf,Roboto-Medium.ttf,Roboto-Bold.ttf,MaterialIcons-Regular.otf}
+      - name: Compare canonical goldens without updating baselines
+        run: flutter test --no-pub test/golden/golden_test.dart
       - name: Preserve golden diffs for review
         if: failure()
         uses: actions/upload-artifact@v4
@@ -93,8 +123,9 @@ jobs:
           retention-days: 3
 
   baseline-goldens:
-    name: Diagnostic visual control at pinned pre-change main
-    runs-on: ubuntu-latest
+    name: Manual diagnostic visual control at pinned pre-change main
+    if: github.event_name == 'workflow_dispatch' && inputs.legacy_control
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     defaults:
       run:
@@ -136,3 +167,4 @@ jobs:
           path: packages/adaptive_units/example/test/golden/**/failures/*.png
           if-no-files-found: ignore
           retention-days: 3
+
