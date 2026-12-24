@@ -134,46 +134,51 @@ void main() {
       MaterialApp(
         home: Scaffold(
           backgroundColor: Colors.white,
-          body: Column(
-            children: [
-              Semantics(
-                container: true,
-                label: 'Small',
-                button: true,
-                onTap: () {},
-                child: const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: ColoredBox(color: Colors.black),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  container: true,
+                  label: 'Small',
+                  button: true,
+                  onTap: () {},
+                  child: const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: ColoredBox(color: Colors.black),
+                  ),
                 ),
-              ),
-              Semantics(
-                container: true,
-                button: true,
-                onTap: () {},
-                child: const SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: ColoredBox(color: Colors.black),
+                Semantics(
+                  container: true,
+                  button: true,
+                  onTap: () {},
+                  child: const SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: ColoredBox(color: Colors.black),
+                  ),
                 ),
-              ),
-              const Text('Low contrast',
-                  style: TextStyle(color: Color(0xFFF5F5F5))),
-            ],
+                const Text('Low contrast',
+                    style: TextStyle(color: Color(0xFFF5F5F5))),
+              ],
+            ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    for (final guideline in [
-      androidTapTargetGuideline,
-      iOSTapTargetGuideline,
-      labeledTapTargetGuideline,
-      textContrastGuideline,
+    // Keep the negative controls away from viewport edges. The framework
+    // intentionally skips targets touching a boundary (possible clipping).
+    for (final (guideline, expectedReason) in [
+      (androidTapTargetGuideline, 'expected tap target size'),
+      (iOSTapTargetGuideline, 'expected tap target size'),
+      (labeledTapTargetGuideline, 'expected tappable node to have semantic label'),
+      (textContrastGuideline, 'Expected contrast ratio'),
     ]) {
       final result = await guideline.evaluate(tester);
       expect(result.passed, isFalse, reason: guideline.description);
-      expect(result.reason, isNotEmpty);
+      expect(result.reason, contains(expectedReason));
     }
   });
 }
