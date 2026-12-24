@@ -52,21 +52,28 @@ class AdaptiveWrapGrid extends StatelessWidget {
             runSpacing < 0 ||
             !minItemWidth.isFinite ||
             minItemWidth < 0) {
-          throw ArgumentError('Grid spacing and minimum width must be finite and nonnegative.');
+          throw ArgumentError(
+              'Grid spacing and minimum width must be finite and nonnegative.');
         }
         if (children.isEmpty) return const SizedBox.shrink();
         final width = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : math.max(metrics.screenWidth, constraints.minWidth);
         final requested = columns.resolve(metrics.breakpoints.resolve(width));
-        if (requested <= 0) throw ArgumentError('Grid columns must be positive.');
+        if (requested <= 0) {
+          throw ArgumentError('Grid columns must be positive.');
+        }
         var count = requested;
         // Do not create zero-width columns separated by overflowing gaps.
         final denominator = minItemWidth + spacing;
         if (denominator > 0) {
-          count = math.min(count, math.max(1, ((width + spacing) / denominator).floor()));
+          final affordable = (width + spacing) / denominator;
+          if (affordable.isFinite) {
+            count = math.min(count, math.max(1, affordable.floor()));
+          }
         }
-        final itemWidth = math.max(0.0, (width - spacing * (count - 1)) / count);
+        final itemWidth =
+            math.max(0.0, (width - spacing * (count - 1)) / count);
         return SizedBox(
           width: width,
           child: Wrap(

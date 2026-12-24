@@ -194,11 +194,11 @@ final class AdaptiveMetrics {
   bool get isPortrait => orientation == Orientation.portrait;
 
   /// Height class for this window or container.
-  AdaptiveHeightClass get heightClass => AdaptiveHeightClass.fromHeight(screenHeight);
+  AdaptiveHeightClass get heightClass =>
+      AdaptiveHeightClass.fromHeight(screenHeight);
 
   /// Width breakpoint for [screenWidth].
-  AdaptiveBreakpoint get breakpoint =>
-      breakpoints.resolve(screenWidth);
+  AdaptiveBreakpoint get breakpoint => breakpoints.resolve(screenWidth);
 
   /// True when the active width band is compact.
   bool get isCompact => breakpoint == AdaptiveBreakpoint.compact;
@@ -239,6 +239,6 @@ final class AdaptiveMetrics {
           breakpoints == other.breakpoints;
 
   @override
-  int get hashCode =>
-      Object.hash(screenSize, scaleWidth, scaleHeight, scaleText, scales, breakpoints);
+  int get hashCode => Object.hash(
+      screenSize, scaleWidth, scaleHeight, scaleText, scales, breakpoints);
 }

@@ -81,10 +81,9 @@ class AdaptivePane extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, constraints) {
-        final fallback =
-            parentMetrics?.screenSize ??
-                MediaQuery.maybeSizeOf(context) ??
-                AdaptiveUnits.defaultSize;
+        final fallback = parentMetrics?.screenSize ??
+            MediaQuery.maybeSizeOf(context) ??
+            AdaptiveUnits.defaultSize;
         final width =
             constraints.hasBoundedWidth ? constraints.maxWidth : fallback.width;
         final height = constraints.hasBoundedHeight

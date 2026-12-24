@@ -72,7 +72,8 @@ class S5ResponsiveGrid extends StatelessWidget {
 
     return SectionShell(
       title: 'Responsive Grid',
-      subtitle: 'Columns follow available width; minimum tile width prevents crowding.',
+      subtitle:
+          'Columns follow available width; minimum tile width prevents crowding.',
       codeSnippet:
           'context.responsive(compact: 1, medium: 2, expanded: 3, large: 4)',
       child: Column(
@@ -86,7 +87,8 @@ class S5ResponsiveGrid extends StatelessWidget {
           ),
           SizedBox(height: context.h(16)),
           AdaptiveWrapGrid(
-            columns: const AdaptiveValues(compact: 1, medium: 2, expanded: 3, large: 4),
+            columns: const AdaptiveValues(
+                compact: 1, medium: 2, expanded: 3, large: 4),
             spacing: context.w(12),
             runSpacing: context.h(12),
             minItemWidth: 140,
@@ -96,6 +98,7 @@ class S5ResponsiveGrid extends StatelessWidget {
             ],
           ),
         ],
+      ),
     );
   }
 }
@@ -117,58 +120,57 @@ class _GridFeatureCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-        padding: EdgeInsets.all(context.w(12)),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          border: Border.all(color: colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(context.r(12)),
-        ),
-        child: Row(
-          children: [
-            // Icon badge
-            Container(
-              width: context.r(32),
-              height: context.r(32),
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(context.r(10)),
-              ),
-              child: Icon(
-                feature.icon,
-                size: context.r(18),
-                color: colorScheme.onPrimaryContainer,
-              ),
+      padding: EdgeInsets.all(context.w(12)),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border.all(color: colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(context.r(12)),
+      ),
+      child: Row(
+        children: [
+          // Icon badge
+          Container(
+            width: context.r(32),
+            height: context.r(32),
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(context.r(10)),
             ),
-            SizedBox(width: context.w(10)),
-            // Text
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    feature.title,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: context.sp(13),
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    feature.subtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: context.sp(11),
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+            child: Icon(
+              feature.icon,
+              size: context.r(18),
+              color: colorScheme.onPrimaryContainer,
             ),
-          ],
-        ),
+          ),
+          SizedBox(width: context.w(10)),
+          // Text
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  feature.title,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  feature.subtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: context.sp(11),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

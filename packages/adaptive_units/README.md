@@ -66,6 +66,10 @@ Flutter developers traditionally had to combine 2–3 separate packages (`flutte
 
 ---
 
+## SDK compatibility
+
+The declared runtime minimum is Flutter 3.16 / Dart 3.2. The package-only minimum-SDK CI fixture excludes the example app's separate, newer design-system dependencies. Normal CI uses modern Flutter versions for package and example verification. Dart 4 is not claimed until an actual compatible Flutter toolchain can be tested.
+
 ## Scope isolation and responsive composition
 
 Use context-scoped sizing for nested panes and multi-window apps. Each root

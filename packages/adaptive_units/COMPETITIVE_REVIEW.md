@@ -28,6 +28,11 @@ official compatible Flutter/Dart 4 toolchain is released and tested. This
 proposal uses existing Dart 3 language features, no deprecated JS interop and
 no new runtime dependencies.
 
-The minimum declared SDK and example requirements must be checked on actual
-supported toolchains, not inferred from source. Keep release and publishing
-gates separate from this draft.
+The consumer SDK floor remains Flutter 3.16 / Dart 3.2. The development-only
+`flutter_lints` range permits 4.x on Dart 3.2 and 6.x on modern toolchains;
+[official lint versions](https://pub.dev/packages/flutter_lints/versions) document
+those SDK floors. The separate package-only CI workflow copies library, tests,
+analysis settings and manifest without the newer design-system demo. It tests
+Flutter 3.16.0 directly, while normal CI tests 3.47.8 and 3.50.0 including the
+example and publish dry-run. Checks are acceptance gates, not evidence until
+actual runs succeed. Keep publication separate from this draft.

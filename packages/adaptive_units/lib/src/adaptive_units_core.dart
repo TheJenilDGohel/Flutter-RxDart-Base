@@ -81,10 +81,9 @@ final class AdaptiveUnits {
     AdaptiveBreakpoints? breakpoints,
     bool replacePolicy = false,
   }) {
-    final policy = (replacePolicy
-            ? const AdaptiveScalePolicy()
-            : _instance._policy)
-        .derive(
+    final policy =
+        (replacePolicy ? const AdaptiveScalePolicy() : _instance._policy)
+            .derive(
       designSize: designSize,
       splitScreenMode: splitScreenMode,
       minTextAdapt: minTextAdapt,
@@ -337,9 +336,8 @@ final class AdaptiveScalePolicy {
     final effectiveDesign =
         swap ? Size(designSize.height, designSize.width) : designSize;
     final rawW = width / effectiveDesign.width;
-    final rawH =
-        (splitScreenMode ? math.max(height, 700.0) : height) /
-            effectiveDesign.height;
+    final rawH = (splitScreenMode ? math.max(height, 700.0) : height) /
+        effectiveDesign.height;
     if (!rawW.isFinite || !rawH.isFinite) {
       throw ArgumentError('Adaptive scale overflow');
     }

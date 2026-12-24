@@ -24,4 +24,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  # Authoring-only: 4.x supports Dart 3.2; modern SDKs select 6.x.
+  flutter_lints: '>=4.0.0 <7.0.0'
+
