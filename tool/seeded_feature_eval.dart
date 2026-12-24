@@ -74,7 +74,8 @@ Future<void> runSeededFeatureEval(Directory app, EvalCommand run) async {
   file(_testPath).writeAsStringSync(_acceptanceSource);
   final format = await run('dart', ['format', _testPath]);
   if (format.exitCode != 0) {
-    throw StateError('Acceptance fixture could not be formatted: ${format.stderr}');
+    throw StateError(
+        'Acceptance fixture could not be formatted: ${format.stderr}');
   }
   file(_contractPath)
     ..createSync(recursive: true)
@@ -229,7 +230,8 @@ Map<String, String> _testOutcomes(String output) {
       }
     } else if (event['type'] == 'testDone') {
       final name = names[event['testID']];
-      if (name == null || (name != _modelCriterion && name != _retryCriterion)) {
+      if (name == null ||
+          (name != _modelCriterion && name != _retryCriterion)) {
         continue;
       }
       if (event['hidden'] != false ||

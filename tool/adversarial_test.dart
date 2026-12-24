@@ -364,9 +364,11 @@ Future<void> main() async {
     check('Full verify.dart passes on app after all adversarial operations',
         fullVerify.exitCode == 0, fullOut.trim());
 
-    await runSeededFeatureEval(tempDir, (executable, args) => _run(
-        'Seeded feature evaluation', executable, args,
-        workingDirectory: tempDir.path, failOnError: false));
+    await runSeededFeatureEval(
+        tempDir,
+        (executable, args) => _run(
+            'Seeded feature evaluation', executable, args,
+            workingDirectory: tempDir.path, failOnError: false));
 
     print('\n===========================================================');
     if (failures.isEmpty) {
