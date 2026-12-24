@@ -9,7 +9,7 @@ This repository is the Mason Workspace source repository providing templates, br
 ├── bricks/
 │   ├── project/                  # Scaffolds initial Flutter app architecture (v2.3.2)
 │   ├── bloc/                     # Scaffolds feature modules with BLoC and tests (v1.3.2)
-│   ├── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.4.3)
+│   ├── harness/                  # Scaffolds lean AI Agent Harness onto apps (v3.4.4)
 │   └── graphql/                  # Standalone GraphQL Base generator (v0.1.0)
 ├── packages/
 │   ├── redux_rxdart_lints/       # Custom lint package enforcing golden rules (v0.7.0)

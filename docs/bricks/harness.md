@@ -28,7 +28,7 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 | `.claude/rules/` | Path-scoped rules loaded on-demand: `bloc.md`, `ui.md`, `endpoints.md`, `testing.md`. |
 | `.cursor/rules/` | Cursor path-scoped rules with glob frontmatter: `bloc.mdc`, `ui.mdc`, `endpoints.mdc`, `testing.mdc`. |
 | `specs/README.md` | Lightweight Git-tracked task spec template (`specs/<feature>.md`) for pending acceptance criteria. |
-| `scripts/agent/verify.dart` | The quality gate: `.env` safety → ARB l10n parity → non-mutating formatting → analyzer → disposable golden-rule lint canary → tests → Git worktree check. Reports PASS/SKIP/FAIL per step, a `VERIFY_EVIDENCE_JSON` result, and `PARTIAL` if a check is skipped (including `--fast`). `--coverage` includes test coverage. |
+| `scripts/agent/verify.dart` | The quality gate: `.env` safety → ARB l10n parity → non-mutating formatting → direct Dart CLI golden-rule canary and ordinary diagnostics → Flutter analyzer → tests → Git worktree check. Reports PASS/SKIP/FAIL per step, a `VERIFY_EVIDENCE_JSON` result, and `PARTIAL` if a check is skipped (including `--fast`). `--coverage` includes test coverage. |
 | `scripts/agent/intent.dart` | Optional intent gate: verify approved Git scope and execute approved acceptance tests. See the generated specs README for the reviewer-pinned baseline workflow. |
 | `.agents/skills/add-endpoint/scripts/ingest_contract.dart` | Ingests OpenAPI/Postman JSON contracts to generate models with defensive parsing (Rule 12), mock fixtures, and endpoint constants. |
 | `.mcp.json`, `.cursor/mcp.json` | Dart MCP server (`dart mcp-server`). |

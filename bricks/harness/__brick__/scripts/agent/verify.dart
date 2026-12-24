@@ -69,13 +69,13 @@ Future<void> main(List<String> args) async {
         '--set-exit-if-changed',
         ...sources,
       ]),
-    const _Step.cmd('Analyzer', 'flutter', ['analyze', '--fatal-infos']),
     if (lintGap != null)
       _Step.skip('Golden-rule lint canary', lintGap)
     else if (!Directory('lib').existsSync())
       const _Step.skip('Golden-rule lint canary', 'No lib directory')
     else
       _Step.builtin('Golden-rule lint canary', () => _checkLintCanary(fvm)),
+    const _Step.cmd('Analyzer', 'flutter', ['analyze', '--fatal-infos']),
     if (fast)
       const _Step.skip('Tests', '--fast requested; tests not executed')
     else if (!Directory('test').existsSync())
@@ -258,21 +258,66 @@ class _AgentVerifierCanaryState extends State<AgentVerifierCanary> {
   void trigger() => setState(() {});
 }
 """);
-    final result = await _run(fvm, 'flutter', ['analyze', '--fatal-infos']);
+    // The min SDK's Flutter/LSP client can finish before plugin diagnostics
+    // arrive (dart-lang/sdk#63787). Use the Dart CLI with one analysis root
+    // and require the probe alongside a clean ordinary diagnostic set.
+    final result = await _run(fvm, 'dart', [
+      'analyze',
+      '--fatal-infos',
+      '--format=machine',
+    ]);
     final output = '${result.stdout}\n${result.stderr}';
-    final detected = output
-        .split('\n')
-        .any(
-          (line) =>
-              line.contains('verifier_lint_canary.dart') &&
-              line.contains('no_setstate_in_widget'),
+    final diagnostic = RegExp(
+      r'^(ERROR|WARNING|INFO)\|[^|]+\|([^|]+)\|((?:\\.|[^\\|])*)\|'
+      r'(\d+)\|(\d+)\|\d+\|',
+    );
+    String normalizedPath(String path) {
+      final normalized = path.replaceAll(r'\', '/');
+      return Platform.isWindows ? normalized.toLowerCase() : normalized;
+    }
+
+    final expectedPaths = [
+      probe.absolute.path,
+      probe.resolveSymbolicLinksSync(),
+    ].map(normalizedPath).toSet();
+    var detected = false;
+    final unexpected = <String>[];
+    for (final line in output.split('\n')) {
+      final match = diagnostic.firstMatch(line);
+      if (match == null) {
+        if (line.startsWith('ERROR|') ||
+            line.startsWith('WARNING|') ||
+            line.startsWith('INFO|')) {
+          unexpected.add('Malformed machine diagnostic');
+        }
+        continue;
+      }
+      final code = match[2]!.toLowerCase();
+      final file = normalizedPath(
+        match[3]!.replaceAll(r'\|', '|').replaceAll(r'\\', r'\'),
+      );
+      if (match[1] == 'ERROR' &&
+          (code == 'no_setstate_in_widget' ||
+              code == 'redux_rxdart_lints.no_setstate_in_widget') &&
+          expectedPaths.contains(file)) {
+        detected = true;
+      } else {
+        unexpected.add(
+          '$code in ${file.split('/').last}:${match[4]}:${match[5]}',
         );
-    if (result.exitCode != 0 && detected) return null;
-    final pathSeen = output.contains('verifier_lint_canary.dart');
-    final ruleSeen = output.contains('no_setstate_in_widget');
-    return '  Analyzer did not report no_setstate_in_widget on its canary '
-        '(exit ${result.exitCode}, probe path seen: $pathSeen, '
-        'rule code seen: $ruleSeen, Dart ${Platform.version.split(' ').first}).';
+      }
+    }
+    if (unexpected.isNotEmpty) {
+      return '  Dart CLI reported ordinary diagnostics '
+          '(${unexpected.length}, probe detected: $detected):\n'
+          '${unexpected.take(8).join('\n')}';
+    }
+    // Dart CLI exit 3 means diagnostics included errors; exit 4 is a crash.
+    // Never accept a crashed/partial analyzer run even if the probe appeared.
+    if (result.exitCode == 3 && detected) return null;
+    return '  Dart CLI did not prove no_setstate_in_widget on its canary '
+        '(exit ${result.exitCode}, expected probe seen: $detected, '
+        'Dart ${Platform.version.split(' ').first}).';
   } finally {
     dir.deleteSync(recursive: true);
   }
