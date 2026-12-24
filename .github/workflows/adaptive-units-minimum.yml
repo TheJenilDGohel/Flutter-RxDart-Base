@@ -56,7 +56,12 @@ jobs:
           flutter-version: '3.50.0'
       - name: Resolve example dependencies
         run: flutter pub get
+      - name: List SDK font assets for golden fixture diagnostics
+        run: |
+          if [ -d "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts" ]; then
+            ls -1 "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts"
+          fi
       - name: Test the phone, tablet and desktop journey
-        run: flutter test
+        run: flutter test test/widget_test.dart
       - name: Compile example web release
         run: flutter build web --release --no-source-maps

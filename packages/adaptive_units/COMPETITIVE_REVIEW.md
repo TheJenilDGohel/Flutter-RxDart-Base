@@ -36,5 +36,10 @@ analysis settings and manifest without the newer design-system demo. It tests
 Flutter 3.16.0 directly, while normal CI tests 3.47.8 and 3.50.0 including the
 example analysis and publish dry-run. The dedicated workflow also runs the actual
 example widget journey and compiles a web release on Flutter 3.50.0, without
-deploying it. Checks are acceptance gates, not evidence until
+deploying it. The existing golden suite remains separate: on Flutter 3.50.0 its
+font setup fails before comparison because SDK cache paths for
+`roboto-regular.ttf`, `roboto-medium.ttf`, and `roboto-bold.ttf` are absent.
+The dedicated widget journey is not golden verification; the unchanged golden
+baselines require a compatible deterministic font fixture and review before
+a visual regression claim. Checks are acceptance gates, not evidence until
 actual runs succeed. Keep publication separate from this draft.
