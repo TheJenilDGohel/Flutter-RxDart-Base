@@ -79,7 +79,7 @@ The GraphQL base independently scaffolds the complete Flutter app, uses the same
 | Package | Version | Purpose | Highlights |
 |---|---|---|---|
 | [`adaptive_units`](packages/adaptive_units/README.md) | `0.0.1-beta.1` | Any-screen responsive sizing & layout | Zero external deps (`widgets.dart` only), `AdaptiveUnitsApp.anyScreen`, `AdaptivePane`, `AdaptiveRowColumn`, `AdaptiveMaxWidth`, `.w`/`.h`/`.r`/`.sp` + `context.*` |
-| [`snap_logger`](packages/snap_logger/README.md) | `0.0.2` ([pub.dev](https://pub.dev/packages/snap_logger)) | Console logging & Dio HTTP inspector | Colorized emoji logs, boxed stack traces, instant `curl` generation, Android logcat truncation protection |
+| [`snap_logger`](packages/snap_logger/README.md) | `0.0.3` ([pub.dev](https://pub.dev/packages/snap_logger)) | Console logging & Dio HTTP inspector | Colorized emoji logs, boxed stack traces, instant `curl` generation, Android logcat truncation protection |
 | [`redux_rxdart_lints`](packages/redux_rxdart_lints/README.md) | `0.7.0` | Custom Dart Analyzer plugin | Enforces 9 architectural Golden Rules at `dart analyze` / IDE time |
 
 Install agent skills for all packages in one command (Dart 3.14+ / Flutter 3.50+):
@@ -122,7 +122,7 @@ The architecture lints reject JSON parsing in repos, `setState` in feature widge
 
 ---
 
-## 🤖 The AI Agent Harness (v3.1.0)
+## 🤖 The AI Agent Harness (v3.4.4)
 
 Engineered for coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) using **one generalist agent + progressive-disclosure skills** with zero harness bookkeeping:
 
@@ -133,19 +133,21 @@ Engineered for coding agents (Antigravity, Claude Code, Cursor, Codex, Copilot) 
 5. **⚡ Lean Quality Gate (`scripts/agent/verify.dart`)**: One cross-platform Dart script for `format` → `flutter analyze --fatal-infos` → `flutter test`.
 
 Try: *"Add a profile screen for `GET /me`; the Postman collection is in `docs/`."* More in [the harness docs](docs/bricks/harness.md).
-
 ### Upgrading the Harness in an App
 
-```bash
-dart scripts/agent/upgrade.dart
-```
+Harness generation is scaffolding, not an automatic application upgrade. To upgrade an existing app:
 
-Renders the latest release, updates only harness-owned files, and preserves your memory, lessons, scripts, and project rules.
+1. Commit or back up your app's current changes.
+2. Review the relevant [harness changelog](bricks/harness/CHANGELOG.md).
+3. Create a throwaway Flutter app and scaffold the desired current harness there.
+4. Compare the generated harness files with your existing app and selectively adopt changes, preserving project-specific rules, settings, identifiers, and configuration.
+5. Update dependencies deliberately, inspect the lockfile, and run the analyzer and tests.
+
+See the [harness upgrade guidance](docs/bricks/harness.md#upgrade-guidance) and [compatibility and upgrades](docs/compatibility.md) for details.
 
 ---
 
 ## 📚 Documentation
-
 - [Architecture](docs/architecture.md) — layers, state rules, networking, trade-offs
 - Bricks: [`project`](docs/bricks/project.md) · [`bloc`](docs/bricks/bloc.md) · [`harness`](docs/bricks/harness.md) · [`graphql`](docs/bricks/graphql.md)
 - Packages: [`adaptive_units`](docs/packages/adaptive_units.md) · [`snap_logger`](docs/packages/snap_logger.md) · [`redux_rxdart_lints`](docs/packages/redux_rxdart_lints.md)
