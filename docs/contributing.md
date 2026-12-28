@@ -5,6 +5,8 @@ description: "Follow the repository's maintenance rules for brick versions, chan
 
 # Maintainer Rules
 
+See the [community contributors page](contributors.md) for recognition and ways to get involved.
+
 Rules for changing this workspace: `bricks/project`, `bricks/bloc`, `bricks/harness`,
 `packages/redux_rxdart_lints`.
 
