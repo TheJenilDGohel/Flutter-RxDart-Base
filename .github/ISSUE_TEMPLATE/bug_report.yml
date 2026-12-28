@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a reproducible problem in a brick or package.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues and PRs first. Use a minimal fixture; do not post secrets, production logs or sensitive vulnerability details."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - REST project or BLoC brick
+        - GraphQL base
+        - Harness or analyzer lints
+        - Snap Logger
+        - Adaptive Units
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Brick or package version and Git commit if applicable
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: Flutter, Dart, OS and target
+      description: "Include relevant output from flutter --version, or N/A for docs."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: "Provide steps, a small sample or a synthetic failing test."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant redacted logs or checks
+      description: "Omit credentials, payload secrets and unrelated data."
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for an existing issue or PR.
+          required: true
+        - label: I removed sensitive or private information.
+          required: true
