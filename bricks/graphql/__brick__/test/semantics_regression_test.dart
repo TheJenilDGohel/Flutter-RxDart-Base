@@ -15,7 +15,11 @@ Widget _harness(Widget child, {Locale locale = const Locale('en')}) {
     designSize: const Size(375, 812),
     builder: (_, _) => MaterialApp(
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        // Prefer the standalone widget-library delegates on older SDKs.
+        ...GlobalMaterialLocalizations.delegates,
+        ...AppLocalizations.localizationsDelegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: AppScaffold(
         appBarTitle: 'Accessibility',
