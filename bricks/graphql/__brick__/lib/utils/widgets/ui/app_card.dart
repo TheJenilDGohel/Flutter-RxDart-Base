@@ -3,6 +3,8 @@ import 'package:adaptive_units/adaptive_units.dart';
 import 'package:{{project_name}}/resources/res_colors.dart';
 
 /// Reusable card container with standardized borders, shadows, and padding.
+/// An actionable card represents one action; keep secondary controls in a
+/// non-actionable card or beside it, not nested in the actionable InkWell.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -14,6 +16,7 @@ class AppCard extends StatelessWidget {
     this.borderRadius,
     this.boxShadow,
     this.onTap,
+    this.semanticLabel,
   });
 
   final Widget child;
@@ -25,13 +28,16 @@ class AppCard extends StatelessWidget {
   final List<BoxShadow>? boxShadow;
   final VoidCallback? onTap;
 
+  /// Optional name when the actionable child has no meaningful text or label.
+  /// Leave null when the child already supplies the accessible name.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(borderRadius ?? 16.r);
     final padding = this.padding ?? EdgeInsets.all(16.w);
 
     final Widget content = Container(
-      padding: padding,
       margin: margin,
       decoration: BoxDecoration(
         color: backgroundColor ?? ResColors.cardBackground,
@@ -49,18 +55,25 @@ class AppCard extends StatelessWidget {
               ),
             ],
       ),
-      child: child,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: radius,
+        child: onTap == null
+            ? Padding(padding: padding, child: child)
+            : InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Padding(padding: padding, child: child),
+              ),
+      ),
     );
 
     if (onTap != null) {
-      return Material(
-        color: ResColors.transparent,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: content,
-        ),
+      return Semantics(
+        button: true,
+        enabled: true,
+        label: semanticLabel,
+        child: content,
       );
     }
 

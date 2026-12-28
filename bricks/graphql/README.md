@@ -1,6 +1,8 @@
-# GraphQL Base brick (0.1.0)
+# GraphQL Base brick (0.1.1)
 
 A complete standalone Flutter RxDart Base project that uses GraphQL for every API operation. This is an **alternative to the project brick**, not an add-on. It generates the Flutter platform projects (Android, iOS, web), Redux session, per-screen RxDart BLoCs, GraphQL auth/queries/mutations, routing, localization, responsive UI, analyzer rules, tests and a GraphQL-native agent contract. The existing project/bloc/harness generators are unchanged and should not be combined with this base.
+
+The 0.1.1 shared UI update preserves accessible names, status and independent actions. Run `flutter test test/semantics_regression_test.dart` for focused semantic-node, keyboard and localized-state coverage; device-level assistive technology still requires separate verification.
 
 ## Quick start
 

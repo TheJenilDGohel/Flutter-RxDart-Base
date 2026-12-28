@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:adaptive_units/adaptive_units.dart';
+import 'package:{{project_name}}/l10n/generated/app_localizations.dart';
 import 'package:{{project_name}}/resources/app_typography.dart';
 import 'package:{{project_name}}/resources/res_colors.dart';
 
 /// Production-ready standardized button supporting:
 /// - Built-in [loading] indicator (disables taps and shows spinner)
 /// - [enabled] state
-/// - [prefix] and [suffix] icon widgets
+/// - Decorative [prefix] and [suffix] icon widgets; independent actions live beside the button
 /// - ScreenUtil responsive scaling
 class CommonButton extends StatelessWidget {
   const CommonButton({
@@ -50,6 +51,8 @@ class CommonButton extends StatelessWidget {
         : (backgroundColor ?? ResColors.primary);
     final effectiveText = textColor ?? ResColors.white;
     final radius = BorderRadius.circular(borderRadius ?? 12.r);
+    final loadingStatus =
+        AppLocalizations.of(context)?.loadingStatus ?? 'Loading';
 
     return SizedBox(
       width: width ?? double.infinity,
@@ -71,12 +74,18 @@ class CommonButton extends StatelessWidget {
           elevation: 0,
         ),
         child: loading
-            ? SizedBox(
-                width: 22.r,
-                height: 22.r,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  valueColor: AlwaysStoppedAnimation<Color>(effectiveText),
+            ? Semantics(
+                label: text,
+                value: loadingStatus,
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    width: 22.r,
+                    height: 22.r,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      valueColor: AlwaysStoppedAnimation<Color>(effectiveText),
+                    ),
+                  ),
                 ),
               )
             : Row(

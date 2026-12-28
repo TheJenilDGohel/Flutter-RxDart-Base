@@ -3,7 +3,7 @@ description: >-
   Standalone GraphQL-first Flutter RxDart Base project from an empty directory:
   Redux session, per-screen RxDart BLoCs, typed GraphQL networking, routing,
   localization, responsive UI, auth and query/mutation example.
-version: 0.1.0
+version: 0.1.1
 environment:
   mason: ">=0.1.0-dev.52 <0.2.0"
 vars:

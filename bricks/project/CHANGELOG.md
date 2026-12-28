@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.3
+
+- Preserve localized accessible names and status for busy buttons, loading, errors, dialog titles and form fields. Keep disabled password actions inert.
+- Support distinct accessible actions and visible ink in cards; add generated regression tests for node dispatch, keyboard focus, localization and negative controls.
+
 ## 2.3.2
 
 - Preserve `RequestCancelledException` for raw Dio cancellation, including directly injected clients without the mapping interceptor. Clarify the token owner's current-versus-captured token distinction; actual in-flight loopback HTTP regression covers the fallback.

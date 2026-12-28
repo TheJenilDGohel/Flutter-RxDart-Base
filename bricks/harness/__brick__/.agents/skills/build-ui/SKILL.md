@@ -40,5 +40,10 @@ Second use → move to `lib/utils/widgets/ui/`, parameterize, export from `lib/u
 ## 7. Accessibility and resilience
 Icon-only buttons get a `tooltip` or `Semantics(label: ...)`; tap targets ≥ 48×48. Survive 1.3× text scale, ~30% longer Hindi and a resize to tablet width (Android 16 ignores orientation and resize locks there): `Flexible`/`Expanded`, `maxLines` + ellipsis, no fixed-height text boxes. `ListView.builder` for lists; pull to refresh needs a scrollable child even when empty.
 
+
+### Semantic action boundaries
+**Accessibility is a UI acceptance contract, not a new analyzer lint.** Use native Material controls first; preserve their built-in semantics, focus and disabled behavior. Every distinct action has a localized accessible name, correct role/state and a separately reachable action; icon-only controls require a tooltip or meaningful semantic label. Do not merge a toggle with an independently actionable help/link, or nest interactive controls inside a single-action card/button. MergeSemantics is only for pieces of one logical action. ExcludeSemantics is only for decorative or explicitly represented duplicate content, never an option to silence a real control. Keep visual label and accessible field name associated, retain the button name while busy, expose purposeful loading/error status, preserve keyboard traversal and verify at phone/tablet size and enlarged text. Test real semantics node IDs, role/state/labels and semantic action dispatch; include a merged/disabled negative control. Native TalkBack/VoiceOver and keyboard checks still matter; widget tests are not certification.
+See the generated `test/semantics_regression_test.dart` for distinct-action examples; keep existing accessibility tests and verifier gates.
+
 ## 8. Verify
 With a running debug app and the `dart` MCP: `hot_reload`, `get_runtime_errors` (overflows), `widget_inspector`; otherwise say it was verified by analyzer and tests only. Widget test for conditional content (`.agents/skills/write-tests/SKILL.md`), then `dart scripts/agent/verify.dart`. Design decisions the next change must follow go in `.claude/rules/ui.md`.

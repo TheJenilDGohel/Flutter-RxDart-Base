@@ -17,6 +17,8 @@ Use `--ai_tool universal` to keep only `AGENTS.md`, `.agents/skills/`, `specs/`,
 
 ---
 
+Version 3.4.5 adds a semantic action-boundary acceptance contract in the UI and testing skills. Run the generated `test/semantics_regression_test.dart` when present alongside the verifier; widget tests are not device-level accessibility certification.
+
 ## What your app gets
 
 | Path | What it does |
