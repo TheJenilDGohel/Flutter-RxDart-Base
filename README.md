@@ -162,4 +162,18 @@ New or returning contributors: [start with the contributing guide](CONTRIBUTING.
 - Every template change bumps its brick's version and `CHANGELOG.md`, and CI generates and tests a real app.
 - **Maintainer AI Agents**: Must work in an isolated branch (`agent/<agent>/<task-slug>`) or `git worktree` (never directly on `main`) and follow `.agents/skills/base-maintainer/SKILL.md`. See [Contributing](docs/contributing.md).
 
+## 🙌 Contributors
+
+A big thank-you to everyone who helps improve this project, from fixing docs to testing real Flutter apps.
+
+| Contributor | Contribution |
+|---|---|
+| [@waleedirfan2006-arch](https://github.com/waleedirfan2006-arch) | Corrected the Snap Logger and harness versions, and clarified the supported harness upgrade workflow ([#103](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/pull/103)). |
+
+See the [full contributor history](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/graphs/contributors).
+
+Want to contribute next? Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick an [open issue](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues). Documentation, reproducible bug reports, tests and small fixes are all welcome.
+
+---
+
 Released under the [MIT License](LICENSE).
