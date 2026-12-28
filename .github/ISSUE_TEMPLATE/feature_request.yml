@@ -1,0 +1,35 @@
+name: Suggest an improvement
+description: Propose a focused improvement to a brick, package or docs.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and who benefits
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Suggested scope and affected files
+      description: "Name the REST, GraphQL, harness, lint or package boundary; keep it small."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and proposed test
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and compatibility concerns
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Review
+      options:
+        - label: I checked for overlapping work.
+          required: true

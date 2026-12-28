@@ -155,6 +155,8 @@ Renders the latest release, updates only harness-owned files, and preserves your
 
 ## 🤝 Contributing & Agent Workflow
 
+New or returning contributors: [start with the contributing guide](CONTRIBUTING.md), then browse [good first issues](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [help wanted](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). If no task fits, propose a focused issue rather than opening an unrelated PR.
+
 - Every template change bumps its brick's version and `CHANGELOG.md`, and CI generates and tests a real app.
 - **Maintainer AI Agents**: Must work in an isolated branch (`agent/<agent>/<task-slug>`) or `git worktree` (never directly on `main`) and follow `.agents/skills/base-maintainer/SKILL.md`. See [Contributing](docs/contributing.md).
 
