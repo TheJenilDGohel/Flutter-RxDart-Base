@@ -166,11 +166,13 @@ New or returning contributors: [start with the contributing guide](CONTRIBUTING.
 
 A big thank-you to everyone who helps improve this project, from fixing docs to testing real Flutter apps.
 
+<!-- community-contributors:start -->
 | Contributor | Contribution |
 |---|---|
 | [@waleedirfan2006-arch](https://github.com/waleedirfan2006-arch) | Corrected the Snap Logger and harness versions, and clarified the supported harness upgrade workflow ([#103](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/pull/103)). |
+<!-- community-contributors:end -->
 
-See the [full contributor history](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/graphs/contributors).
+See the [community contributors page](docs/contributors.md) and the [full contributor history](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/graphs/contributors).
 
 Want to contribute next? Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick an [open issue](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/issues). Documentation, reproducible bug reports, tests and small fixes are all welcome.
 
