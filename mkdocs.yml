@@ -99,5 +99,6 @@ nav:
       - Troubleshooting: guides/troubleshooting.md
   - Project:
       - Contributing: contributing.md
+      - Contributors: contributors.md
       - Research history: ai-harness-rnd.md
       - Roadmap: roadmap.md
