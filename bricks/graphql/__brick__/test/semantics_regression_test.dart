@@ -88,9 +88,9 @@ void main() {
     _enableSemantics(tester);
     var calls = 0;
     await tester.pumpWidget(_harness(AppCard(
-      child: const Icon(Icons.info_outline),
       semanticLabel: 'Open details',
       onTap: () => calls++,
+      child: const Icon(Icons.info_outline),
     )));
     await tester.pumpAndSettle();
     final data = _data('Open details');
@@ -106,8 +106,8 @@ void main() {
     _enableSemantics(tester);
     var calls = 0;
     await tester.pumpWidget(_harness(AppCard(
-      child: const Text('Open details'),
       onTap: () => calls++,
+      child: const Text('Open details'),
     )));
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
