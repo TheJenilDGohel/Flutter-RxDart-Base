@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -11,6 +12,8 @@ class _FixtureAdapter implements HttpClientAdapter {
 
   final int statusCode;
   RequestOptions? observed;
+  Object? observedBody;
+  int fetchCount = 0;
 
   @override
   Future<ResponseBody> fetch(
@@ -19,6 +22,10 @@ class _FixtureAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     observed = options;
+    fetchCount++;
+    if (requestStream != null) {
+      observedBody = jsonDecode(await utf8.decoder.bind(requestStream).join());
+    }
     return ResponseBody.fromString(
       '{"token":"fixture-response-secret","visible":"fixture-response-public"}',
       statusCode,
@@ -45,6 +52,7 @@ Dio _dio(_FixtureAdapter adapter, SnapDioLogger logger) {
   );
   dio.httpClientAdapter = adapter;
   dio.interceptors.add(logger);
+  addTearDown(() => dio.close(force: true));
   return dio;
 }
 
@@ -60,11 +68,20 @@ void main() {
         {'CUSTOMER_ID': 'fixture-customer-secret', 'name': 'public'},
       ],
     };
-    final sanitized = privacy.sanitizeBody(input).toString();
+    final original = jsonDecode(jsonEncode(input));
+    final sanitizedBody = privacy.sanitizeBody(input);
+    expect(sanitizedBody, {
+      'access_Token': SnapLogPrivacy.masked,
+      'items': [
+        {'CUSTOMER_ID': SnapLogPrivacy.masked, 'name': 'public'},
+      ],
+    });
+    final sanitized = sanitizedBody.toString();
     expect(sanitized, contains('public'));
     expect(sanitized, contains(SnapLogPrivacy.masked));
     expect(sanitized, isNot(contains('fixture-access-secret')));
     expect(sanitized, isNot(contains('fixture-customer-secret')));
+    expect(input, original);
     expect(input['access_Token'], 'fixture-access-secret');
   });
 
@@ -100,7 +117,14 @@ void main() {
       'password': 'fixture-form-secret',
       'file': MultipartFile.fromBytes([1, 2, 3], filename: 'private.txt'),
     });
-    final body = privacy.sanitizeBody(form).toString();
+    final sanitized = privacy.sanitizeBody(form);
+    expect(sanitized, {
+      'fields': [
+        {'password': SnapLogPrivacy.masked},
+      ],
+      'files': '[OMITTED: multipart file contents]',
+    });
+    final body = sanitized.toString();
     expect(body, isNot(contains('fixture-form-secret')));
     expect(body, isNot(contains('private.txt')));
     final curl = CurlUtils.generateCurl(
@@ -129,16 +153,26 @@ void main() {
         logPrint: (value) => logs.add(value.toString()),
       ),
     );
-    final body = {'password': 'fixture-body-secret', 'visible': 'public'};
+    final body = {
+      'password': 'fixture-body-secret',
+      'items': [
+        {'CUSTOMER_ID': 'fixture-customer-secret', 'name': 'public'},
+      ],
+    };
+    final original = jsonDecode(jsonEncode(body));
     final response = await dio.post<dynamic>(
       '/check',
       data: body,
       queryParameters: {'token': 'fixture-query-secret'},
     );
+    expect(logs, hasLength(2));
+    expect(logs.first, contains('[http-request] [POST]'));
+    expect(logs.last, contains('[http-response] [POST] [Status: 200]'));
     final output = logs.join('\n');
     for (final secret in [
       'fixture-auth-secret',
       'fixture-body-secret',
+      'fixture-customer-secret',
       'fixture-query-secret',
       'fixture-response-secret',
       'fixture-cookie-secret',
@@ -149,19 +183,28 @@ void main() {
     expect(output, contains('fixture-header-public'));
     expect(output, contains(SnapLogPrivacy.masked));
     expect(output, contains('sanitized template'));
-    expect(adapter.observed!.data, body);
+    expect(adapter.fetchCount, 1);
+    expect(adapter.observed!.data, original);
+    expect(adapter.observedBody, original);
+    expect(body, original);
     expect(adapter.observed!.headers['authorization'],
         'Bearer fixture-auth-secret');
     expect(adapter.observed!.queryParameters['token'], 'fixture-query-secret');
+    expect(response.statusCode, 200);
+    expect(response.data, {
+      'token': 'fixture-response-secret',
+      'visible': 'fixture-response-public',
+    });
+    expect(response.headers['set-cookie'], ['fixture-cookie-secret']);
     expect(response.data['token'], 'fixture-response-secret');
     expect(body['password'], 'fixture-body-secret');
-    dio.close();
   });
 
   test('default error path does not expose headers, body or cURL', () async {
     final logs = <String>[];
+    final adapter = _FixtureAdapter(401);
     final dio = _dio(
-      _FixtureAdapter(401),
+      adapter,
       SnapDioLogger(logPrint: (value) => logs.add(value.toString())),
     );
     await expectLater(
@@ -170,8 +213,17 @@ void main() {
         data: {'visible': 'fixture-request-body'},
         queryParameters: {'token': 'fixture-query-secret'},
       ),
-      throwsA(isA<DioException>()),
+      throwsA(isA<DioException>()
+          .having((e) => e.type, 'type', DioExceptionType.badResponse)
+          .having((e) => e.response?.statusCode, 'status', 401)
+          .having((e) => e.response?.data['token'], 'response token',
+              'fixture-response-secret')),
     );
+    expect(adapter.fetchCount, 1);
+    expect(adapter.observedBody, {'visible': 'fixture-request-body'});
+    expect(logs, hasLength(2));
+    expect(logs.first, contains('[http-request] [POST]'));
+    expect(logs.last, contains('[http-error] [POST] [Status: 401]'));
     final output = logs.join('\n');
     expect(output, contains('401'));
     for (final hidden in [
@@ -186,7 +238,6 @@ void main() {
     ]) {
       expect(output, isNot(contains(hidden)));
     }
-    dio.close();
   });
 
   test('showUrl false hides URL and cURL even on errors', () async {
@@ -201,9 +252,11 @@ void main() {
     );
     await expectLater(
         dio.get<dynamic>('/private-path'), throwsA(isA<DioException>()));
+    expect(logs, hasLength(2));
+    expect(logs.first, contains('[http-request] [GET]'));
+    expect(logs.last, contains('[http-error] [GET] [Status: 401]'));
     expect(logs.join('\n'), isNot(contains('private-path')));
     expect(logs.join('\n'), isNot(contains('curl -i')));
-    dio.close();
   });
 
   test('cancelled requests omit raw reasons, body and cURL', () {
@@ -229,14 +282,94 @@ void main() {
     expect(token.isCancelled, isFalse);
   });
 
-  test('printer errors cannot break successful network calls', () async {
-    final dio = _dio(
-      _FixtureAdapter(200),
-      SnapDioLogger(logPrint: (_) => throw StateError('printer failed')),
-    );
-    expect((await dio.get<dynamic>('/check')).statusCode, 200);
-    dio.close();
-  });
+  for (final status in [200, 401]) {
+    test('printer errors cannot change a $status transport outcome', () async {
+      final adapter = _FixtureAdapter(status);
+      final calls = <String>[];
+      final dio = _dio(
+        adapter,
+        SnapDioLogger(logPrint: (value) {
+          calls.add(value.toString());
+          throw StateError('printer failed');
+        }),
+      );
+      final body = {
+        'password': 'fixture-body-secret',
+        'items': [
+          {'name': 'public'}
+        ],
+      };
+      final original = jsonDecode(jsonEncode(body));
+      final pending = dio.post<dynamic>('/check', data: body);
+      if (status == 200) {
+        final response = await pending;
+        expect(response.statusCode, 200);
+        expect(response.data, {
+          'token': 'fixture-response-secret',
+          'visible': 'fixture-response-public',
+        });
+        expect(response.headers['set-cookie'], ['fixture-cookie-secret']);
+      } else {
+        await expectLater(
+          pending,
+          throwsA(isA<DioException>()
+              .having((e) => e.type, 'type', DioExceptionType.badResponse)
+              .having((e) => e.response?.statusCode, 'status', 401)
+              .having((e) => e.response?.data, 'response body', {
+            'token': 'fixture-response-secret',
+            'visible': 'fixture-response-public',
+          }).having((e) => e.response?.headers['set-cookie'], 'response cookie',
+                  ['fixture-cookie-secret'])),
+        );
+      }
+      expect(calls, hasLength(2));
+      expect(calls.first, contains('[http-request] [POST]'));
+      final outcome = status == 200 ? 'http-response' : 'http-error';
+      expect(calls.last, contains('[$outcome] [POST] [Status: $status]'));
+      expect(adapter.fetchCount, 1);
+      expect(adapter.observedBody, original);
+      expect(body, original);
+    });
+
+    test('disabled logger is silent for $status but transports unchanged',
+        () async {
+      final logs = <String>[];
+      final adapter = _FixtureAdapter(status);
+      final dio = _dio(
+        adapter,
+        SnapDioLogger(
+          enabled: false,
+          requestHeaders: true,
+          requestData: true,
+          responseHeaders: true,
+          responseData: true,
+          showCurl: true,
+          logPrint: (value) => logs.add(value.toString()),
+        ),
+      );
+      final body = {'password': 'fixture-body-secret', 'visible': 'public'};
+      final original = jsonDecode(jsonEncode(body));
+      final pending = dio.post<dynamic>('/check', data: body);
+      if (status == 200) {
+        final response = await pending;
+        expect(response.statusCode, status);
+        expect(response.data['token'], 'fixture-response-secret');
+      } else {
+        await expectLater(
+          pending,
+          throwsA(isA<DioException>()
+              .having((e) => e.type, 'type', DioExceptionType.badResponse)
+              .having((e) => e.response?.statusCode, 'status', status)
+              .having((e) => e.response?.data['token'], 'response token',
+                  'fixture-response-secret')),
+        );
+      }
+      expect(logs, isEmpty);
+      expect(adapter.fetchCount, 1);
+      expect(adapter.observedBody, original);
+      expect(body, original);
+    });
+  }
 
   test('cURL uses shell-safe quoting and excludes disabled bodies', () {
     final options = RequestOptions(
