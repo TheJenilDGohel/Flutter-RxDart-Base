@@ -1,0 +1,26 @@
+name: Documentation or small clarification
+description: Report a confusing example, outdated instruction, or typo.
+title: "[Docs]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Please do not include secrets or private/security-sensitive details. A minimal report is welcome; no code patch is required."
+  - type: input
+    id: location
+    attributes:
+      label: Where did you find the problem?
+      description: "Link the page, file, or code example."
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What is wrong or unclear?
+      description: "Tell us what you expected, or suggest a correction if you know one."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional context
+      description: "Version, relevant redacted text, or a small example, if helpful."
