@@ -7,11 +7,7 @@ description: "Recognizing community members who improve Flutter RxDart Base thro
 
 Thank you to everyone who makes this project better. Documentation, tests, reproducible bug reports and focused fixes all matter.
 
-<!-- community-contributors:start -->
-| Contributor | Contribution |
-|---|---|
-| [@waleedirfan2006-arch](https://github.com/waleedirfan2006-arch) | Corrected the Snap Logger and harness versions, and clarified the supported harness upgrade workflow ([#103](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/pull/103)). |
-<!-- community-contributors:end -->
+--8<-- "README.md:community-contributors"
 
 The highlights above recognize verified merged community PRs. For the complete, automatically updated commit-contributor history, visit [Contributors on GitHub](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/graphs/contributors).
 
