@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'adaptive_metrics.dart';
 import 'adaptive_units_core.dart';
 
 /// Builds [child] or [builder] with [AdaptiveUnits] configured for the window.
@@ -30,6 +31,9 @@ class AdaptiveUnitsApp extends StatefulWidget {
     this.adaptOrientation = false,
     this.minScale,
     this.maxScale,
+    this.breakpoints = const AdaptiveBreakpoints(),
+    this.legacyGlobal = true,
+    this.autoRebuild = true,
   }) : assert(builder != null || child != null, 'Give builder or child.');
 
   /// Scales smoothly across **any screen** (portrait phones, landscape phones,
@@ -46,6 +50,9 @@ class AdaptiveUnitsApp extends StatefulWidget {
     this.adaptOrientation = true,
     double this.minScale = 0.85,
     double this.maxScale = 1.25,
+    this.breakpoints = const AdaptiveBreakpoints(),
+    this.legacyGlobal = true,
+    this.autoRebuild = true,
   }) : assert(builder != null || child != null, 'Give builder or child.');
 
   /// Builds the app; receives [child].
@@ -76,12 +83,24 @@ class AdaptiveUnitsApp extends StatefulWidget {
   /// Optional upper bound for scale factors (e.g. `1.25`).
   final double? maxScale;
 
+  /// Window width thresholds; inherited by panes unless a pane overrides them.
+  final AdaptiveBreakpoints breakpoints;
+
+  /// Keep the context-free numeric extensions synchronized (legacy behavior).
+  /// Set false on independent/nested roots and use context-aware extensions.
+  final bool legacyGlobal;
+
+  /// Also refresh legacy numeric-extension widgets when factors change.
+  /// Set false for targeted inherited dependencies only. Has no effect when
+  /// [legacyGlobal] is false.
+  final bool autoRebuild;
+
   @override
   State<AdaptiveUnitsApp> createState() => _AdaptiveUnitsAppState();
 }
 
 class _AdaptiveUnitsAppState extends State<AdaptiveUnitsApp> {
-  bool _configured = false;
+  AdaptiveMetrics? _previous;
 
   @override
   Widget build(BuildContext context) {
@@ -102,8 +121,7 @@ class _AdaptiveUnitsAppState extends State<AdaptiveUnitsApp> {
       padding: MediaQuery.paddingOf(context),
       textScaler: MediaQuery.textScalerOf(context),
     );
-    final changed = AdaptiveUnits.configure(
-      data: data,
+    final policy = AdaptiveScalePolicy(
       designSize: widget.designSize,
       splitScreenMode: widget.splitScreenMode,
       minTextAdapt: widget.minTextAdapt,
@@ -111,20 +129,38 @@ class _AdaptiveUnitsAppState extends State<AdaptiveUnitsApp> {
       adaptOrientation: widget.adaptOrientation,
       minScale: widget.minScale,
       maxScale: widget.maxScale,
+      breakpoints: widget.breakpoints,
     );
-    if (changed && _configured) _rebuildDescendants();
-    _configured = true;
+    final metrics = policy.metrics(data.size);
+    final previous = _previous;
+    if (widget.legacyGlobal) {
+      AdaptiveUnits.configurePolicy(data: data, policy: policy);
+      if (widget.autoRebuild &&
+          previous != null &&
+          (previous.scaleWidth != metrics.scaleWidth ||
+              previous.scaleHeight != metrics.scaleHeight ||
+              previous.scaleText != metrics.scaleText)) {
+        _rebuildDescendants();
+      }
+    }
+    _previous = metrics;
 
-    final content =
-        widget.builder?.call(context, widget.child) ?? widget.child!;
     return AdaptiveScope(
-      metrics: AdaptiveUnits().metrics,
-      child: content,
+      metrics: metrics,
+      policy: policy,
+      child: widget.builder == null
+          ? widget.child!
+          : Builder(
+              builder: (innerContext) =>
+                  widget.builder!(innerContext, widget.child),
+            ),
     );
   }
 
   void _rebuildDescendants() {
     void mark(Element element) {
+      // An independent nested root owns its rebuild policy.
+      if (element.widget is AdaptiveUnitsApp) return;
       if (element.mounted && element is ComponentElement && !element.dirty) {
         element.markNeedsBuild();
       }

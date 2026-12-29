@@ -24,7 +24,10 @@ mixin CancelTokenOwner {
   /// Token to pass into Dio requests. Lazily created.
   CancelToken get cancelToken => _cancelToken ??= CancelToken();
 
-  /// Whether the owned token has already been cancelled.
+  /// Whether the **current** token has already been cancelled.
+  ///
+  /// This resets when a new token is created or the owner clears it. To
+  /// reject stale async completions, check the captured request token instead.
   bool get isCancelled => _cancelToken?.isCancelled ?? false;
 
   /// Cancels any in-flight request using this token and clears it so a new

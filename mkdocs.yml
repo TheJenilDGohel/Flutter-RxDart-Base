@@ -89,6 +89,7 @@ nav:
       - Project: bricks/project.md
       - BLoC: bricks/bloc.md
       - AI agent harness: bricks/harness.md
+      - GraphQL: bricks/graphql.md
   - Packages:
       - Snap Logger: packages/snap_logger.md
       - Adaptive Units: packages/adaptive_units.md
@@ -98,5 +99,6 @@ nav:
       - Troubleshooting: guides/troubleshooting.md
   - Project:
       - Contributing: contributing.md
+      - Contributors: contributors.md
       - Research history: ai-harness-rnd.md
       - Roadmap: roadmap.md

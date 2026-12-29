@@ -1,7 +1,7 @@
 # redux_rxdart_lints
 
 <p align="left">
-  <img src="https://img.shields.io/badge/version-0.6.1-2962FF.svg" alt="redux_rxdart_lints 0.6.1">
+  <img src="https://img.shields.io/badge/version-0.7.0-2962FF.svg" alt="redux_rxdart_lints 0.7.0">
   <img src="https://img.shields.io/badge/analyzer-14.7%2B-0175C2.svg" alt="Analyzer 14.7+">
   <img src="https://img.shields.io/badge/AI%20Skills-ready-00C3FF.svg" alt="AI Agent Skills Ready">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-purple.svg" alt="License: MIT"></a>
@@ -27,6 +27,7 @@ on where the project is checked out.
 | `no_with_opacity` | #14 No withOpacity in UI | `.withOpacity()` in widgets; recommends `Color.withValues(alpha: ...)` or design-system color tokens for predictable performance |
 | `no_unclosed_subject` | #15 Dispose all RxDart subjects | `BehaviorSubject`, `PublishSubject`, `ReplaySubject` field in BLoC not closed in `dispose()` |
 | `no_fetch_without_token` | #8 Fetch cancellation | BLoC `fetch()` that never calls `createNewToken()`, directly or through the BLoC's own methods (`fetch() => _load(tab)`), so `KeyedCancelTokens.createNewToken(key)` (one token per tab) counts |
+| `feature_layer_boundaries` | #16 Feature dependency direction | Direct imports/exports/parts across feature boundaries, UI bypassing its BLoC into repositories or transport, BLoC importing UI, and models depending on UI/BLoC/repositories. Shared response/error/cancellation APIs stay valid. |
 
 ## Testing
 

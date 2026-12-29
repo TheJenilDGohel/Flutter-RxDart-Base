@@ -200,8 +200,10 @@ final class ProductSearchBloc with CancelTokenOwner {
     } on RequestCancelledException {
       // Superseded by a newer query.
     } on ApiException catch (e) {
+      if (token.isCancelled) return;
       _emit(ApiResponse.error(e, retry: () => _search(query)));
     } on Object catch (e) {
+      if (token.isCancelled) return;
       _emit(
         ApiResponse.error(
           MalformedResponseException('Search: $e'),
@@ -225,7 +227,7 @@ final class ProductSearchBloc with CancelTokenOwner {
 ```
 
 - `createNewToken()` comes before the empty-query check, so clearing the field also cancels the request in flight.
-- The `isCancelled` check after `await` drops a response that arrived after a newer query began.
+- Check the captured `token.isCancelled` after `await` and before emitting either error branch. Cancellation is cooperative: a superseded operation can still complete or fail, and the owner's token may already point to the newer query.
 - An empty result is a `SuccessResponse` with an empty list. Render `AppEmptyState` for it in the content widget.
 
 ## C. Pagination (infinite scroll + pull to refresh)

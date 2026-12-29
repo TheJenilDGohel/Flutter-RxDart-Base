@@ -44,3 +44,32 @@ The full gate checks environment safety, ARB parity, formatting, analyzer and te
 Add Flutter `integration_test` to your app when you need user-journey tests; follow the [write-tests skill](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/tree/main/bricks/harness/__brick__/.agents/skills/write-tests). The current harness does not ship a test runner separate from the Flutter toolchain.
 
 For architectural violations, see [the lint rules](../packages/redux_rxdart_lints.md#rules).
+
+## Maintainer seeded-feature evaluation
+
+The repository's generated-app adversarial CI runs a deterministic seeded
+feature benchmark. It intentionally breaks the actual generated REST
+model's name mapping and its BLoC's typed-error retry. Pinned acceptance tests, independent of candidate implementations, assert the emitted payload and retry result through the
+public stream. The intent contract pins the two implementation paths.
+
+Run from the repository root with a supported Flutter SDK and Mason, after
+resolving the tool dependencies:
+
+```bash
+dart pub global activate mason_cli
+mason get
+dart run tool/adversarial_test.dart
+```
+
+The evaluator executes four candidates on a disposable generated app: broken
+baseline (both criteria fail), partial repair (one passes), correct behavior
+with an unapproved route edit (both criteria pass but scope fails), and the
+complete scoped repair (both pass and the real intent gate passes). It requires
+the actual named Flutter tests to finish; compile failures and skipped tests
+cannot be counted as intended reds.
+
+CI logs include a `SEEDED_FEATURE_EVAL_JSON` record with per-scenario test
+outcomes, changed paths, scope result, measured runtime, and final intent gate
+and full verification status. These are deterministic benchmark-validation metrics, **not** an LLM
+accuracy, speed, cost or token benchmark. No model service is invoked. The
+fixture is deleted with the rest of the disposable app.

@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+
+import 'seeded_feature_eval.dart';
 
 final _gitPluginPattern = RegExp(
   r'plugins:\s+redux_rxdart_lints:\s+git:\s+url:\s+https://github\.com/[\w.-]+/Flutter-RxDart-Base\.git\s+path:\s+packages/redux_rxdart_lints\s+ref:\s+\w+',
@@ -62,6 +65,76 @@ Future<ProcessResult> _run(
         '$description failed (exit ${result.exitCode}).\n${result.stdout}\n${result.stderr}');
   }
   return result;
+}
+
+Map<String, Object?> _readEvidence(String output) {
+  const prefix = 'VERIFY_EVIDENCE_JSON=';
+  final records =
+      output.split('\n').where((line) => line.startsWith(prefix)).toList();
+  if (records.length != 1) {
+    throw StateError('Expected exactly one evidence record.');
+  }
+  final decoded = jsonDecode(records.single.substring(prefix.length));
+  if (decoded is! Map<String, Object?>) {
+    throw StateError('Invalid evidence record.');
+  }
+  return decoded;
+}
+
+String? _stepStatus(Map<String, Object?> evidence, String name) {
+  final steps = evidence['steps'];
+  if (steps is! List<Object?>) return null;
+  for (final step in steps) {
+    if (step is Map<String, Object?> && step['step'] == name) {
+      return step['status'] as String?;
+    }
+  }
+  return null;
+}
+
+Future<bool> _verifyTrackedEnvInLinkedWorktree(Directory app) async {
+  final fixture = Directory.systemTemp.createTempSync('verify_worktree_');
+  try {
+    final repo = Directory(p.join(fixture.path, 'repo'))..createSync();
+    final linked = p.join(fixture.path, 'linked');
+    File(p.join(repo.path, 'verify.dart')).writeAsStringSync(
+        File(p.join(app.path, 'scripts/agent/verify.dart')).readAsStringSync());
+    const dummy = 'NEVER_PRINT_FIXTURE_SECRET=not-real';
+    File(p.join(repo.path, '.env')).writeAsStringSync(dummy);
+    Future<void> git(List<String> args) async {
+      await _run('Worktree fixture setup', 'git', args,
+          workingDirectory: repo.path);
+    }
+
+    await git(['init']);
+    await git(['add', 'verify.dart', '.env']);
+    await git([
+      '-c',
+      'user.name=Verifier fixture',
+      '-c',
+      'user.email=verifier@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-m',
+      'Disposable tracked env fixture'
+    ]);
+    await git(['worktree', 'add', '--detach', linked]);
+    final result = await _run('Verify tracked .env in linked worktree', 'dart',
+        ['verify.dart', '--fast'],
+        workingDirectory: linked, failOnError: false);
+    final output = '${result.stdout}\n${result.stderr}';
+    final evidence = _readEvidence(output);
+    return File(p.join(linked, '.git')).existsSync() &&
+        result.exitCode != 0 &&
+        evidence['outcome'] == 'FAIL' &&
+        _stepStatus(evidence, 'Env safety') == 'FAIL' &&
+        _stepStatus(evidence, 'Worktree unchanged') == 'PASS' &&
+        _stepStatus(evidence, 'Tests') == 'SKIP' &&
+        !output.contains(dummy);
+  } finally {
+    fixture.deleteSync(recursive: true);
+  }
 }
 
 Future<void> main() async {
@@ -173,6 +246,54 @@ Future<void> main() async {
         ],
         workingDirectory: tempDir.path);
     check('Initial scaffold passes verify --fast', initialFast.exitCode == 0);
+    final fastEvidence = _readEvidence(initialFast.stdout.toString());
+    check(
+        'Fast gate reports skipped tests honestly and proves lint execution',
+        fastEvidence['outcome'] == 'PARTIAL' &&
+            _stepStatus(fastEvidence, 'Tests') == 'SKIP' &&
+            _stepStatus(fastEvidence, 'Golden-rule lint canary') == 'PASS');
+
+    // Validate the actual generated Git pin, not just the workspace override.
+    // The probe is valid Dart; only the new architecture rule should reject it.
+    final pin = RegExp(r'ref:\s*([a-f0-9]{40})').firstMatch(optionsContent);
+    if (pin == null) {
+      throw StateError('Generated plugin pin must be immutable.');
+    }
+    print('Testing generated analyzer plugin pin: ${pin.group(1)}');
+    final localOptions = generatedOptions.readAsStringSync();
+    final boundaryProbe = File(p.join(tempDir.path,
+        'lib/features/adversarial_feature/boundary_probe_page.dart'));
+    try {
+      generatedOptions.writeAsStringSync(optionsContent);
+      final cleanPin = await _run(
+          'analyze valid feature with generated Git pin',
+          'flutter',
+          ['analyze', '--fatal-infos'],
+          workingDirectory: tempDir.path,
+          failOnError: false);
+      check('Generated Git pin accepts valid feature', cleanPin.exitCode == 0,
+          '${cleanPin.stdout}\n${cleanPin.stderr}');
+      boundaryProbe
+          .writeAsStringSync("import 'repo/adversarial_feature_repo.dart';\n"
+              'Object boundaryProbe() => AdversarialFeatureRepo();\n');
+      final rejected = await _run(
+          'analyze forbidden UI-to-repository edge with generated Git pin',
+          'flutter',
+          ['analyze', '--fatal-infos'],
+          workingDirectory: tempDir.path,
+          failOnError: false);
+      final output = '${rejected.stdout}\n${rejected.stderr}';
+      check(
+          'Generated Git pin rejects the forbidden import at its source line',
+          rejected.exitCode != 0 &&
+              output.split('\n').any((line) =>
+                  line.contains('boundary_probe_page.dart') &&
+                  line.contains('feature_layer_boundaries')),
+          output.trim());
+    } finally {
+      if (boundaryProbe.existsSync()) boundaryProbe.deleteSync();
+      generatedOptions.writeAsStringSync(localOptions);
+    }
 
     // ── ADVERSARIAL CHECK 1: Cursor Rules Portability ───────────
     print(
@@ -206,6 +327,13 @@ Future<void> main() async {
         workingDirectory: tempDir.path, failOnError: false);
     check('verify --fast catches compile error (exitCode != 0)',
         fastFail.exitCode != 0);
+    check('Verifier never rewrites unformatted or failing source',
+        pageFile.readAsStringSync() == violatedPage);
+    final failureEvidence = _readEvidence(fastFail.stdout.toString());
+    check(
+        'Failed gate reports downstream tests skipped instead of passed',
+        failureEvidence['outcome'] == 'FAIL' &&
+            _stepStatus(failureEvidence, 'Tests') == 'SKIP');
     pageFile.writeAsStringSync(originalPage);
 
     // ── ADVERSARIAL CHECK 2b: Golden-Rule Lint Violation ─────────
@@ -226,6 +354,17 @@ Future<void> main() async {
     check(
       'verify --fast catches no_setstate_in_widget lint',
       lintFail.exitCode != 0 && lintOut.contains('no_setstate_in_widget'),
+      lintOut.trim(),
+    );
+    final lintEvidence = _readEvidence(lintFail.stdout.toString());
+    check(
+      'Dart CLI refuses an ordinary lint even when the canary is detected',
+      lintEvidence['outcome'] == 'FAIL' &&
+          _stepStatus(lintEvidence, 'Golden-rule lint canary') == 'FAIL' &&
+          _stepStatus(lintEvidence, 'Analyzer') == 'SKIP' &&
+          lintOut.contains('probe detected: true') &&
+          lintOut.contains(
+              'no_setstate_in_widget in adversarial_feature_page.dart:'),
       lintOut.trim(),
     );
     pageFile.writeAsStringSync(originalPage);
@@ -319,6 +458,20 @@ Future<void> main() async {
     final fullOut = '${fullVerify.stdout}\n${fullVerify.stderr}';
     check('Full verify.dart passes on app after all adversarial operations',
         fullVerify.exitCode == 0, fullOut.trim());
+
+    final fullEvidence = _readEvidence(fullVerify.stdout.toString());
+    check(
+        'Full verifier executes tests and proves lint execution',
+        _stepStatus(fullEvidence, 'Tests') == 'PASS' &&
+            _stepStatus(fullEvidence, 'Golden-rule lint canary') == 'PASS');
+    check('Linked worktree rejects tracked .env without exposing its value',
+        await _verifyTrackedEnvInLinkedWorktree(tempDir));
+
+    await runSeededFeatureEval(
+        tempDir,
+        (executable, args) => _run(
+            'Seeded feature evaluation', executable, args,
+            workingDirectory: tempDir.path, failOnError: false));
 
     print('\n===========================================================');
     if (failures.isEmpty) {

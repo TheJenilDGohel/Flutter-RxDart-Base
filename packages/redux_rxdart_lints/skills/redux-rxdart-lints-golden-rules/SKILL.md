@@ -40,3 +40,7 @@ description: "Architecture rules and lint diagnostics enforced by redux_rxdart_l
 ### 8. `no_screenutil_in_private_widget`
 - **Rule**: Avoid referencing legacy `ScreenUtil` in private `const` widget constructors where factor changes fail to trigger rebuilds.
 - **Fix**: Use `adaptive_units` which safely rebuilds private widgets on window factor transitions.
+
+### 9. `feature_layer_boundaries`
+- **Rule**: Direct feature imports, exports and parts cannot cross feature boundaries or reverse the UI → BLoC → repository dependency direction. UI cannot directly import raw transport, and models cannot depend on UI, BLoCs or repositories.
+- **Fix**: Use the owning feature BLoC, shared interfaces outside features, and typed response/error/cancellation helpers; do not hide layer violations behind re-exports.

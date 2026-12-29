@@ -5,3 +5,5 @@ bricks:
     path: bricks/bloc
   harness:
     path: bricks/harness
+  graphql:
+    path: bricks/graphql

@@ -15,6 +15,8 @@ import 'package:{{project_name}}/networking/api_response.dart';
 /// - Every emission goes through [_emit], which is a no-op once disposed.
 /// - [fetch] calls `createNewToken()` first, so a newer fetch cancels the
 ///   older one; [dispose] cancels in-flight requests (Golden Rule #8).
+///   Keep the captured token: a superseded operation may still complete or
+///   throw after cancellation, but it must not emit state.
 final class {{feature_name.pascalCase()}}Bloc with CancelTokenOwner {
   {{feature_name.pascalCase()}}Bloc({ {{feature_name.pascalCase()}}Repo? repo})
       : _repo = repo ?? {{feature_name.pascalCase()}}Repo();
@@ -41,12 +43,15 @@ final class {{feature_name.pascalCase()}}Bloc with CancelTokenOwner {
     }
     try {
       final json = await _repo.fetch{{feature_name.pascalCase()}}(cancelToken: token);
+      if (token.isCancelled) return;
       _emit(ApiResponse.completed({{feature_name.pascalCase()}}Model.fromJson(json)));
     } on RequestCancelledException {
       // Superseded by a newer fetch or the screen was closed: not an error.
     } on ApiException catch (e) {
+      if (token.isCancelled) return;
       _emit(ApiResponse.error(e, retry: fetch));
     } on Object catch (e) {
+      if (token.isCancelled) return;
       // Parsing bug or unexpected shape. Never show e.toString() to users.
       _emit(ApiResponse.error(
         MalformedResponseException('{{feature_name.pascalCase()}}: $e'),

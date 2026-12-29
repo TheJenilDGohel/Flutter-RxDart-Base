@@ -1,0 +1,9 @@
+# Illustrative integration contract only. Deploy your own backend/schema.
+type User { id: ID!, name: String! }
+type Session { accessToken: String!, user: User! }
+type Item { id: ID!, label: String! }
+type Query { item(id: ID!): Item! }
+type Mutation {
+  signIn(email: String!, password: String!): Session!
+  renameItem(id: ID!, label: String!): Item!
+}

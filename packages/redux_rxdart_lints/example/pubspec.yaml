@@ -10,3 +10,4 @@ dependencies:
     sdk: flutter
   flutter_screenutil: ^5.9.3
   rxdart: ^0.28.0
+  dio: ^5.9.0

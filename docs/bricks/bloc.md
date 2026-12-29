@@ -37,7 +37,7 @@ lib/features/{feature_name}/
 ├── widgets/{feature_name}_content_widget.dart # Pure widget rendering the parsed model
 └── {feature_name}_page.dart                   # Owns the BLoC; AppResponseBuilder + pull-to-refresh
 test/features/{feature_name}/bloc/
-└── {feature_name}_bloc_test.dart              # 7 tests: success, error+retry, wrapped errors, cancel, refresh, dispose
+└── {feature_name}_bloc_test.dart              # 10 tests: success, retry, errors, stale completions, cancel, refresh, dispose
 ```
 
 All generated files are formatted by the `post_gen` hook, so the harness quality gate passes on a fresh feature.
@@ -46,7 +46,7 @@ All generated files are formatted by the `post_gen` hook, so the harness quality
 
 ## 🏛️ What the Template Demonstrates
 
-1. **Fetch pattern (Golden Rule #8)**: `createNewToken()` first, so a newer fetch cancels the older one; `refresh: true` keeps current content on screen.
+1. **Fetch pattern (Golden Rule #8)**: `createNewToken()` first, so a newer fetch cancels the older one; check the captured token before success or error emissions because older operations can still finish after cancellation. `refresh: true` keeps current content on screen.
 2. **Safe emissions**: every state goes through one `_emit` guard, so nothing is added after `dispose()`.
 3. **Errors**: `ApiException` → `ErrorResponse` with `retry: fetch`; cancellations are ignored; unexpected errors are wrapped in `MalformedResponseException` and never shown raw to users.
 4. **Constructor injection**: `FeatureRepo({ApiBaseHelper? api})` and `FeatureBloc({FeatureRepo? repo})` for tests.

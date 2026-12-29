@@ -1,0 +1,78 @@
+name: Standalone GraphQL Base CI
+on:
+  pull_request:
+    paths:
+      - 'bricks/graphql/**'
+      - 'tool/graphql_smoke.dart'
+      - '.github/workflows/graphql-ci.yml'
+      - 'packages/redux_rxdart_lints/**'
+  push:
+    branches: [main, master]
+    paths:
+      - 'bricks/graphql/**'
+      - 'tool/graphql_smoke.dart'
+      - '.github/workflows/graphql-ci.yml'
+      - 'packages/redux_rxdart_lints/**'
+  workflow_dispatch:
+jobs:
+  verify:
+    name: Standalone GraphQL (${{ matrix.flutter }}, ${{ matrix.storage }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flutter: '3.50.0'
+            storage: secure
+            arguments: ''
+          - flutter: '3.47.8'
+            storage: memory
+            arguments: '--memory-only'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter }}
+      - name: Install tool dependencies
+        working-directory: tool
+        run: dart pub get
+      - name: Resolve and check GraphQL hooks
+        working-directory: bricks/graphql/hooks
+        run: |
+          dart pub get
+          dart format --set-exit-if-changed .
+          dart analyze --fatal-infos
+      - name: Generate and verify independently
+        run: dart run tool/graphql_smoke.dart ${{ matrix.arguments }}
+  build:
+    name: Standalone GraphQL platform (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: apk
+            os: ubuntu-latest
+          - target: ios
+            os: macos-latest
+          - target: web
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        if: matrix.target == 'apk'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+      - name: Install tool dependencies
+        working-directory: tool
+        run: dart pub get
+      - name: Generate, verify and build independently
+        run: dart run tool/graphql_smoke.dart --build ${{ matrix.target }}

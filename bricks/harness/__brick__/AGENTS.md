@@ -27,6 +27,7 @@ Rules marked 🔒 are enforced by `redux_rxdart_lints` (lint name in backticks) 
 13. 🔒 **`flutter_screenutil` units only in public widgets** (`no_screenutil_in_private_widget`): it skips private widgets on resize. The base's `adaptive_units` (same API) rebuilds them.
 14. 🔒 **No `withOpacity`** (`no_with_opacity`): use `withValues(alpha: ...)` or a colour token.
 15. 🔒 **Dispose all RxDart subjects** (`no_unclosed_subject`): close every subject in `dispose()`.
+16. 🔒 **Feature dependency direction** (`feature_layer_boundaries`): feature UI may use its own BLoC and models, not repositories or raw transport. BLoCs cannot import UI or transport clients; repositories cannot import UI/BLoCs; models cannot depend on those layers. Share cross-feature capabilities outside feature directories. Response/error/cancellation helpers and repository Dio CancelTokens are allowed.
 
 ## 3. Before Writing Network Code
 Look for `*.postman_collection.json`, then OpenAPI/Swagger, then docs. Ingest contracts with `dart .agents/skills/add-endpoint/scripts/ingest_contract.dart <contract.json> --scaffold <endpoint>` to generate models with defensive parsing, mock fixtures, and endpoint constants. Add endpoints to `lib/networking/api_constants.dart`. Never guess a response shape — ask if no contract exists.

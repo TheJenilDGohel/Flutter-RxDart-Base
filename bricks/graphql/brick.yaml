@@ -1,0 +1,27 @@
+name: graphql
+description: >-
+  Standalone GraphQL-first Flutter RxDart Base project from an empty directory:
+  Redux session, per-screen RxDart BLoCs, typed GraphQL networking, routing,
+  localization, responsive UI, auth and query/mutation example.
+version: 0.1.0
+environment:
+  mason: ">=0.1.0-dev.52 <0.2.0"
+vars:
+  project_name:
+    type: string
+    description: Flutter app package name in snake_case
+    prompt: "Project name (e.g. my_app):"
+  android_package_name:
+    type: string
+    description: Android package name in reverse-domain notation
+    prompt: "Android package name (e.g. com.example.myapp):"
+  ios_bundle_id:
+    type: string
+    description: Apple bundle identifier (defaults to the Android package name)
+    default: ""
+    prompt: "iOS bundle identifier (optional):"
+  include_secure_storage:
+    type: boolean
+    description: Store sensitive session data using flutter_secure_storage (recommended)
+    default: true
+    prompt: "Use secure storage for auth tokens? (Y/n):"

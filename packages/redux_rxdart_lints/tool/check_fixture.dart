@@ -16,6 +16,7 @@ const _rules = {
   'no_with_opacity',
   'no_unclosed_subject',
   'no_fetch_without_token',
+  'feature_layer_boundaries',
 };
 
 Future<void> main() async {

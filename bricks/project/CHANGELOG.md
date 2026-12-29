@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.2
+
+- Preserve `RequestCancelledException` for raw Dio cancellation, including directly injected clients without the mapping interceptor. Clarify the token owner's current-versus-captured token distinction; actual in-flight loopback HTTP regression covers the fallback.
+
+## 2.3.1
+
+- Add generated widget accessibility tests for semantics, tap targets, contrast, responsive text scaling and password reveal/hide.
+- Add localized Show password / Hide password tooltips to the existing password control.
+
+## 2.3.0
+
+- Pin redux_rxdart_lints 0.7.0 in generated REST project analysis configuration; no runtime API changes.
+
 ## 2.2.0
 
 - **Day-1 Onboarding `README.md`**: Rewrote generated app `README.md` with clear setup steps (`.env`, `gen-l10n`, `verify.dart`), AI & manual workflows, `ai_tool` customization, and testing commands.

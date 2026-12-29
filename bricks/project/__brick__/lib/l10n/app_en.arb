@@ -42,5 +42,9 @@
   },
   "@errorRateLimited": {
     "description": "Error message for HTTP 429"
-  }
+  },
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "@showPassword": {"description": "Tooltip to reveal a hidden password"},
+  "@hidePassword": {"description": "Tooltip to hide a visible password"}
 }

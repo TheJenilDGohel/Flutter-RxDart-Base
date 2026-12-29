@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - 'README.md'
       - 'docs/**'
       - 'mkdocs.yml'
       - 'docs_theme/**'
@@ -15,6 +16,7 @@ on:
     branches:
       - main
     paths:
+      - 'README.md'
       - 'docs/**'
       - 'mkdocs.yml'
       - 'docs_theme/**'
