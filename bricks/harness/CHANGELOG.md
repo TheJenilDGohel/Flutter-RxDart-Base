@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.5
+
+- Make semantic action boundaries a UI acceptance contract with focused generated tests, including distinct actions, keyboard traversal, localized loading and disabled state, and negative controls.
+- Keep Flutter widget-test evidence distinct from actual device accessibility testing.
+
 ## 3.4.4
 
 - Use the direct Dart CLI's machine diagnostics for the live lint probe and real project diagnostics before retaining the Flutter analyzer gate. Fail closed if the probe is missing, another diagnostic exists, or the analyzer crashes; avoid the Flutter/LSP plugin completion race on the minimum SDK. Both supported SDK smoke tests prove ordinary-source lint rejection.

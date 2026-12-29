@@ -32,22 +32,30 @@ class AppErrorState extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             if (title != null) ...[
-              Text(
-                title!,
-                style: AppTypography.textTheme.titleLarge?.copyWith(
-                  color: ResColors.onSurface,
-                  fontWeight: FontWeight.bold,
+              Semantics(
+                container: true,
+                header: true,
+                child: Text(
+                  title!,
+                  style: AppTypography.textTheme.titleLarge?.copyWith(
+                    color: ResColors.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
               SizedBox(height: 8.h),
             ],
-            Text(
-              message,
-              style: AppTypography.textTheme.bodyLarge?.copyWith(
-                color: ResColors.onSurface,
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                message,
+                style: AppTypography.textTheme.bodyLarge?.copyWith(
+                  color: ResColors.onSurface,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
               SizedBox(height: 24.h),

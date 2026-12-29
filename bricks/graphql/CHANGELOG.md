@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Give GraphQL shared widgets the same localized accessible names, status, disabled behavior and independent card actions as the REST brick.
+- Add focused generated semantics regressions while preserving standalone GraphQL behavior.
+
 ## 0.1.0
 
 - Complete independent Flutter GraphQL Base generator from an empty directory (Android, iOS, web), not an add-on to the existing app generator.

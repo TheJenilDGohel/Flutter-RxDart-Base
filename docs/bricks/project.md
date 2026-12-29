@@ -66,6 +66,8 @@ See [`CHANGELOG.md`](https://github.com/TheJenilDGohel/Flutter-RxDart-Base/blob/
 
 ### Accessibility regression tests
 
+Version 2.3.3 adds a focused `flutter test test/semantics_regression_test.dart` suite covering busy/disabled actions, field names and password visibility, distinct card controls, keyboard focus, live status, localized semantics and intentionally merged actions. It complements the existing accessibility tests; verify native assistive technology separately.
+
 Run `flutter test test/a11y_test.dart` in the generated REST app to exercise
 accessible component configuration, mobile/tablet layouts at 200% text scaling,
 password reveal/hide semantics, Hindi label translations and intentionally failing

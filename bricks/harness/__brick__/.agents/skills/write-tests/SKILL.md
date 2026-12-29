@@ -66,5 +66,8 @@ Reducer: `appReducer(const AppState(), const SetLocaleAction('hi'))`, assert the
   4. Drive real navigation (`tester.tap`, `tester.enterText`, `tester.pumpAndSettle()`) and assert on visible widgets, `Key`s, or `AppRouter` destinations.
   5. Run on a connected device/emulator with `flutter test integration_test/` (or `flutter test integration_test/<journey>_test.dart`). Keep unit/widget tests in `test/` for fast CI (`verify.dart`), and reserve `integration_test/` for critical user journeys (login, checkout, deep links).
 
+## Accessibility regression contracts
+Use the generated `test/semantics_regression_test.dart` as a focused example. Widget tests enable and dispose their semantics handle by default; if manually enabling semantics, dispose the extra handle before the test callback exits. Inspect distinct node IDs and labels/roles/checked/enabled state, dispatch the semantic tap action instead of only pointer taps, and test keyboard Tab/Enter where appropriate. Assert the other action did not fire. Include a deliberately merged or disabled negative control. Check responsive and localized states; never call pumpAndSettle while an indeterminate progress indicator is animating. Run the focused test, then the existing full verifier. Record native SDK/device execution separately from static/model checks and never call a widget test WCAG certification.
+
 ## 7. Run
 Run `flutter test test/features/<name>/` while iterating, and `dart scripts/agent/verify.dart` before done (`--coverage` prints total line coverage). A flaky test is a bug (missing `pumpEventQueue()`, a real timer, a shared singleton): fix it, never skip it, and record the cause in `AGENTS.md` §6.

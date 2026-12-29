@@ -29,6 +29,8 @@ Rules marked 🔒 are enforced by `redux_rxdart_lints` (lint name in backticks) 
 15. 🔒 **Dispose all RxDart subjects** (`no_unclosed_subject`): close every subject in `dispose()`.
 16. 🔒 **Feature dependency direction** (`feature_layer_boundaries`): feature UI may use its own BLoC and models, not repositories or raw transport. BLoCs cannot import UI or transport clients; repositories cannot import UI/BLoCs; models cannot depend on those layers. Share cross-feature capabilities outside feature directories. Response/error/cancellation helpers and repository Dio CancelTokens are allowed.
 
+**Accessibility is a UI acceptance contract, not a lint.** Preserve native semantics, localized names, roles, focus and disabled/busy states. Keep independent actions separately reachable; never merge or hide real controls. Label fields and status. Test semantic nodes/actions, negative controls, keyboard and responsive/localized states; see the build-ui and write-tests skills. Native device QA is still required.
+
 ## 3. Before Writing Network Code
 Look for `*.postman_collection.json`, then OpenAPI/Swagger, then docs. Ingest contracts with `dart .agents/skills/add-endpoint/scripts/ingest_contract.dart <contract.json> --scaffold <endpoint>` to generate models with defensive parsing, mock fixtures, and endpoint constants. Add endpoints to `lib/networking/api_constants.dart`. Never guess a response shape — ask if no contract exists.
 

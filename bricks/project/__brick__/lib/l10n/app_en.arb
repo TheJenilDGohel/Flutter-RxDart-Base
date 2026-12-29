@@ -46,5 +46,9 @@
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "@showPassword": {"description": "Tooltip to reveal a hidden password"},
-  "@hidePassword": {"description": "Tooltip to hide a visible password"}
+  "@hidePassword": {"description": "Tooltip to hide a visible password"},
+  "loadingStatus": "Loading",
+  "@loadingStatus": {
+    "description": "Accessibility status while an operation is loading"
+  }
 }

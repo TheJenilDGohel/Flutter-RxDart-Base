@@ -50,7 +50,11 @@ class MyApp extends StatelessWidget {
                 debugShowCheckedModeBanner: false,
                 routerConfig: AppRouter.router,
                 locale: Locale(locale),
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: const [
+                  // Prefer the standalone widget-library delegates on older SDKs.
+                  ...GlobalMaterialLocalizations.delegates,
+                  ...AppLocalizations.localizationsDelegates,
+                ],
                 supportedLocales: AppLocalizations.supportedLocales,
                 theme: ThemeData(
                   colorScheme: ColorScheme.fromSeed(

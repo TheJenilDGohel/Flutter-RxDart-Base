@@ -25,3 +25,6 @@ These rules apply when viewing, editing, or generating UI widgets and views.
 7. **Scaffold Conventions**:
    - Standard `Scaffold` by default.
    - `AppScaffold` when shared chrome is required.
+
+## Accessibility
+Follow the semantic action boundaries in `AGENTS.md` and `.agents/skills/build-ui/SKILL.md`. Preserve native control semantics; test independent actions, disabled/loading states and keyboard traversal. Never merge independent controls or hide meaningful controls from assistive technology.

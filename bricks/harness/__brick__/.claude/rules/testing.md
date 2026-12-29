@@ -23,3 +23,5 @@ These rules apply when writing, updating, or running automated unit and widget t
 4. **Widget Tests**:
    - Provide localized mock wrappers for `MaterialApp` with theme and localizations.
    - Avoid infinite `pumpAndSettle()` timeouts when continuous stream timers or animations are running.
+
+For accessibility, inspect actual semantic nodes and dispatch their actions in addition to pointer tests. Assert independent controls do not share an action; include a merged or disabled negative control and keyboard traversal. Run `flutter test test/semantics_regression_test.dart` when generated; follow the full verifier. Never claim device-level accessibility from static checks alone.

@@ -243,13 +243,17 @@ class _AppDialogState extends State<AppDialog> {
               ),
               SizedBox(height: 16.h),
             ],
-            Text(
-              widget.title,
-              textAlign: widget._kind == _AppDialogKind.status
-                  ? TextAlign.center
-                  : TextAlign.start,
-              style: AppTypography.headline(color: ResColors.textPrimary)
-                  .copyWith(fontSize: 18.sp, fontWeight: FontWeight.bold),
+            Semantics(
+              container: true,
+              header: true,
+              child: Text(
+                widget.title,
+                textAlign: widget._kind == _AppDialogKind.status
+                    ? TextAlign.center
+                    : TextAlign.start,
+                style: AppTypography.headline(color: ResColors.textPrimary)
+                    .copyWith(fontSize: 18.sp, fontWeight: FontWeight.bold),
+              ),
             ),
             SizedBox(height: 8.h),
             Text(
