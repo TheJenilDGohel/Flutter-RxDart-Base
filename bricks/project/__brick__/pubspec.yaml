@@ -37,7 +37,7 @@ dependencies:
     sdk: flutter
 
   # Networking
-  dio: ^5.11.1
+  dio: ^5.12.0
   dio_smart_retry: ^7.0.1
 
   # State management
